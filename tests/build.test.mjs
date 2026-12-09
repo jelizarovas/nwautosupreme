@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { ROUTES } from "../src/lib/routes.js";
+
+const root = path.resolve(import.meta.dirname, "..");
+const read = file => fs.readFile(file, "utf8");
+
+test("Vite build: route pages, 404, JSON-LD, SEO files and @jel/ui in the bundle", { timeout: 180_000 }, async () => {
+  const out = await fs.mkdtemp(path.join(os.tmpdir(), "nwas-build-"));
+  try {
+    execFileSync(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error"], { cwd: root, stdio: "pipe" });
+    const index = await read(path.join(out, "index.html"));
+    assert.equal(await read(path.join(out, "404.html")).then(html => html.replace(/<title>.*?<\/title>/, "")), index.replace(/<title>.*?<\/title>/, ""), "404.html is index.html");
+
+    const ld = JSON.parse(index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const [business, faq] = ld["@graph"];
+    assert.equal(business["@type"], "AutoRepair");
+    assert.equal(business.hasOfferCatalog.itemListElement.flatMap(c => c.itemListElement).length, 22);
+    assert.equal(faq["@type"], "FAQPage");
+
+    for (const route of ROUTES.filter(r => r.path !== "/")) {
+      const html = await read(path.join(out, route.path, "index.html"));
+      assert.ok(html.includes(`<title>${route.title.replace(/&/g, "&amp;")}</title>`), route.path);
+      assert.ok(html.includes(`content="${route.description.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`), route.path);
+    }
+    for (const file of ["robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "favicon.ico", "og-image.jpg"]) await fs.access(path.join(out, file));
+
+    const assets = await fs.readdir(path.join(out, "assets"));
+    for (const photo of ["hero-studio", "tint-before", "tint-after", "tint-window-mask", "leather-before", "leather-after", "wheel-before", "wheel-after", "logo-page-2", "logo-reverse-white"]) {
+      assert.ok(assets.some(name => name.startsWith(photo + "-")), photo);
+    }
+    const js = (await Promise.all(assets.filter(n => n.endsWith(".js")).map(n => read(path.join(out, "assets", n))))).join("\n");
+    const css = (await Promise.all(assets.filter(n => n.endsWith(".css")).map(n => read(path.join(out, "assets", n))))).join("\n");
+    assert.match(js, /data-btn-kind/, "@jel/ui Button is bundled");
+    assert.match(js, /Alea custom leather/);
+    assert.doesNotMatch(js, /customElements\.define/, "no legacy web components");
+    assert.match(css, /--primary:\s*226 64% 35%/, "brand palette");
+    assert.match(css, /\.tint-film/);
+    assert.equal(assets.some(n => n.endsWith(".map")), false);
+  } finally {
+    await fs.rm(out, { recursive: true, force: true });
+  }
+});
+
+test("components use @jel/ui controls and the automotive icon set", async () => {
+  const dir = path.join(root, "src/components");
+  const text = (await Promise.all((await fs.readdir(dir)).map(f => read(path.join(dir, f))))).join("\n");
+  for (const name of ["Button", "ButtonGroup", "Badge", "RollingCount", "OverlayDialog", "OverlaySheet", "Input", "Select"]) assert.match(text, new RegExp(`\\b${name}\\b`), name);
+  assert.match(text, /from "@jel\/ui"/);
+  const pages = (await Promise.all((await fs.readdir(path.join(root, "src/pages"))).map(f => read(path.join(root, "src/pages", f))))).join("\n");
+  assert.match(pages, /<Tabs\b/);
+  for (const icon of ["LeatherStitchIcon", "HeatedSeatIcon", "WindowTintIcon", "ShieldPpfIcon", "WheelRimIcon", "WarrantyRibbonIcon", "PhoneIcon", "MessageIcon"]) {
+    assert.match(text + pages, new RegExp(`icon=\\{${icon}\\}|<${icon}\\b|icon: ${icon}`), icon);
+  }
+  for (const legacy of ["build.mjs", "src/index.html", "src/app.js", "src/styles"]) {
+    await assert.rejects(fs.access(path.join(root, legacy)), legacy + " should be removed");
+  }
+});

@@ -23,9 +23,8 @@ coverage/
 *.log
 .eslintcache
 
-# Optional: ignore built output.
-# If you build in CI and don't commit dist, uncomment the next line.
-# dist/
+# Build output is generated in CI.
+dist/
 
 # Optional: package manager stores
 .pnp/

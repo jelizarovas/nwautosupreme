@@ -1,16 +1,14 @@
 {
   "name": "nwautosupreme",
-  "version": "0.0.1",
-  "description": "",
+  "version": "2.0.0",
+  "description": "NW Auto Supreme: leather seats, window tint, XPEL paint protection and car electronics in Renton, WA.",
   "type": "module",
   "scripts": {
-    "dev": "node build.mjs --dev",
-    "build": "node build.mjs"
-  },
-  "devDependencies": {
-    "esbuild": "^0.21.0",
-    "ws": "^8.17.0",
-    "chokidar": "^3.6.0"
+    "dev": "vite --host --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4173",
+    "test": "node --test",
+    "seo": "node scripts/seo-files.mjs"
   },
   "repository": {
     "type": "git",
@@ -27,5 +25,25 @@
   "bugs": {
     "url": "https://github.com/jelizarovas/nwautosupreme/issues"
   },
-  "homepage": "https://github.com/jelizarovas/nwautosupreme#readme"
+  "homepage": "https://github.com/jelizarovas/nwautosupreme#readme",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@jel/ui": "file:../jel/packages/ui",
+    "clsx": "^2.1.1",
+    "framer-motion": "^12.43.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "react-markdown": "^9.1.0",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2"
+  }
 }

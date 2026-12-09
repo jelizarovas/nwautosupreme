@@ -1,0 +1,924 @@
+{
+  "source": {
+    "file": "final_auto_supreme.pdf",
+    "title": "Price Book",
+    "pages": 7,
+    "type": "Scanned image-only PDF (one 3157x4085 scan per page, ~371 dpi)",
+    "pdfCreated": "2026-08-19",
+    "transcription": "Transcribed by hand from the page images. Wording, capitalization and typos are kept as printed. Categories group the items by the catalogue's own headings and page 7 summary; they are not headings in the source."
+  },
+  "business": {
+    "name": "NW Auto Supreme",
+    "nameAsWrittenInHeader": "Nw Auto Supreme",
+    "contactPerson": "Carlos Linares",
+    "phone": "425-919-9472",
+    "phoneE164": "+14259199472",
+    "phoneType": "mobile",
+    "email": "nwautosupreme@gmail.com",
+    "address": null,
+    "hours": null,
+    "website": null,
+    "social": null,
+    "brandsMentioned": [
+      "Alea Leather",
+      "Global Window Films (Global Express)",
+      "XPEL",
+      "Kenwood",
+      "JVC",
+      "Boss",
+      "AudioControl",
+      "Soundstream"
+    ],
+    "serviceSummary": "Leather Seats/Repair Seats /Heated Seats/Window Tint/Paint Protection/Electronicsns -Radio Replacement- Headrest entertainment Systems/Black out Wheels/Black out Tail Lights... At Nw Auto Supreme Contact Us At (425-919-9472 )",
+    "serviceSummaryList": [
+      "Leather Seats",
+      "Repair Seats",
+      "Heated Seats",
+      "Window Tint",
+      "Paint Protection",
+      "Electronics",
+      "Radio Replacement",
+      "Headrest entertainment Systems",
+      "Black out Wheels",
+      "Black out Tail Lights"
+    ],
+    "notes": "The catalogue shows no street address, hours, website or social handles. Page 7 prints 'Electronicsns' (typo for Electronics)."
+  },
+  "brand": {
+    "colors": {
+      "blue": {
+        "hex": "#203A92",
+        "cmyk": "C100 M91.2 Y0 K5.3",
+        "use": "'NW AUTO SUPREME' wordmark, car body"
+      },
+      "black": {
+        "hex": "#231F20",
+        "cmyk": "K100",
+        "use": "Skyline, car details, phone number"
+      },
+      "white": {
+        "hex": "#FFFFFF",
+        "use": "Highlights and keylines"
+      }
+    },
+    "logo": {
+      "primary": "logo/logo-page-2.svg",
+      "primaryPng": "logo/logo-page-2.png",
+      "mono": "logo/logo-page-3.svg",
+      "reverseForDarkBackgrounds": "logo/logo-reverse-white.svg",
+      "mark": "logo/logo-mark-color.svg",
+      "markReverse": "logo/logo-mark-reverse-white.svg",
+      "icon": "logo/logo-icon-car.svg",
+      "favicons": [
+        "logo/favicon.ico",
+        "logo/favicon-32.png",
+        "logo/favicon-192.png",
+        "logo/favicon-512.png",
+        "logo/apple-touch-icon.png"
+      ],
+      "note": "Every logo lockup includes the phone number 425-919-9472."
+    }
+  },
+  "categories": [
+    {
+      "id": "seats-upholstery",
+      "title": "Leather Seats, Heated Seats, Seat Repair & Custom Upholstery",
+      "itemIds": [
+        "item-01",
+        "item-02",
+        "item-03",
+        "item-04",
+        "item-05",
+        "item-06",
+        "item-07",
+        "item-08"
+      ]
+    },
+    {
+      "id": "convertible-tops",
+      "title": "Convertible Tops",
+      "itemIds": [
+        "item-09"
+      ]
+    },
+    {
+      "id": "window-tint",
+      "title": "Window Tint (Automotive, Commercial & Residential)",
+      "itemIds": [
+        "item-10",
+        "item-11",
+        "item-12",
+        "item-13",
+        "item-14",
+        "item-15"
+      ]
+    },
+    {
+      "id": "paint-protection-styling",
+      "title": "Paint Protection, Blackout Tail Lights & Wheel Paint",
+      "itemIds": [
+        "item-16",
+        "item-17",
+        "item-18"
+      ]
+    },
+    {
+      "id": "electronics",
+      "title": "Electronics",
+      "itemIds": [
+        "item-19",
+        "item-20",
+        "item-21"
+      ]
+    },
+    {
+      "id": "accessories",
+      "title": "Truck & Car Accessories",
+      "itemIds": [
+        "item-22"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "item-01",
+      "sn": 1,
+      "category": "seats-upholstery",
+      "name": "Alea Leather",
+      "variant": "Custom Leather",
+      "description": "Alea Leather premium quality replacement seat covers - Alea leather sources only from the best and the most Prestigious Automotive leather supplier of Italy.The Superior quality top- grain leather offers suppleness and a smooth touch ideal for luxury pristine vehicles. Got Cloth?Contact us for your Leather Upgrade.",
+      "quantity": "Kit",
+      "price": {
+        "display": "Custom Leathers Starting @ $2,199",
+        "type": "starting",
+        "amount": 2199,
+        "currency": "USD",
+        "label": "Custom Leathers"
+      },
+      "brands": [
+        "Alea Leather"
+      ],
+      "page": 2,
+      "images": [
+        {
+          "src": "catalogue/images/alea-leather-custom-diamond-stitch-seats.webp",
+          "alt": "Black Alea leather front seats with white diamond-quilted stitching in a truck cab",
+          "width": 472,
+          "height": 1076,
+          "bytes": 74556
+        }
+      ]
+    },
+    {
+      "id": "item-02",
+      "sn": 2,
+      "category": "seats-upholstery",
+      "name": "Alea Leather",
+      "variant": "Factory Match Leather",
+      "description": "Alea Leather premium quality Factory match replacement seat covers -Alea leather sources only from the best and the most Prestigious Automotive leather supplier of Italy.The Superior quality top-grain leather offers suppleness and a smooth touch ideal for luxury pristine vehicles. Got Cloth?Contact us for your Leather Upgrade.",
+      "quantity": "Kit",
+      "price": {
+        "display": "Factory Match Leather $1,499.00",
+        "type": "fixed",
+        "amount": 1499.0,
+        "currency": "USD",
+        "label": "Factory Match Leather"
+      },
+      "brands": [
+        "Alea Leather"
+      ],
+      "page": 2,
+      "images": [
+        {
+          "src": "catalogue/images/alea-leather-factory-match-seats.webp",
+          "alt": "Dark grey factory-match leather driver seat",
+          "width": 472,
+          "height": 1072,
+          "bytes": 67788
+        }
+      ]
+    },
+    {
+      "id": "item-03",
+      "sn": 3,
+      "category": "seats-upholstery",
+      "name": "OEM Seat Cover Replacement",
+      "description": "Front OEM seat cover replacements",
+      "quantity": "2",
+      "price": {
+        "display": "Starting @ $1,195",
+        "type": "starting",
+        "amount": 1195,
+        "currency": "USD"
+      },
+      "page": 2,
+      "images": [
+        {
+          "src": "catalogue/images/oem-front-seat-cover-replacement.webp",
+          "alt": "Tan OEM front seat in a truck, shown during seat cover replacement",
+          "width": 473,
+          "height": 470,
+          "bytes": 33824
+        }
+      ]
+    },
+    {
+      "id": "item-04",
+      "sn": 4,
+      "category": "seats-upholstery",
+      "name": "Seat Repair & Foam Repair",
+      "description": "Got A rip or damage foam on seat Contacts us for a free estimates on Vinyl and Leather seat repair.",
+      "quantity": "Repair",
+      "price": {
+        "display": "Starting at $399",
+        "type": "starting",
+        "amount": 399,
+        "currency": "USD"
+      },
+      "page": 3,
+      "notes": "Description mentions free estimates for vinyl and leather seat repair.",
+      "images": [
+        {
+          "src": "catalogue/images/seat-repair-foam-repair.webp",
+          "alt": "Black leather seat bottom with a small damaged spot before repair",
+          "width": 472,
+          "height": 566,
+          "bytes": 40676
+        }
+      ]
+    },
+    {
+      "id": "item-05",
+      "sn": 5,
+      "category": "seats-upholstery",
+      "name": "Alea Heated Seats",
+      "description": "Alea Heated Seats Fronts Only -High tech carbon fiber elements in new dense weave for faster heating.... 3Year or 36,000 mile Warranty.",
+      "quantity": "2",
+      "price": {
+        "display": "$699.00",
+        "type": "fixed",
+        "amount": 699.0,
+        "currency": "USD"
+      },
+      "page": 3,
+      "brands": [
+        "Alea"
+      ],
+      "warranty": "3 Year or 36,000 mile",
+      "specs": {
+        "position": "Front seats only",
+        "element": "Carbon fiber, dense weave"
+      },
+      "images": [
+        {
+          "src": "catalogue/images/alea-heated-front-seats.webp",
+          "alt": "Black leather front seat with horizontal pleats fitted with Alea heated seat elements",
+          "width": 467,
+          "height": 1083,
+          "bytes": 62404
+        }
+      ]
+    },
+    {
+      "id": "item-06",
+      "sn": 6,
+      "category": "seats-upholstery",
+      "name": "Alea Rear Heated Seats",
+      "description": "Rear Heated Seats Available - Contact us for more information regarding rear heated seats quote.",
+      "quantity": "2",
+      "price": {
+        "display": "Starting at $999",
+        "type": "starting",
+        "amount": 999,
+        "currency": "USD"
+      },
+      "page": 3,
+      "brands": [
+        "Alea"
+      ],
+      "images": [
+        {
+          "src": "catalogue/images/alea-rear-heated-seats.webp",
+          "alt": "Close-up of grey leather rear seat cushions",
+          "width": 471,
+          "height": 1079,
+          "bytes": 54828
+        }
+      ]
+    },
+    {
+      "id": "item-07",
+      "sn": 7,
+      "category": "seats-upholstery",
+      "name": "Custom Upholstery Old School Interior seats available",
+      "description": "Custom design Interior available for GM /Ford /Mopar... Available also Door Panels,Headliner,Carpet and much more..",
+      "quantity": "Kit",
+      "price": {
+        "display": "Starting @ $6,999",
+        "type": "starting",
+        "amount": 6999,
+        "currency": "USD"
+      },
+      "page": 4,
+      "specs": {
+        "makes": [
+          "GM",
+          "Ford",
+          "Mopar"
+        ],
+        "alsoAvailable": [
+          "Door Panels",
+          "Headliner",
+          "Carpet"
+        ]
+      },
+      "images": [
+        {
+          "src": "catalogue/images/custom-upholstery-old-school-bench-seat.webp",
+          "alt": "Custom navy bench seat with diamond-quilted inserts and red piping",
+          "width": 472,
+          "height": 436,
+          "bytes": 29218
+        }
+      ]
+    },
+    {
+      "id": "item-08",
+      "sn": 8,
+      "category": "seats-upholstery",
+      "name": "Custom Upholstery Seats Available",
+      "description": "Custom Interior Seats available Here at Nw Auto Supreme for golf carts/ motorcycle seat/ jet ski seat..",
+      "quantity": "Kit",
+      "price": {
+        "display": "Starting at $899",
+        "type": "starting",
+        "amount": 899,
+        "currency": "USD"
+      },
+      "page": 4,
+      "specs": {
+        "applications": [
+          "Golf carts",
+          "Motorcycle seat",
+          "Jet ski seat"
+        ]
+      },
+      "images": [
+        {
+          "src": "catalogue/images/custom-upholstery-diamond-stitch-seats.webp",
+          "alt": "Custom navy diamond-stitched seats with red stitching and piping",
+          "width": 472,
+          "height": 473,
+          "bytes": 39808
+        }
+      ]
+    },
+    {
+      "id": "item-09",
+      "sn": 9,
+      "category": "convertible-tops",
+      "name": "Convertible Top Replacements",
+      "description": "Convertible Tops and accessories available - Quality replacement convertible tops for all makes and models and years using Factor original patterns, Contact us for any questions.",
+      "quantity": "Kit",
+      "price": {
+        "display": "Starting at $3,499",
+        "type": "starting",
+        "amount": 3499,
+        "currency": "USD"
+      },
+      "page": 4,
+      "notes": "'Factor original patterns' is as printed (likely 'Factory').",
+      "images": [
+        {
+          "src": "catalogue/images/convertible-top-replacement.webp",
+          "alt": "Red convertible with a tan soft top",
+          "width": 473,
+          "height": 173,
+          "bytes": 17222
+        }
+      ]
+    },
+    {
+      "id": "item-10",
+      "sn": 10,
+      "category": "window-tint",
+      "name": "Global Window Tint/Express Tint",
+      "variant": "Full (sedan, per photo)",
+      "description": "Global Express film is high performance quality Metalized window film that provide maximum heat reduction and aesthetic appeal and comfort with Lifetime Warranty. .. 5% 15% 20% 35% 50% Available",
+      "quantity": "Full",
+      "price": {
+        "display": "$399.00",
+        "type": "fixed",
+        "amount": 399.0,
+        "currency": "USD"
+      },
+      "page": 4,
+      "brands": [
+        "Global Window Films (Global Express)"
+      ],
+      "warranty": "Lifetime",
+      "specs": {
+        "film": "Metalized",
+        "shades": [
+          "5%",
+          "15%",
+          "20%",
+          "35%",
+          "50%"
+        ]
+      },
+      "notes": "Items 10 and 11 have identical text; the catalogue distinguishes them only by price and photo (dark sedan vs. white SUV).",
+      "images": [
+        {
+          "src": "catalogue/images/window-tint-full-sedan.webp",
+          "alt": "Black four-door coupe with tinted windows",
+          "width": 472,
+          "height": 193,
+          "bytes": 20474
+        }
+      ]
+    },
+    {
+      "id": "item-11",
+      "sn": 11,
+      "category": "window-tint",
+      "name": "Global Window Tint/Express Tint",
+      "variant": "Full (SUV, per photo)",
+      "description": "Global Express film is high performance quality Metalized window film that provide maximum heat reduction and aesthetic appeal and comfort with Lifetime Warranty. .. 5% 15% 20% 35% 50% Available",
+      "quantity": "Full",
+      "price": {
+        "display": "$499.00",
+        "type": "fixed",
+        "amount": 499.0,
+        "currency": "USD"
+      },
+      "page": 4,
+      "brands": [
+        "Global Window Films (Global Express)"
+      ],
+      "warranty": "Lifetime",
+      "specs": {
+        "film": "Metalized",
+        "shades": [
+          "5%",
+          "15%",
+          "20%",
+          "35%",
+          "50%"
+        ]
+      },
+      "images": [
+        {
+          "src": "catalogue/images/window-tint-full-suv.webp",
+          "alt": "White SUV with tinted windows",
+          "width": 473,
+          "height": 190,
+          "bytes": 17800
+        }
+      ]
+    },
+    {
+      "id": "item-12",
+      "sn": 12,
+      "category": "window-tint",
+      "name": "Global Window Tint/Express Tint",
+      "variant": "Driver & Passenger Windows",
+      "description": "(Driver & Passenger Windows) Global Express film is high performance quality menalized window film that provide maximum heat reduction and authentic appeal and comfort with lifetime warranty - 5% 15% 20% 35% 50% Available",
+      "quantity": "2",
+      "price": {
+        "display": "Starting at $179",
+        "type": "starting",
+        "amount": 179,
+        "currency": "USD"
+      },
+      "page": 5,
+      "brands": [
+        "Global Window Films (Global Express)"
+      ],
+      "warranty": "Lifetime",
+      "specs": {
+        "film": "Metalized",
+        "shades": [
+          "5%",
+          "15%",
+          "20%",
+          "35%",
+          "50%"
+        ],
+        "windows": "Driver & passenger"
+      },
+      "notes": "'menalized' is as printed (likely 'metalized').",
+      "images": [
+        {
+          "src": "catalogue/images/window-tint-front-side-windows.webp",
+          "alt": "Dark SUV front side windows with tint",
+          "width": 469,
+          "height": 459,
+          "bytes": 30250
+        }
+      ]
+    },
+    {
+      "id": "item-13",
+      "sn": 13,
+      "category": "window-tint",
+      "name": "Global Window Tint/Express Tint",
+      "variant": "Windshield Sun Visor strip",
+      "description": "Global Window tint Windshield Sun Visor strip..",
+      "quantity": "1",
+      "price": {
+        "display": "$129.00",
+        "type": "fixed",
+        "amount": 129.0,
+        "currency": "USD"
+      },
+      "page": 5,
+      "brands": [
+        "Global Window Films"
+      ],
+      "images": [
+        {
+          "src": "catalogue/images/windshield-sun-visor-tint-strip.webp",
+          "alt": "Car windshield with a tinted sun visor strip along the top",
+          "width": 473,
+          "height": 204,
+          "bytes": 16914
+        }
+      ]
+    },
+    {
+      "id": "item-14",
+      "sn": 14,
+      "category": "window-tint",
+      "name": "Window Tint Removal",
+      "description": "Have bad Window Tint? and can not see.Contact us now for your window tint removal price depends on Window removal..",
+      "quantity": "Full",
+      "price": {
+        "display": "Starting at $279.",
+        "type": "starting",
+        "amount": 279,
+        "currency": "USD"
+      },
+      "page": 5,
+      "images": [
+        {
+          "src": "catalogue/images/window-tint-removal.webp",
+          "alt": "Rear window with old bubbled tint film being removed",
+          "width": 469,
+          "height": 194,
+          "bytes": 15412
+        }
+      ]
+    },
+    {
+      "id": "item-15",
+      "sn": 15,
+      "category": "window-tint",
+      "name": "Global Window Tint/Express Tint Commercial & Residential",
+      "description": "Commercial and Residential Window Tinting. available- Mirror Window film/Frosted Window film/Safety and Security Window film Available for any needs Contact us for any questions.",
+      "quantity": "Sqft.",
+      "price": {
+        "display": "Price Depends on Windows",
+        "type": "quote",
+        "amount": null,
+        "currency": null
+      },
+      "page": 5,
+      "brands": [
+        "Global Window Films"
+      ],
+      "specs": {
+        "films": [
+          "Mirror Window film",
+          "Frosted Window film",
+          "Safety and Security Window film"
+        ],
+        "unit": "Sq. ft."
+      },
+      "images": [
+        {
+          "src": "catalogue/images/commercial-residential-window-film.webp",
+          "alt": "Commercial glass doors and windows with window film",
+          "width": 474,
+          "height": 194,
+          "bytes": 16424
+        }
+      ]
+    },
+    {
+      "id": "item-16",
+      "sn": 16,
+      "category": "paint-protection-styling",
+      "name": "Xpel Paint Protection",
+      "description": "Xpel Paint Protection- partial starting at $749 covers Half hood/fenders mirrors/door edges/door cups add full Hood full fenders starting at $1295",
+      "quantity": "Kit",
+      "price": {
+        "display": "Starting @ $799",
+        "type": "starting",
+        "amount": 799,
+        "currency": "USD"
+      },
+      "page": 5,
+      "brands": [
+        "XPEL"
+      ],
+      "options": [
+        {
+          "name": "Partial",
+          "covers": [
+            "Half hood",
+            "Fenders",
+            "Mirrors",
+            "Door edges",
+            "Door cups"
+          ],
+          "price": {
+            "display": "starting at $749",
+            "type": "starting",
+            "amount": 749,
+            "currency": "USD"
+          }
+        },
+        {
+          "name": "Full hood & full fenders",
+          "price": {
+            "display": "starting at $1295",
+            "type": "starting",
+            "amount": 1295,
+            "currency": "USD"
+          }
+        }
+      ],
+      "notes": "As printed, the Price column says 'Starting @ $799' while the description says partial coverage starts at $749; both are kept as printed.",
+      "images": [
+        {
+          "src": "catalogue/images/xpel-paint-protection-front-end.webp",
+          "alt": "Orange muscle car front end with hood open during XPEL paint protection film install",
+          "width": 473,
+          "height": 468,
+          "bytes": 42732
+        }
+      ]
+    },
+    {
+      "id": "item-17",
+      "sn": 17,
+      "category": "paint-protection-styling",
+      "name": "Xpel - Smoke Out Tail Lights",
+      "description": "Expel is a gloss smoke vinyl gives a high gloss paint look appearance Contact us for any questions regarding Vechiles.",
+      "quantity": "Kit",
+      "price": {
+        "display": "Starting at $399",
+        "type": "starting",
+        "amount": 399,
+        "currency": "USD"
+      },
+      "page": 5,
+      "brands": [
+        "XPEL"
+      ],
+      "notes": "'Expel' and 'Vechiles' are as printed (XPEL / vehicles).",
+      "images": [
+        {
+          "src": "catalogue/images/xpel-smoked-tail-lights.webp",
+          "alt": "Blue car rear with smoked-out tail light film",
+          "width": 469,
+          "height": 466,
+          "bytes": 39324
+        }
+      ]
+    },
+    {
+      "id": "item-18",
+      "sn": 18,
+      "category": "paint-protection-styling",
+      "name": "Paint Wheels",
+      "description": "Paint available for Wheels gloss or different colors available - Contact us for more information regarding wheel paint",
+      "quantity": "Set",
+      "price": {
+        "display": "$899",
+        "type": "fixed",
+        "amount": 899,
+        "currency": "USD"
+      },
+      "page": 5,
+      "images": [
+        {
+          "src": "catalogue/images/painted-black-wheels.webp",
+          "alt": "Set of wheels painted gloss black",
+          "width": 467,
+          "height": 181,
+          "bytes": 12996
+        }
+      ]
+    },
+    {
+      "id": "item-19",
+      "sn": 19,
+      "category": "electronics",
+      "name": "Electronics - Radio Replacements",
+      "description": "Radio Replacements - Brands Available. Kenwood/Jvc/Boss/Audio Control and much more - Contact us For any Information.",
+      "quantity": "1",
+      "price": {
+        "display": "Starting at $699",
+        "type": "starting",
+        "amount": 699,
+        "currency": "USD"
+      },
+      "page": 6,
+      "brands": [
+        "Kenwood",
+        "JVC",
+        "Boss",
+        "AudioControl"
+      ],
+      "images": [
+        {
+          "src": "catalogue/images/radio-replacement-head-unit.webp",
+          "alt": "Dash-mounted touchscreen radio replacement",
+          "width": 469,
+          "height": 187,
+          "bytes": 13714
+        }
+      ]
+    },
+    {
+      "id": "item-20",
+      "sn": 20,
+      "category": "electronics",
+      "name": "Electronics - Soundstream Headrest entertainment systems",
+      "description": "Soundstream 9\" Screen - Universal headrest entertainment systems available - contact us for more information regarding quote.",
+      "quantity": "Set",
+      "price": {
+        "display": "starting at $899",
+        "type": "starting",
+        "amount": 899,
+        "currency": "USD"
+      },
+      "page": 6,
+      "brands": [
+        "Soundstream"
+      ],
+      "specs": {
+        "screen": "9 in",
+        "fit": "Universal headrest"
+      },
+      "images": [
+        {
+          "src": "catalogue/images/soundstream-headrest-entertainment-screen.webp",
+          "alt": "Headrest with a built-in Soundstream entertainment screen",
+          "width": 465,
+          "height": 329,
+          "bytes": 18910
+        }
+      ]
+    },
+    {
+      "id": "item-21",
+      "sn": 21,
+      "category": "electronics",
+      "name": "Electronics- Security Alarm Systems & Remote Starts",
+      "description": "security alarm systems and remote starts available contact us for information regarding your security. alarm systems.",
+      "quantity": "Kit",
+      "price": {
+        "display": "$699",
+        "type": "fixed",
+        "amount": 699,
+        "currency": "USD"
+      },
+      "page": 6,
+      "images": [
+        {
+          "src": "catalogue/images/security-alarm-remote-start-systems.webp",
+          "alt": "Shelves of boxed car alarm and remote start systems",
+          "width": 465,
+          "height": 386,
+          "bytes": 32398
+        }
+      ]
+    },
+    {
+      "id": "item-22",
+      "sn": 22,
+      "category": "accessories",
+      "name": "Truck and car Accessories",
+      "description": "Trucking car Accessories available/ Nerf Bar/custom grills/bed covers/ mud flaps/rain guards/floor matts toolbox/winches grills/LED lights and much more contact us for your Accessories needs and quote.",
+      "quantity": null,
+      "price": {
+        "display": "",
+        "type": "quote",
+        "amount": null,
+        "currency": null
+      },
+      "page": 6,
+      "specs": {
+        "accessories": [
+          "Nerf Bars",
+          "Custom grills",
+          "Bed covers",
+          "Mud flaps",
+          "Rain guards",
+          "Floor mats",
+          "Toolboxes",
+          "Winches",
+          "LED lights"
+        ],
+        "collagePanelLabels": [
+          "Nerf Bars",
+          "Bugshields",
+          "Bed Covers",
+          "Lift Kits",
+          "Mud Flaps",
+          "Rain Guards",
+          "Floor Mats",
+          "Tool Boxes",
+          "Winches",
+          "Grilles",
+          "LED Lights",
+          "Bumpers"
+        ]
+      },
+      "notes": "No quantity or price listed. The photo is a 'CAR & TRUCK ACCESSORIES' collage; its panel labels are in specs.collagePanelLabels.",
+      "images": [
+        {
+          "src": "catalogue/images/car-truck-accessories-collage.webp",
+          "alt": "'Car & Truck Accessories' collage: nerf bars, bug shields, bed covers, lift kits, mud flaps, rain guards, floor mats, tool boxes, winches, grilles, LED lights, bumpers",
+          "width": 467,
+          "height": 522,
+          "bytes": 67060
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "content": "Cover: NW Auto Supreme logo (with 425-919-9472) and the title 'Price Book'",
+      "preview": "catalogue/pages/page-1.webp",
+      "itemIds": []
+    },
+    {
+      "page": 2,
+      "content": "Contact header (Carlos Linares, email, phone, mobile, 'Nw Auto Supreme', logo) and table columns S.N / Product Name / Description / Quantity / Price / Image; items 1-3",
+      "preview": "catalogue/pages/page-2.webp",
+      "itemIds": [
+        "item-01",
+        "item-02",
+        "item-03"
+      ]
+    },
+    {
+      "page": 3,
+      "content": "Items 4-6",
+      "preview": "catalogue/pages/page-3.webp",
+      "itemIds": [
+        "item-04",
+        "item-05",
+        "item-06"
+      ]
+    },
+    {
+      "page": 4,
+      "content": "Items 7-11",
+      "preview": "catalogue/pages/page-4.webp",
+      "itemIds": [
+        "item-07",
+        "item-08",
+        "item-09",
+        "item-10",
+        "item-11"
+      ]
+    },
+    {
+      "page": 5,
+      "content": "Items 12-18",
+      "preview": "catalogue/pages/page-5.webp",
+      "itemIds": [
+        "item-12",
+        "item-13",
+        "item-14",
+        "item-15",
+        "item-16",
+        "item-17",
+        "item-18"
+      ]
+    },
+    {
+      "page": 6,
+      "content": "Items 19-22",
+      "preview": "catalogue/pages/page-6.webp",
+      "itemIds": [
+        "item-19",
+        "item-20",
+        "item-21",
+        "item-22"
+      ]
+    },
+    {
+      "page": 7,
+      "content": "Closing services summary in script type with the phone number (see business.serviceSummary)",
+      "preview": "catalogue/pages/page-7.webp",
+      "itemIds": []
+    }
+  ]
+}
