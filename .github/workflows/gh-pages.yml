@@ -17,6 +17,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          BASE_PATH: /nwautosupreme/
+          SITE_URL: https://jelizarovas.github.io/nwautosupreme
       - name: Deploy to GH Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
