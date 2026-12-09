@@ -16,7 +16,7 @@ Marketing site and interactive service showcase for **NW Auto Supreme** in Rento
 ## Stack
 
 - React 19 + Vite 8 + Tailwind CSS v4
-- `@jel/ui` component library (`file:../jel/packages/ui`)
+- `@jel/ui` component library (vendored at `vendor/jel-ui.tgz`)
 - Node built-in test runner (`node --test`)
 
 ## Commands
