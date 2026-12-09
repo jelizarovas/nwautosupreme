@@ -1906,40 +1906,45 @@ label[for] {
   font-size: 0.85rem;
   color: #5b6269;
 }
-.glovebox-index {
+.glovebox-facts {
+  margin: 0;
   display: flex;
   flex-direction: column;
 }
-.glovebox-row {
+.glovebox-fact {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem 0.5rem;
-  border: 0;
+  padding: 0.72rem 0;
   border-bottom: 1px solid rgb(15 23 42 / 0.1);
-  background: transparent;
-  color: #4b525a;
-  font-size: 0.94rem;
-  text-align: left;
-  cursor: pointer;
-  transition: color 0.18s var(--ease-out-soft), background 0.18s var(--ease-out-soft);
+  font-size: 0.9rem;
 }
-.glovebox-row:last-child { border-bottom: 0; }
-.glovebox-row strong {
-  font-weight: 800;
-  color: #1c2026;
-  font-variant-numeric: tabular-nums;
+.glovebox-fact:last-child { border-bottom: 0; }
+.glovebox-fact dt {
+  color: #5b6269;
+  font-weight: 500;
 }
-.glovebox-row:hover {
-  background: rgb(32 58 146 / 0.05);
-}
-.glovebox-row[data-active] {
-  color: #203a92;
+.glovebox-fact dd {
+  margin: 0;
+  color: #14171f;
   font-weight: 700;
+  text-align: right;
 }
-.glovebox-row[data-active] strong {
+.glovebox-fact a {
+  color: inherit;
+  text-decoration: none;
+}
+.glovebox-fact a:hover {
   color: #203a92;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.glovebox-note {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #5b6269;
 }
 .glovebox-right {
   display: flex;

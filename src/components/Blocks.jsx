@@ -140,23 +140,25 @@ export function Promises({ className }) {
               <span className="glovebox-shop">NW Auto Supreme</span>
               <span className="glovebox-sub">Warranty &amp; shop information</span>
             </div>
-            <div className="glovebox-index">
-              {PROMISES.map(entry => {
-                const selected = entry.id === active.id;
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    onClick={() => setActiveId(entry.id)}
-                    className="glovebox-row"
-                    data-active={selected ? "" : undefined}
-                  >
-                    <span>{entry.short}</span>
-                    <strong>{entry.stat}</strong>
-                  </button>
-                );
-              })}
-            </div>
+            <dl className="glovebox-facts">
+              <div className="glovebox-fact">
+                <dt>Location</dt>
+                <dd>Renton, WA</dd>
+              </div>
+              <div className="glovebox-fact">
+                <dt>Call or text</dt>
+                <dd><a href={TEL}>{BUSINESS.phone}</a></dd>
+              </div>
+              <div className="glovebox-fact">
+                <dt>Email</dt>
+                <dd><a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a></dd>
+              </div>
+              <div className="glovebox-fact">
+                <dt>Materials</dt>
+                <dd>Alea · Global · XPEL</dd>
+              </div>
+            </dl>
+            <p className="glovebox-note">Installed in-house in Renton. Every warranty is backed directly by our shop.</p>
           </div>
 
           <div
