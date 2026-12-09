@@ -58,156 +58,64 @@ export function CallBand({ title = "Get a quote" }) {
 const PROMISES = [
   {
     id: "tint",
-    tab: "Tint",
-    short: "Window tint",
+    index: "01",
     stat: "Lifetime",
     title: "Window tint warranty",
     body: "Covers every Global Express film installation against bubbling, peeling, or purple fade for as long as you own the vehicle.",
-    action: { label: "Explore window tint", to: "/services/window-tint" },
+    action: { label: "Window tint", to: "/services/window-tint" },
   },
   {
     id: "heat",
-    tab: "Heated seats",
-    short: "Heated seats",
+    index: "02",
     stat: "3 yr / 36k",
     title: "Heated seat warranty",
-    body: "3 years or 36,000 miles on Alea carbon-fiber heated seat elements, installed cleanly beneath your factory or custom upholstery.",
-    action: { label: "Explore leather and heat", to: "/services/leather-seats" },
+    body: "Three years or 36,000 miles on Alea carbon-fiber heated seat elements, installed cleanly beneath factory or custom upholstery.",
+    action: { label: "Leather and heat", to: "/services/leather-seats" },
   },
   {
     id: "book",
-    tab: "Price book",
-    short: "Price book",
+    index: "03",
     stat: String(catalogue.items.length),
     title: "Published services",
-    body: "Every core installation and starting price is published upfront in our price book so you know what to expect before you book.",
-    action: { label: "Open price book", to: "/price-book" },
+    body: "Every core installation and starting price is listed upfront in our price book so you know the numbers before you book.",
+    action: { label: "Price book", to: "/price-book" },
   },
   {
     id: "visit",
-    tab: "Visit",
-    short: "Local shop",
+    index: "04",
     stat: "Renton",
-    title: "Local shop",
-    body: "Installed in-house in Renton, WA for drivers across Renton and the Seattle area. Call or text a photo of your vehicle anytime.",
-    action: { label: `Call ${BUSINESS.phone}`, href: TEL },
+    title: "In-house local shop",
+    body: "Installed in-house in Renton, WA for drivers across the Seattle area. Call or text a photo of your vehicle anytime.",
+    action: { label: BUSINESS.phone, href: TEL },
   },
 ];
 
 export function Promises({ className }) {
-  const [activeId, setActiveId] = React.useState(PROMISES[0].id);
-  const tabRefs = React.useRef([]);
-  const active = PROMISES.find(entry => entry.id === activeId) || PROMISES[0];
-
-  const onTabKeyDown = (event, index) => {
-    const dir =
-      event.key === "ArrowDown" || event.key === "ArrowRight" ? 1
-      : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1
-      : 0;
-    if (!dir) return;
-    event.preventDefault();
-    const next = (index + dir + PROMISES.length) % PROMISES.length;
-    setActiveId(PROMISES[next].id);
-    tabRefs.current[next]?.focus();
-  };
-
   return (
-    <div className={cn("glovebox-wrap", className)}>
-      <div className="glovebox-shell">
-        <div className="glovebox-mobile-tabs" role="tablist" aria-label="Warranty and shop commitments">
-          {PROMISES.map((entry, index) => {
-            const selected = entry.id === active.id;
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setActiveId(entry.id)}
-                onKeyDown={event => onTabKeyDown(event, index)}
-                className="glovebox-mtab"
-                data-active={selected ? "" : undefined}
-              >
-                {entry.tab}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="glovebox-pages">
-          <div className="glovebox-left">
-            <div className="glovebox-kicker">
-              <span className="glovebox-shop">NW Auto Supreme</span>
-              <span className="glovebox-sub">Warranty &amp; shop information</span>
-            </div>
-            <dl className="glovebox-facts">
-              <div className="glovebox-fact">
-                <dt>Location</dt>
-                <dd>Renton, WA</dd>
-              </div>
-              <div className="glovebox-fact">
-                <dt>Call or text</dt>
-                <dd><a href={TEL}>{BUSINESS.phone}</a></dd>
-              </div>
-              <div className="glovebox-fact">
-                <dt>Email</dt>
-                <dd><a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a></dd>
-              </div>
-              <div className="glovebox-fact">
-                <dt>Materials</dt>
-                <dd>Alea · Global · XPEL</dd>
-              </div>
-            </dl>
-            <p className="glovebox-note">Installed in-house in Renton. Every warranty is backed directly by our shop.</p>
+    <div className={cn("proof-grid", className)}>
+      {PROMISES.map(entry => (
+        <article key={entry.id} className="proof-cell">
+          <div className="proof-top">
+            <span className="proof-num" aria-hidden="true">{entry.index}</span>
+            <strong className="proof-stat">{entry.stat}</strong>
           </div>
-
-          <div
-            key={active.id}
-            role="tabpanel"
-            aria-label={active.title}
-            className="glovebox-right"
-          >
-            <div className="glovebox-callout">
-              <strong className="glovebox-stat">{active.stat}</strong>
-              <span className="glovebox-title">{active.title}</span>
-            </div>
-            <p className="glovebox-body">{active.body}</p>
-            {active.action.to ? (
-              <Link to={active.action.to} className="glovebox-link">
-                <span>{active.action.label}</span>
-                <ChevronRightIcon size={16} aria-hidden="true" />
-              </Link>
-            ) : (
-              <a href={active.action.href} className="glovebox-link">
-                <PhoneIcon size={15} aria-hidden="true" />
-                <span>{active.action.label}</span>
-              </a>
-            )}
+          <div className="proof-copy">
+            <h3 className="proof-title">{entry.title}</h3>
+            <p className="proof-body">{entry.body}</p>
           </div>
-        </div>
-
-        <div className="glovebox-tabs" role="tablist" aria-orientation="vertical" aria-label="Warranty and shop commitments">
-          {PROMISES.map((entry, index) => {
-            const selected = entry.id === active.id;
-            return (
-              <button
-                key={entry.id}
-                ref={el => { tabRefs.current[index] = el; }}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => setActiveId(entry.id)}
-                onKeyDown={event => onTabKeyDown(event, index)}
-                className="glovebox-tab"
-                data-active={selected ? "" : undefined}
-              >
-                {entry.tab}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+          {entry.action.to ? (
+            <Link to={entry.action.to} className="proof-link">
+              <span>{entry.action.label}</span>
+              <ChevronRightIcon size={15} aria-hidden="true" />
+            </Link>
+          ) : (
+            <a href={entry.action.href} className="proof-link">
+              <PhoneIcon size={14} aria-hidden="true" />
+              <span>{entry.action.label}</span>
+            </a>
+          )}
+        </article>
+      ))}
     </div>
   );
 }

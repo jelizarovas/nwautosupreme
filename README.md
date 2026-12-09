@@ -11,8 +11,8 @@ Marketing site and interactive service showcase for **NW Auto Supreme** in Rento
 - **Rearview mirror window tint simulator** (`src/components/TintSimulator.jsx`): frameless draggable rearview mirror mounted in front of ceramic frit dots, reactive smoked windshield backdrop, scroll-stepped VLT shades (5% to 50%), WA front-legal indicators, and sliding Sedan / SUV previews.
 - **Fuel-door wheels & styling showcase** (`src/pages/Home.jsx`, `src/components/BeforeAfter.jsx`): stamped clearcoat bodywork with a fuel-door cutout and before/after comparison for gloss-black wheel refinishing and XPEL smoked tail lights.
 - **OEM dashboard interior builder** (`src/components/LeatherBuilder.jsx`): matte-pebble dash with AC vents, piano-black infotainment screen bezel, crossfading leather finishes (Custom diamond, Factory match, OEM front), and illuminated heated-seat rocker switches.
-- **Selected work key board** (`src/components/Catalogue.jsx`): hanging 4:5 shop prints with repair-order key tags and a full detail lightbox.
-- **Glovebox warranty book** (`src/components/Blocks.jsx`): tabbed ivory warranty and shop commitment folio.
+- **Selected work gallery** (`src/components/Catalogue.jsx`): editorial spotlight gallery with crossfading real shop builds, a 5-build thumbnail rail, and a full detail lightbox.
+- **Built to last spec grid** (`src/components/Blocks.jsx`): 2x2 architectural warranty and shop commitment ledger.
 - **22-item Price Book & multi-route SEO** (`src/pages/PriceBook.jsx`, `src/pages/ServicePage.jsx`, `public/`): all 22 published services, structured JSON-LD (`AutoRepair` + `FAQPage`), `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`.
 
 ## Stack

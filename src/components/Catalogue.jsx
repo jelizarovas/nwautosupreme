@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Badge, Button, cn } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
-import { Link } from "../lib/router.jsx";
 import { useQuote } from "../lib/quote.jsx";
 import {
   AccessoriesIcon, CarAudioIcon, ChevronRightIcon, ConvertibleTopIcon, ExpandIcon, LeatherStitchIcon, PhoneIcon, ShieldPpfIcon, SlidersIcon,
@@ -139,84 +138,87 @@ export function ItemGrid({ items, compact = false, showCategory = true, classNam
   );
 }
 
-const KEY_BOARD_META = [
-  { ro: "RO# 0412", tilt: -2.1, label: "Diamond Stitch" },
-  { ro: "RO# 0418", tilt: 1.6, label: "Full Sedan Tint" },
-  { ro: "RO# 0421", tilt: -1.3, label: "XPEL Front End" },
-  { ro: "RO# 0425", tilt: 2.2, label: "Smoked Tail Lights" },
-  { ro: "RO# 0430", tilt: -1.6, label: "Gloss Black Wheels" },
-];
-
-// Shop finished-jobs key rack: hanging prints with manila repair-order key tags (no prices) + 6th key hook to the price book.
+// Editorial spotlight gallery for Home: real shop photography with a clean 5-build index, zero prices, and full lightbox.
 export function WorkBento({ tiles, className }) {
+  const [activeIndex, setActiveIndex] = React.useState(0);
   const [open, setOpen] = React.useState(null);
+  const items = tiles.map(entry => entry.item).filter(Boolean);
+  const active = items[activeIndex] || items[0];
+
+  if (!active) return null;
+
   return (
     <>
-      <div className={cn("keyboard-wrap", className)}>
-        <div className="keyboard-rail" aria-hidden="true">
-          <span className="keyboard-screw" />
-          <span className="keyboard-screw" />
-        </div>
+      <div className={cn("gallery-stage", className)}>
+        <button
+          type="button"
+          onClick={() => setOpen(active)}
+          aria-label={`${active.title}: open full-size photo and details`}
+          className="gallery-hero group"
+        >
+          <div className="gallery-hero-stack">
+            {items.map((item, index) => {
+              const isCurrent = index === activeIndex;
+              return (
+                <img
+                  key={item.id}
+                  src={item.image.src}
+                  alt={isCurrent ? item.image.alt : ""}
+                  aria-hidden={!isCurrent || undefined}
+                  width={item.image.width}
+                  height={item.image.height}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  style={{ objectPosition: item.image.focus }}
+                  className="gallery-hero-img"
+                  data-active={isCurrent ? "" : undefined}
+                />
+              );
+            })}
+          </div>
+          <div className="gallery-hero-scrim" aria-hidden="true" />
+          <span className="gallery-hero-expand" aria-hidden="true">
+            <ExpandIcon size={16} />
+          </span>
+          <div className="gallery-hero-caption">
+            <span className="gallery-hero-cat">{active.categoryLabel}</span>
+            <strong className="gallery-hero-title">{active.title}</strong>
+          </div>
+        </button>
 
-        <div className="keyboard-hooks">
-          {tiles.map(({ item }, index) => {
-            const meta = KEY_BOARD_META[index] || { ro: `RO# 04${index + 35}`, tilt: index % 2 ? 1.5 : -1.5, label: item.title };
+        <div className="gallery-rail" role="tablist" aria-label="Selected shop builds">
+          {items.map((item, index) => {
+            const isCurrent = index === activeIndex;
             return (
-              <div key={item.id} className="keyboard-slot">
-                <span className="keyboard-hook" aria-hidden="true" />
-                <button
-                  type="button"
-                  onClick={() => setOpen(item)}
-                  aria-label={`${item.title}: view completed job`}
-                  className="keyboard-hanger group"
-                  style={{ "--kb-tilt": `${meta.tilt}deg` }}
-                >
-                  <span className="keyboard-eyelet" aria-hidden="true" />
-                  <span className="keyboard-print">
-                    <img
-                      src={item.image.src}
-                      alt={item.image.alt}
-                      width={item.image.width}
-                      height={item.image.height}
-                      loading="lazy"
-                      decoding="async"
-                      style={{ objectPosition: item.image.focus }}
-                    />
-                    <span className="keyboard-sheen" aria-hidden="true" />
-                    <span className="keyboard-expand" aria-hidden="true">
-                      <ExpandIcon size={14} />
-                    </span>
-                  </span>
-                  <span className="keyboard-tag">
-                    <span className="keyboard-ro">{meta.ro}</span>
-                    <span className="keyboard-job">{meta.label}</span>
-                    <span className="keyboard-cat">{item.categoryLabel}</span>
-                  </span>
-                </button>
-              </div>
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isCurrent}
+                onClick={() => setActiveIndex(index)}
+                onDoubleClick={() => setOpen(item)}
+                className="gallery-thumb"
+                data-active={isCurrent ? "" : undefined}
+              >
+                <span className="gallery-thumb-frame" aria-hidden="true">
+                  <img
+                    src={item.image.src}
+                    alt=""
+                    width={item.image.width}
+                    height={item.image.height}
+                    loading="lazy"
+                    decoding="async"
+                    style={{ objectPosition: item.image.focus }}
+                  />
+                </span>
+                <span className="gallery-thumb-copy">
+                  <span className="gallery-thumb-title">{item.title}</span>
+                  <span className="gallery-thumb-cat">{item.categoryLabel}</span>
+                </span>
+                <ChevronRightIcon size={16} aria-hidden="true" className="gallery-thumb-arrow" />
+              </button>
             );
           })}
-
-          <div className="keyboard-slot">
-            <span className="keyboard-hook" aria-hidden="true" />
-            <Link to="/price-book" className="keyboard-hanger keyboard-pricebook-hanger" style={{ "--kb-tilt": "1.8deg" }}>
-              <span className="keyboard-eyelet" aria-hidden="true" />
-              <span className="keyboard-brass-key" aria-hidden="true">
-                <svg viewBox="0 0 48 64" width="38" height="50" fill="none">
-                  <circle cx="24" cy="17" r="11" stroke="currentColor" strokeWidth="3.5" />
-                  <circle cx="24" cy="14" r="3" fill="currentColor" />
-                  <path d="M24 28 V57 M24 44 H34 M24 51 H31" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
-                </svg>
-              </span>
-              <span className="keyboard-tag keyboard-tag-book">
-                <span className="keyboard-ro">22 SERVICES</span>
-                <span className="keyboard-job flex items-center justify-center gap-1">
-                  <span>Full price book</span>
-                  <ChevronRightIcon size={14} aria-hidden="true" />
-                </span>
-              </span>
-            </Link>
-          </div>
         </div>
       </div>
       <ItemLightbox item={open} onClose={() => setOpen(null)} />
