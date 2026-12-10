@@ -60,9 +60,9 @@ export function SiteHeader() {
   return (
     <header className="site-header" data-over-hero={overHero ? "" : undefined}>
       <div className="wrap">
-        <div className="nav-pill -mx-4 flex h-20 items-center justify-between gap-2 rounded-full px-4 sm:-mx-10 sm:px-10 xl:grid xl:grid-cols-[1fr_auto_1fr]">
-          <Link to="/" aria-label="NW Auto Supreme home" className="flex h-16 shrink-0 items-center justify-self-start">
-            <Logo compact className="h-16" eager />
+        <div className="nav-pill mx-0 flex h-16 items-center justify-between gap-2 rounded-full px-3 sm:-mx-10 sm:h-20 sm:px-10 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+          <Link to="/" aria-label="NW Auto Supreme home" className="flex h-12 shrink-0 items-center justify-self-start sm:h-16">
+            <Logo compact className="h-12 sm:h-16" eager />
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-1 justify-self-center xl:flex">

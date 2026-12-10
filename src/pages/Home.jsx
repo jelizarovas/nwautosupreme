@@ -44,8 +44,8 @@ export function Home() {
     : { item: wheelItem, unit: "Full set of four" };
   return (
     <>
-      {/* Full-bleed studio hero. The header floats over it. */}
-      <section id="hero" aria-labelledby="hero-title" className="studio-dark relative -mt-[6.5rem] flex min-h-[min(100dvh,60rem)] items-end overflow-hidden pt-36">
+      {/* Full-bleed studio hero. Uses svh (not dvh) so mobile browser address-bar collapse never jerks the layout. */}
+      <section id="hero" aria-labelledby="hero-title" className="studio-dark relative -mt-[5.5rem] flex min-h-[min(100svh,60rem)] items-end overflow-hidden pt-28 sm:-mt-[6.5rem] sm:pt-36">
         <div className="hero-media" aria-hidden="true">
           <img src={heroStudio} alt="" width={1344} height={756} fetchPriority="high" decoding="async" />
         </div>
@@ -80,7 +80,7 @@ export function Home() {
       {/* 1. Window tint: smoked-glass studio, rearview mirror mounted in front of the ceramic frit dots */}
       <section aria-labelledby="tint-sim-title" className="studio-dark surface-glass">
         <FritDivider flip className="divider-frit-inset" />
-        <div className="wrap relative z-[1] pb-28 pt-48 lg:pb-36 lg:pt-56">
+        <div className="wrap relative z-[1] pb-20 pt-28 md:pb-28 md:pt-48 lg:pb-36 lg:pt-56">
           <TintSimulator headingId="tint-sim-title" heading="Window tint" />
         </div>
       </section>

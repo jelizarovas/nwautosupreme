@@ -100,7 +100,7 @@ export function LeatherBuilder() {
           <span id="leather-tier-label" className="dash-group-label">
             Leather finish
           </span>
-          <div className="dash-switch-bank grid grid-cols-3 gap-1.5">
+          <div className="dash-switch-bank grid grid-cols-1 gap-1.5 sm:grid-cols-3">
             {LEATHER_TIERS.map((entry, index) => {
               const active = tier === entry.id;
               const price = money(itemById(entry.item).price.amount);

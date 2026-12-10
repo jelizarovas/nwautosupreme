@@ -1074,6 +1074,7 @@ label[for] {
    updates --tint-darkness so the section itself darkens or clears like real window film. */
 .studio-dark.surface-glass {
   overflow: clip;
+  overflow-anchor: none;
   --tint-darkness: 0.59;
   background: #101622;
 }
@@ -1924,4 +1925,85 @@ label[for] {
 .proof-link:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* =====================================================================================================
+   Mobile stability and layout polish (< 768px)
+   ===================================================================================================== */
+.mirror-legal-badge {
+  min-width: 10.5rem;
+  justify-content: center;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .mirror-chin {
+    margin-top: 0.75rem;
+    padding-inline: 0;
+  }
+  .mirror-chin button {
+    font-size: 0.85rem;
+    padding-inline: 0.65rem;
+  }
+  .mirror-vehicle-toggle button {
+    min-height: 2.35rem;
+    padding-inline: 0.9rem;
+    font-size: 0.9rem;
+  }
+  .mirror-chips > * {
+    height: 2.2rem;
+    min-height: 2.2rem;
+    padding-inline: 0.75rem;
+    font-size: 0.8rem;
+  }
+  .mirror-legal-badge {
+    min-width: 9.25rem;
+  }
+  .mirror-mount {
+    width: 74px;
+    bottom: calc(100% - 16px);
+  }
+}
+@media (max-width: 639px) {
+  .fuel-door-frame .ba-frame {
+    padding: 12px;
+    border-radius: 12px 20px 20px 12px;
+  }
+  .monroney-header,
+  .monroney-total,
+  .monroney-footer {
+    padding-inline: 1rem;
+  }
+  .monroney-list {
+    padding: 0.5rem 0.65rem;
+  }
+  .monroney-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.45rem 0.75rem;
+    padding: 0.65rem 0.45rem;
+  }
+  .monroney-check-area {
+    flex: 1 1 100%;
+  }
+  .monroney-right {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-left: 2.1rem;
+  }
+  .dash-switch-bank:not(.grid-cols-2) .dash-key {
+    min-height: 3.15rem;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem;
+  }
+  .dash-switch-bank:not(.grid-cols-2) .dash-led {
+    width: 14px;
+    flex-shrink: 0;
+  }
+  .dash-switch-bank:not(.grid-cols-2) .dash-key-title {
+    flex: 1;
+  }
 }

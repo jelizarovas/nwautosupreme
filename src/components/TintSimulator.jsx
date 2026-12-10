@@ -339,11 +339,11 @@ export function TintSimulator({ headingId, heading }) {
       </div>
 
       <div className="mirror-heading flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-1">
-        <div className="mirror-chips flex flex-wrap items-center gap-2.5">
+        <div className="mirror-chips flex flex-wrap items-center gap-2">
           <Badge tone="neutral" size="lg" icon={WarrantyRibbonIcon}>Lifetime warranty</Badge>
           {quote.frontLegal
-            ? <Badge tone="neutral" size="lg" icon={CheckIcon} className="transition-all duration-300">WA front legal</Badge>
-            : <Badge tone="neutral" size="lg" className="transition-all duration-300">Rear only in WA</Badge>}
+            ? <Badge tone="neutral" size="lg" icon={CheckIcon} className="mirror-legal-badge">WA front legal</Badge>
+            : <Badge tone="neutral" size="lg" className="mirror-legal-badge">Rear only in WA</Badge>}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
