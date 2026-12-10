@@ -1,8 +1,20 @@
 // Structured data and per-route <head> text. Pure: used by vite.config.js at build time
 // (index.html JSON-LD, one static HTML file per route) and by the tests.
 import { BUSINESS } from "./contact.js";
-import { FAQ } from "../data/faq.js";
-import { canonicalUrl, DEFAULT_SITE_URL } from "./routes.js";
+import { FAQ, faqFor } from "../data/faq.js";
+import { canonicalUrl, DEFAULT_SITE_URL, ROUTES, withBase } from "./routes.js";
+
+const SERVICE_CITIES = [
+  "Renton",
+  "Bellevue",
+  "Kent",
+  "Tukwila",
+  "Burien",
+  "SeaTac",
+  "Issaquah",
+  "Kirkland",
+  "Seattle",
+];
 
 export function structuredData(catalogue, siteUrl = DEFAULT_SITE_URL) {
   const site = siteUrl.replace(/\/$/, "");
@@ -48,8 +60,19 @@ export function structuredData(catalogue, siteUrl = DEFAULT_SITE_URL) {
         priceRange: "$129 - $6,999",
         address: { "@type": "PostalAddress", addressLocality: BUSINESS.city, addressRegion: BUSINESS.region, addressCountry: "US" },
         areaServed: [
-          { "@type": "City", name: "Renton" },
+          ...SERVICE_CITIES.map(name => ({ "@type": "City", name })),
           { "@type": "AdministrativeArea", name: "Greater Seattle" },
+        ],
+        knowsAbout: [
+          "Automotive window tinting",
+          "Washington state window tint laws",
+          "Alea Italian leather seat upholstery",
+          "Carbon-fiber heated seat installation",
+          "XPEL paint protection film (PPF)",
+          "XPEL smoked tail light film",
+          "Gloss black wheel refinishing",
+          "Convertible top replacement",
+          "Car audio and remote start installation",
         ],
         founder: { "@type": "Person", name: BUSINESS.owner, telephone: BUSINESS.phoneLd },
         contactPoint: { "@type": "ContactPoint", telephone: BUSINESS.phoneLd, email: BUSINESS.email, contactType: "customer service", name: BUSINESS.owner, areaServed: "US", availableLanguage: "English" },
@@ -74,15 +97,84 @@ export function structuredData(catalogue, siteUrl = DEFAULT_SITE_URL) {
           acceptedAnswer: { "@type": "Answer", text: entry.a },
         })),
       },
+      {
+        "@type": "WebSite",
+        "@id": site + "/#website",
+        url: site + "/",
+        name: BUSINESS.name,
+        publisher: { "@id": site + "/#business" },
+      },
     ],
   };
 }
 
-const escapeAttr = value => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+export function breadcrumbData(route, siteUrl = DEFAULT_SITE_URL) {
+  if (!route?.path || route.path === "/") return null;
+  const items = [
+    { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/", siteUrl) },
+    { "@type": "ListItem", position: 2, name: route.label, item: canonicalUrl(route.path, siteUrl) },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items,
+  };
+}
 
-// Rewrites the built index.html's title, description, canonical and Open Graph tags for one route.
+const escapeAttr = value => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeHtml = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// Semantic static HTML pre-rendered into #root at build time so non-JS AI search crawlers and bots
+// read every heading, service, price, warranty, and FAQ directly from raw HTML before React mounts.
+export function prerenderRouteHtml(route, catalogue, base = "/") {
+  const nav = ROUTES.map(r => `<a href="${escapeAttr(withBase(r.path, base))}">${escapeHtml(r.label)}</a>`).join(" | ");
+  const renderItems = items =>
+    `<ul>${items
+      .map(
+        item =>
+          `<li><h3>${escapeHtml(item.title)} (${escapeHtml(item.price.label)})</h3><p>${escapeHtml(item.description)}</p>${item.warranty ? `<p>Warranty: ${escapeHtml(item.warranty)}</p>` : ""}</li>`,
+      )
+      .join("")}</ul>`;
+
+  const faqs = faqFor(route.id);
+  const faqHtml = faqs.length
+    ? `<section><h2>Questions</h2>${faqs.map(f => `<details open><summary>${escapeHtml(f.q)}</summary><p>${escapeHtml(f.a)}</p></details>`).join("")}</section>`
+    : "";
+
+  let body = "";
+  if (route.path === "/") {
+    body = `<h1>Leather, tint, and paint protection done right.</h1>
+      <p>Alea leather, Global Express window tint, and XPEL protection. Installed in Renton, WA for drivers across ${SERVICE_CITIES.join(", ")}.</p>
+      <section><h2>Services and published prices</h2>${renderItems(catalogue.items)}</section>
+      <section><h2>Built to last</h2><ul><li>Lifetime window tint warranty on every Global Express film installation.</li><li>3-year or 36,000-mile warranty on Alea carbon-fiber heated seats.</li><li>${catalogue.items.length} published services with upfront pricing in Renton, WA.</li></ul></section>
+      ${faqHtml}`;
+  } else if (route.path === "/price-book") {
+    body = `<h1>NW Auto Supreme price book (${catalogue.items.length} services)</h1>
+      <p>${escapeHtml(route.description)}</p>
+      ${catalogue.categories.map(cat => `<section><h2>${escapeHtml(cat.label)}</h2>${renderItems(cat.items)}</section>`).join("")}`;
+  } else if (route.category) {
+    const cat = catalogue.categories.find(c => c.id === route.category);
+    body = `<h1>${escapeHtml(route.label)} in Renton, WA</h1>
+      <p>${escapeHtml(route.description)}</p>
+      ${cat ? `<section><h2>Published ${escapeHtml(cat.label.toLowerCase())} services</h2>${renderItems(cat.items)}</section>` : ""}
+      ${faqHtml}`;
+  } else {
+    body = `<h1>Contact ${escapeHtml(BUSINESS.name)} in Renton, WA</h1>
+      <p>${escapeHtml(route.description)}</p>
+      <p>Call or text <a href="tel:${escapeAttr(BUSINESS.phoneLd)}">${escapeHtml(BUSINESS.phone)}</a> or email <a href="mailto:${escapeAttr(BUSINESS.email)}">${escapeHtml(BUSINESS.email)}</a>.</p>
+      ${faqHtml}`;
+  }
+
+  return `<header><nav aria-label="Main">${nav}</nav></header><main>${body}</main><footer><p>${escapeHtml(BUSINESS.name)} · Renton, WA · Serving ${SERVICE_CITIES.join(", ")} · <a href="tel:${escapeAttr(BUSINESS.phoneLd)}">${escapeHtml(BUSINESS.phone)}</a></p></footer>`;
+}
+
+// Rewrites the built index.html's title, description, canonical, Open Graph, and optional breadcrumb JSON-LD for one route.
 export function routeHead(html, route, siteUrl = DEFAULT_SITE_URL) {
   const url = canonicalUrl(route.path || "/", siteUrl);
+  const crumbs = breadcrumbData(route, siteUrl);
+  const crumbTag = crumbs
+    ? `\n    <script type="application/ld+json">\n${JSON.stringify(crumbs, null, 2).replace(/</g, "\\u003c")}\n    </script>\n  </head>`
+    : "\n  </head>";
   // Replacer functions, never "$1" strings: prices like "$1,195" would read as backreferences.
   const attr = (pattern, value) => text => text.replace(pattern, (_, start, end) => start + escapeAttr(value) + end);
   return [
@@ -92,6 +184,7 @@ export function routeHead(html, route, siteUrl = DEFAULT_SITE_URL) {
     attr(/(<meta property="og:description" content=")[^"]*(")/, route.description),
     attr(/(<meta property="og:url" content=")[^"]*(")/, url),
     attr(/(<link rel="canonical" href=")[^"]*(")/, url),
+    text => (crumbs ? text.replace(/\s*<\/head>/, () => crumbTag) : text),
   ].reduce((text, step) => step(text), html);
 }
 
