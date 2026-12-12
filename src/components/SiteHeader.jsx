@@ -80,8 +80,10 @@ export function SiteHeader() {
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <ThemeToggle />
-            <Button as="a" href={TEL} icon={PhoneIcon} label={BUSINESS.phone} emphasis="soft" tone="neutral" size="sm" className="hidden rounded-full md:inline-flex" />
-            <Button label="Get a quote" emphasis="solid" tone="primary" size="sm" className="min-h-11 rounded-full" onPress={() => openQuote()} />
+            <a href={TEL} aria-label={`Call ${BUSINESS.phone}`} className="inline-flex size-11 items-center justify-center gap-2 rounded-full border border-foreground/40 text-sm font-semibold text-foreground no-underline hover:bg-foreground/10 md:w-auto md:px-4">
+              <PhoneIcon size={19} aria-hidden="true" />
+              <span className="hidden md:inline">{BUSINESS.phone}</span>
+            </a>
             <OverlaySheet
               side="right"
               open={menuOpen}

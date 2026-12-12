@@ -6,7 +6,7 @@ Marketing site and interactive service showcase for **NW Auto Supreme** in Rento
 
 ## What is inside
 
-- **Before/after hero & brand ticker**: one switch compares upholstery, tint and wheels on the same car. The paired images are generated studio renders, not customer photos. Only the matching mobile or desktop after image is preloaded on the homepage.
+- **Before/after hero & brand ticker**: one switch compares upholstery, tint and wheels on the same car. The workshop scene and technicians are AI-generated, not photos of staff or customer work. Only the matching mobile or desktop after image is preloaded on the homepage.
 - **Service cards** (`src/components/ServiceCards.jsx`): six illustrated categories with custom SVG miniatures in `src/components/service-art/`. Combine options into one itemized estimate. Custom work is quoted separately.
 - **Quote requests** (`src/components/QuoteDialog.jsx`): the optional vehicle field at the bottom of the page prefills the dialog or text draft. The dialog requires a vehicle before review. Visitors can copy the request or open a text or email draft. The site never sends a message itself.
 - **Tint simulator** (`src/components/TintSimulator.jsx`): choose sedan or SUV and one shade for all side and rear windows. Expand the label to choose separate shades. Collapsing preserves mixed selections. Scrolling moves the reflection, not the selections.

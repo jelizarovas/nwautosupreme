@@ -146,7 +146,7 @@ export function prerenderRouteHtml(route, catalogue, base = "/") {
     body = `<h1>Page not found</h1><a href="${escapeAttr(withBase("/price-book", base))}">Open the price book</a>`;
   } else if (route.path === "/") {
     body = `<h1>The options you wish came standard.</h1>
-      <p>Auto customization in Renton, WA. Swap cloth seats for heated leather, tint the windows or add remote start without trading in your car.</p>
+      <p>Swap cloth seats for heated leather, tint the windows or add remote start without trading in your car.</p>
       <section><h2>What we install</h2>${renderItems(catalogue.items)}</section>
       ${faqHtml}`;
   } else if (route.path === "/price-book") {

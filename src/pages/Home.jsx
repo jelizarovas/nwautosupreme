@@ -5,7 +5,6 @@ import { useQuote } from "../lib/quote.jsx";
 import { categoryById } from "../lib/catalogue.js";
 import { serviceOptions } from "../lib/quote-details.js";
 import { PAIRS } from "../lib/before-after-pairs.js";
-import { BUSINESS, TEL } from "../lib/contact.js";
 import { Price, SectionHead } from "../components/ui.jsx";
 import { TintSimulator } from "../components/TintSimulator.jsx";
 import { LeatherBuilder } from "../components/LeatherBuilder.jsx";
@@ -14,9 +13,7 @@ import { ServiceCards } from "../components/ServiceCards.jsx";
 import { WorkBento } from "../components/Catalogue.jsx";
 import { BrandStrip, CallBand, Faq } from "../components/Blocks.jsx";
 import { DashVents, FenderFlare, FritDivider, SeamSection, StitchSeam, WeatherStrip } from "../components/Dividers.jsx";
-import {
-  ChevronRightIcon, PhoneIcon,
-} from "../icons/automotive-icons.jsx";
+import { ChevronRightIcon } from "../icons/automotive-icons.jsx";
 import heroAfter from "../assets/studio/hero-after.webp";
 import heroAfterMobile from "../assets/studio/hero-after-mobile.webp";
 import heroBefore from "../assets/studio/hero-before.webp";
@@ -48,7 +45,7 @@ function HeroComparison() {
       <picture>
         <source media="(max-width: 600px)" srcSet={heroAfterMobile} />
         <img src={heroAfter} width={1248} height={832} fetchPriority="high"
-          alt="Studio comparison of a silver sedan before and after upholstery, tint and wheel upgrades." />
+          alt="Two technicians detail a silver sedan in a simulated comparison of seat upholstery, window tint and wheel finishes." />
       </picture>
       <picture className="hero-before">
         <source media="(max-width: 600px)" srcSet={heroBeforeMobile} />
@@ -118,21 +115,17 @@ export function Home() {
       <section id="hero" aria-labelledby="hero-title" className="studio-dark relative overflow-hidden">
         <div className="hero-layout wrap">
           <div className="hero-copy relative flex flex-col items-start">
-            <p className="hero-location m-0">Auto customization in Renton, WA</p>
             <h1 id="hero-title" className="m-0 text-white">
               The options <br />you wish came <br /><span>standard.</span>
             </h1>
             <p className="hero-intro m-0">
               Keep your car. Trade the cloth for heated leather, tint the glass or add remote start.
             </p>
-            <div className="hero-actions mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-7">
+            <div className="hero-actions mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 sm:gap-x-7">
               <Button label="Get a quote" emphasis="solid" size="lg" className="rounded-full" onPress={() => openQuote()} />
               <Link to="/#services-title" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-white no-underline hover:underline sm:text-base">
                 See prices <ChevronRightIcon size={16} aria-hidden="true" />
               </Link>
-              <a href={TEL} className="inline-grid size-12 place-items-center rounded-full border border-white/40 text-white hover:bg-white/10 md:hidden">
-                <PhoneIcon size={19} aria-hidden="true" /><span className="sr-only">Call {BUSINESS.phone}</span>
-              </a>
             </div>
           </div>
           <HeroComparison />
