@@ -23,7 +23,7 @@ const LEATHER_FINISH_SLIDES = [
     swatch: diamondSwatch,
     src: LEATHER_PAIR.after.src,
     alt: "Black seats with diamond-quilted inserts and contrast stitching",
-    scope: "Custom diamond stitching in Alea Italian leather.",
+    scope: "Quilted inserts with contrast stitching in Alea Italian leather.",
   },
   {
     id: "factory",
@@ -31,7 +31,7 @@ const LEATHER_FINISH_SLIDES = [
     swatch: factorySwatch,
     src: leatherFactoryAfter,
     alt: "Charcoal seats with perforated inserts and matching seams",
-    scope: "Alea Italian leather cut to your factory seat pattern.",
+    scope: "Alea Italian leather cut to the original seat pattern.",
   },
   {
     id: "oem",
@@ -70,7 +70,7 @@ export function LeatherBuilder() {
   const screenChin = (
     <span className="dash-status">
       <LeatherStitchIcon size={18} />
-      {finish.label} preview
+      {finish.label}
     </span>
   );
 
@@ -86,7 +86,7 @@ export function LeatherBuilder() {
         className="dash-screen-frame"
       />
 
-      <div className="dash-controls flex min-w-0 flex-col gap-5">
+      <div className="dash-controls flex min-w-0 flex-col gap-4 lg:gap-5">
         <fieldset className="min-w-0">
           <legend className="dash-group-label">Leather finish</legend>
           <div className="dash-switch-bank dash-finishes grid grid-cols-3 gap-1.5">
@@ -145,7 +145,7 @@ export function LeatherBuilder() {
             <span className="text-sm text-muted-foreground">{quote.lines.map(line => line.label).join(" + ")}</span>
           </div>
           <Button
-            label="Quote"
+            label="Get a quote"
             emphasis="solid"
             size="lg"
             className="rounded-full"

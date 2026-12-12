@@ -1,0 +1,57 @@
+.call-band {
+  display: grid;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.call-band form { min-inline-size: 0; }
+
+.call-band-controls,
+.call-band-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.call-band-controls { margin-block-start: 0.5rem; }
+.call-band-actions { flex: 1 1 auto; }
+.call-band-actions [data-btn] { flex: 1 0 auto; min-block-size: 3rem; }
+
+.call-band-vehicle {
+  display: flex;
+  align-items: center;
+  flex: 3 1 16rem;
+  min-inline-size: 0;
+  position: relative;
+}
+
+.call-band-vehicle svg {
+  position: absolute;
+  inset-inline-start: 1rem;
+  color: var(--ui-accent-ink);
+  pointer-events: none;
+}
+
+.call-band-vehicle input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding-inline: 3.25rem 1rem;
+  border: 1px solid hsl(var(--muted-foreground) / 0.6);
+  border-radius: var(--radius-chip);
+  background: var(--ui-surface-2);
+  font-size: max(1rem, 1em);
+}
+
+.call-band-vehicle input::placeholder { color: hsl(var(--muted-foreground)); }
+.call-band-vehicle input:focus {
+  outline: 2px solid var(--ui-accent-ink);
+  outline-offset: 2px;
+}
+
+@media (width >= 64rem) {
+  .call-band {
+    grid-template-columns: minmax(0, 0.9fr) minmax(36rem, 1.25fr);
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+}

@@ -1,10 +1,11 @@
 import * as React from "react";
 import { Button } from "@jel/ui";
-import { SMS } from "../lib/contact.js";
+import { SMS, smsWith } from "../lib/contact.js";
 import { useQuote } from "../lib/quote.jsx";
 import { faqFor } from "../data/faq.js";
 import { SectionHead } from "./ui.jsx";
 import { ChevronRightIcon, MessageIcon, PauseIcon, PlayIcon } from "../icons/automotive-icons.jsx";
+import "./CallBand.css";
 
 export function Faq({ topic, title = "Common questions", className }) {
   const entries = faqFor(topic);
@@ -31,14 +32,37 @@ export function Faq({ topic, title = "Common questions", className }) {
 
 export function CallBand() {
   const { openQuote } = useQuote();
+  const vehicleId = React.useId();
+  const [vehicle, setVehicle] = React.useState("");
+  const photoLink = vehicle.trim() ? smsWith(`Hi Carlos, I'd like a quote for my ${vehicle.trim()}.`) : SMS;
+  const startQuote = event => {
+    event.preventDefault();
+    openQuote({ vehicle: vehicle.trim() });
+    setVehicle("");
+  };
+
   return (
     <section aria-labelledby="call-band-title" className="studio-dark">
-      <div className="wrap flex flex-wrap items-center justify-between gap-6 py-12 lg:py-16">
-        <SectionHead id="call-band-title" title="What do you drive?" lede="Send the year, make and model. A photo helps us see the details." />
-        <div className="flex flex-wrap gap-2">
-          <Button label="Get a quote" emphasis="solid" size="lg" className="rounded-full" onPress={() => openQuote()} />
-          <Button as="a" href={SMS} icon={MessageIcon} label="Text a photo" emphasis="soft" showLabel size="lg" className="rounded-full text-white" />
-        </div>
+      <div className="wrap call-band py-10 lg:py-16">
+        <SectionHead id="call-band-title" title="What do you drive?" lede="A photo of your seats, glass or paint helps us see the details." />
+        <form aria-labelledby="call-band-title" onSubmit={startQuote}>
+          <label htmlFor={vehicleId} className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
+            Year, make and model <span className="font-normal text-muted-foreground">Optional for now</span>
+          </label>
+          <div className="call-band-controls">
+            <div className="call-band-vehicle">
+              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m5 12 2.4-5A2 2 0 0 1 9.2 6h9.6a2 2 0 0 1 1.8 1L23 12m-18 0h18l2 3v5H3v-5l2-3Zm0 0-2-1m20 1 2-1M6 16l3 .5m13-.5-3 .5M5 20v2h3v-2m12 0v2h3v-2" />
+              </svg>
+              <input id={vehicleId} name="vehicle" type="text" autoComplete="off" enterKeyHint="next" placeholder="2021 Toyota Tacoma"
+                value={vehicle} onChange={event => setVehicle(event.target.value)} />
+            </div>
+            <div className="call-band-actions">
+              <Button type="submit" label="Get a quote" emphasis="solid" size="lg" className="rounded-full" />
+              <Button as="a" href={photoLink} icon={MessageIcon} label="Text a photo" emphasis="soft" showLabel size="lg" className="rounded-full text-white" />
+            </div>
+          </div>
+        </form>
       </div>
     </section>
   );

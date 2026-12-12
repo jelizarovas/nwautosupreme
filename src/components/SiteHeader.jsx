@@ -56,7 +56,7 @@ export function SiteHeader() {
       <div className="wrap">
         <div className="site-nav flex items-center justify-between gap-1">
           <Link to="/" aria-label="NW Auto Supreme home" className="flex h-12 min-w-0 items-center sm:h-16">
-            <Logo compact className="h-11 sm:h-14" eager reversed={overHero || mode === "dark"} />
+            <Logo compact className="h-12 min-w-0 sm:h-16" eager reversed={overHero || mode === "dark"} />
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-1 justify-self-center xl:flex">
@@ -81,7 +81,7 @@ export function SiteHeader() {
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <ThemeToggle />
             <Button as="a" href={TEL} icon={PhoneIcon} label={BUSINESS.phone} emphasis="soft" tone="neutral" size="sm" className="hidden rounded-full md:inline-flex" />
-            <Button label="Get a quote" emphasis={overHero ? "soft" : "solid"} tone="primary" size="sm" className="min-h-11 rounded-full text-white" onPress={() => openQuote()} />
+            <Button label="Get a quote" emphasis="solid" tone="primary" size="sm" className="min-h-11 rounded-full" onPress={() => openQuote()} />
             <OverlaySheet
               side="right"
               open={menuOpen}

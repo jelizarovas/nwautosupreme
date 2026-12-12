@@ -1,14 +1,15 @@
 import * as React from "react";
-import { Button, ButtonGroup } from "@jel/ui";
+import { Button } from "@jel/ui";
 import { Link } from "../lib/router.jsx";
 import { useQuote } from "../lib/quote.jsx";
-import { itemById } from "../lib/catalogue.js";
+import { categoryById } from "../lib/catalogue.js";
+import { serviceOptions } from "../lib/quote-details.js";
 import { PAIRS } from "../lib/before-after-pairs.js";
 import { BUSINESS, TEL } from "../lib/contact.js";
 import { Price, SectionHead } from "../components/ui.jsx";
 import { TintSimulator } from "../components/TintSimulator.jsx";
 import { LeatherBuilder } from "../components/LeatherBuilder.jsx";
-import { BeforeAfterStudio } from "../components/BeforeAfter.jsx";
+import { BeforeAfterSlider } from "../components/BeforeAfter.jsx";
 import { ServiceCards } from "../components/ServiceCards.jsx";
 import { WorkBento } from "../components/Catalogue.jsx";
 import { BrandStrip, CallBand, Faq } from "../components/Blocks.jsx";
@@ -46,32 +47,72 @@ function HeroComparison() {
     <div className="hero-comparison">
       <picture>
         <source media="(max-width: 600px)" srcSet={heroAfterMobile} />
-        <img src={heroAfter} width={1200} height={1000} fetchPriority="high"
-          alt="Studio comparison: gray cloth becomes diamond-stitched leather, clear windows get tinted and silver wheels turn gloss black." />
+        <img src={heroAfter} width={1248} height={832} fetchPriority="high"
+          alt="Studio comparison of a silver sedan before and after upholstery, tint and wheel upgrades." />
       </picture>
       <picture className="hero-before">
         <source media="(max-width: 600px)" srcSet={heroBeforeMobile} />
-        <img src={heroBefore} width={1200} height={1000} fetchPriority="low" alt="" />
+        <img src={heroBefore} width={1248} height={832} fetchPriority="low" decoding="async" alt="" />
       </picture>
       <fieldset className="hero-switch">
         <legend className="sr-only">Preview seat, tint and wheel upgrades</legend>
         <input className="sr-only" type="radio" name="hero-view" id="hero-before" />
-        <label htmlFor="hero-before">Before</label>
+        <label htmlFor="hero-before">Before<span className="sr-only">: cloth seats, clear glass and silver wheels</span></label>
         <input className="sr-only" type="radio" name="hero-view" id="hero-after" defaultChecked />
-        <label htmlFor="hero-after">After</label>
+        <label htmlFor="hero-after">After<span className="sr-only">: leather seats, tinted glass and black wheels</span></label>
       </fieldset>
     </div>
   );
 }
 
+const stylingOptions = serviceOptions(categoryById("paint-protection-styling"));
+const finishes = [
+  { id: "wheels", item: "item-18", finish: "Gloss black", scope: "Paint for all four wheels" },
+  { id: "taillights", item: "item-17", finish: "Smoked", scope: "XPEL gloss smoke film" },
+].map(option => ({
+  ...option,
+  pair: PAIRS.find(pair => pair.id === option.id),
+  line: stylingOptions.find(line => line.item === option.item),
+}));
+
+function StylingStudio() {
+  const { openQuote } = useQuote();
+  const [active, setActive] = React.useState(finishes[0]);
+  const { pair, line, scope } = active;
+  return (
+    <section aria-labelledby="wheels-title" className="surface-bodywork">
+      <div className="wrap relative z-[1] grid items-center gap-5 pb-12 pt-16 lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.35fr)] lg:gap-x-14 lg:gap-y-7 lg:py-20">
+        <div className="flex flex-col gap-5 lg:self-end lg:gap-7">
+          <SectionHead id="wheels-title" title="Wheels & tail lights" />
+          <fieldset className="finish-picker">
+            <legend className="sr-only">Choose a finish to preview</legend>
+            {finishes.map(option => (
+              <label key={option.id}>
+                <input type="radio" className="sr-only" name="styling" value={option.id} checked={active === option} onChange={() => setActive(option)} />
+                <img src={option.pair.after.src} alt="" width="88" height="88" loading="lazy" decoding="async" />
+                <span>{option.pair.label}<small>{option.finish}</small></span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
+        <BeforeAfterSlider key={pair.id} pair={pair} hideCaption chin={<span>Drag to compare</span>}
+          className="fuel-door-frame lg:col-start-2 lg:row-span-2 lg:row-start-1" />
+        <div className="flex flex-wrap items-center justify-between gap-3 lg:self-start">
+          <div className="flex flex-col gap-1">
+            <Price amount={line.price} from={line.from} className="text-3xl sm:text-4xl" live />
+            <span className="text-sm text-ink-soft">{scope}</span>
+          </div>
+          <Button label="Get a quote" emphasis="solid" size="lg" className="rounded-full" onPress={() => openQuote({
+            service: line.label, lines: [{ ...line, label: `${active.finish} ${pair.label.toLowerCase()}: ${scope}` }],
+          })} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Home() {
   const { openQuote } = useQuote();
-  const [stylingTab, setStylingTab] = React.useState("wheels");
-  const wheelItem = itemById("item-18");
-  const taillightItem = itemById("item-17");
-  const activeStyling = stylingTab === "taillights"
-    ? { item: taillightItem, unit: "Gloss smoke film" }
-    : { item: wheelItem, unit: "All four wheels" };
   return (
     <>
       <section id="hero" aria-labelledby="hero-title" className="studio-dark relative overflow-hidden">
@@ -82,7 +123,7 @@ export function Home() {
               The options <br />you wish came <br /><span>standard.</span>
             </h1>
             <p className="hero-intro m-0">
-              Swap cloth seats for heated leather, tint the windows or add remote start without trading in your car.
+              Keep your car. Trade the cloth for heated leather, tint the glass or add remote start.
             </p>
             <div className="hero-actions mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-7">
               <Button label="Get a quote" emphasis="solid" size="lg" className="rounded-full" onPress={() => openQuote()} />
@@ -118,44 +159,7 @@ export function Home() {
       </section>
       <WeatherStrip from={null} to="base" />
 
-      {/* 2. Wheels & styling: clearcoat bodywork with fuel-door cutout */}
-      <section aria-labelledby="wheels-title" className="surface-bodywork">
-        <div className="wrap py-14 lg:py-24">
-          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.25fr)] lg:gap-x-12">
-            <div className="flex flex-col items-start gap-5 lg:self-end">
-              <SectionHead id="wheels-title" title="Wheels & tail lights" />
-              <ButtonGroup
-                label="Styling preview"
-                options={[
-                  { value: "wheels", label: "Wheels" },
-                  { value: "taillights", label: "Tail lights" },
-                ]}
-                value={stylingTab}
-                onChange={setStylingTab}
-                size="lg"
-                collapse="segments"
-                shape="round"
-              />
-              <p className="hidden text-ink-soft lg:block">Preview: {PAIRS.find(pair => pair.id === stylingTab).shortCaption}</p>
-            </div>
-            <BeforeAfterStudio
-              value={stylingTab}
-              onChange={setStylingTab}
-              only={["wheels", "taillights"]}
-              showPicker={false}
-              compactCaption
-              className="fuel-door-frame min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"
-            />
-            <div className="flex flex-wrap items-center justify-between gap-4 lg:justify-start lg:gap-7 lg:self-start">
-              <div className="flex flex-col gap-1">
-                <Price amount={activeStyling.item.price.amount} from={activeStyling.item.price.kind === "starting"} className="text-3xl sm:text-4xl" live />
-                <span className="text-sm text-muted-foreground">{activeStyling.unit}</span>
-              </div>
-              <Button label="Get a quote" emphasis="solid" size="lg" className="rounded-full" onPress={() => openQuote({ service: activeStyling.item.quoteLabel })} />
-            </div>
-          </div>
-        </div>
-      </section>
+      <StylingStudio />
       <section aria-labelledby="ppf-title" className="wrap pb-20 lg:pb-28">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-12 lg:pt-16">
           <SectionHead id="ppf-title" title="XPEL paint protection" />
@@ -169,7 +173,7 @@ export function Home() {
       <StitchSeam straight rows="bottom" overlap="bottom" />
 
       {/* 3. Interior: dark soft-touch dashboard section after the light wheels section */}
-      <section aria-labelledby="leather-title" className="studio-dark surface-dash relative overflow-x-clip pb-24 pt-20 lg:pb-32 lg:pt-24">
+      <section aria-labelledby="leather-title" className="studio-dark surface-dash relative overflow-x-clip pb-24 pt-14 lg:pb-28 lg:pt-20">
         <DashboardTexture dark />
         <DashVents />
         <div className="wrap">
@@ -180,7 +184,7 @@ export function Home() {
       <StitchSeam flip rows="bottom" overlap="top" />
 
       {/* Selected work: light dash pebble grain clipped directly to the wavy stitch seam */}
-      <SeamSection flip aria-labelledby="featured-title" className="surface-dash-light pb-14 pt-24 lg:pb-24 lg:pt-32">
+      <SeamSection flip aria-labelledby="featured-title" className="surface-dash-light pb-12 pt-28 lg:pb-20 lg:pt-32">
         <DashboardTexture />
         <div className="wrap">
           <WorkBento />

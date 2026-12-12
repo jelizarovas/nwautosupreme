@@ -15,11 +15,25 @@
   margin: 0;
 }
 
-.ppf-map svg {
+.ppf-vehicle {
+  position: relative;
+  aspect-ratio: 2;
+}
+
+.ppf-vehicle img,
+.ppf-vehicle svg {
   display: block;
   width: 100%;
-  aspect-ratio: 2;
-  filter: drop-shadow(0 8px 6px rgb(15 25 44 / 0.18));
+  height: 100%;
+}
+
+.ppf-vehicle img {
+  filter: drop-shadow(0 2px 2px rgb(8 14 22 / 0.32)) drop-shadow(0 9px 9px rgb(8 14 22 / 0.21));
+}
+
+.ppf-vehicle svg {
+  position: absolute;
+  inset: 0;
 }
 
 .ppf-map figcaption {
@@ -39,7 +53,7 @@
   height: 0.75rem;
   border: 1px solid #1674dc;
   border-radius: 0.25rem;
-  background: linear-gradient(155deg, #67bcfa, #3170e6);
+  background: linear-gradient(155deg, #69bafb, #0d56bf);
 }
 
 .ppf-option {

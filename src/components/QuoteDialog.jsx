@@ -22,6 +22,10 @@ export function buildSummary(form) {
   return quoteSummary(form, catalogue);
 }
 
+function newDraft(request) {
+  return { ...quoteForm(request || {}, catalogue), vehicle: request?.vehicle ?? "" };
+}
+
 function QuoteReview({ form, edit }) {
   const [copyStatus, setCopyStatus] = React.useState("");
   const summary = buildSummary(form);
@@ -35,9 +39,10 @@ function QuoteReview({ form, edit }) {
   };
 
   return (
-    <div className="grid gap-4">
-      <p tabIndex={-1} data-quote-start="">Nothing has been sent. Choose text or email, then send from your app.</p>
-      <pre className="quote-preview rounded-chip bg-surface-2 p-4 font-sans text-sm leading-relaxed">{summary}</pre>
+    <div className="grid gap-3 sm:gap-4">
+      <p tabIndex={-1} data-quote-start="" className="wrap-anywhere font-semibold">Does this look right, {form.name.trim()}?</p>
+      <pre className="quote-preview rounded-chip bg-surface-2 p-3 font-sans text-sm leading-relaxed sm:p-4">{summary}</pre>
+      <p className="text-sm text-ink-soft">Nothing has been sent. Choose text or email, then send from your app.</p>
       <div className="quote-actions">
         <Button as="a" href={smsWith(summary)} label="Text it" emphasis="solid" size="lg" icon={MessageIcon} className="rounded-full" />
         <Button as="a" href={mailWith(`Quote request: ${form.service || form.vehicle}`, summary)} label="Email it" emphasis="soft" size="lg" icon={MailIcon} className="rounded-full" />
@@ -51,15 +56,16 @@ function QuoteReview({ form, edit }) {
 
 export function QuoteDialog() {
   const { request, closeQuote } = useQuote();
-  const [form, setForm] = React.useState(() => quoteForm(request || {}, catalogue));
+  const [source, setSource] = React.useState(request);
+  const [form, setForm] = React.useState(() => newDraft(request));
   const [errors, setErrors] = React.useState({});
   const [done, setDone] = React.useState(false);
-  React.useLayoutEffect(() => {
-    if (!request) return;
-    setForm(quoteForm(request, catalogue));
+  if (request && request !== source) {
+    setSource(request);
+    setForm(newDraft(request));
     setErrors({});
     setDone(false);
-  }, [request]);
+  }
 
   const set = key => value => { setForm(previous => ({ ...previous, [key]: value })); setErrors(previous => ({ ...previous, [key]: undefined })); };
   const configured = form.lines.length > 0;
@@ -71,9 +77,9 @@ export function QuoteDialog() {
   const submit = event => {
     event.preventDefault();
     const next = {
+      vehicle: form.vehicle.trim() ? undefined : "Add the year, make and model",
       name: form.name.trim() ? undefined : "Add your name",
       phone: form.phone.replace(/\D/g, "").length >= 10 ? undefined : "Add a 10-digit phone number",
-      vehicle: form.vehicle.trim() ? undefined : "Year, make and model",
     };
     setErrors(next);
     const first = Object.keys(next).find(key => next[key]);
@@ -92,7 +98,7 @@ export function QuoteDialog() {
       contentProps={{ initialFocus: surface => (surface.querySelector("[data-quote-start]") || surface).focus() }}
     >
       {!done ? (
-        <form noValidate onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+        <form aria-label="Quote request" noValidate onSubmit={submit} className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           {configured && (
             <section className="quote-selection sm:col-span-2" data-quote-start="" tabIndex={-1}>
               <h3>{form.service && !form.lines.some(line => line.label === form.service) ? form.service : "Your selection"}</h3>
@@ -100,18 +106,18 @@ export function QuoteDialog() {
               <p>Final pricing depends on your vehicle.</p>
             </section>
           )}
-          <Field label="Name" required error={errors.name} maxWidth="full">
-            <Input className="w-full" id="quote-name" name="name" data-quote-start="" autoComplete="name" value={form.name} onValueChange={set("name")} />
+          <Field label="Year, make and model" required error={errors.vehicle} helperWrap maxWidth="full" className="sm:col-span-2">
+            <Input className="w-full" id="quote-vehicle" name="vehicle" required data-quote-start={request?.vehicle ? undefined : ""} placeholder="2021 Toyota Tacoma" value={form.vehicle} onValueChange={set("vehicle")} />
           </Field>
-          <Field label="Phone" required error={errors.phone} maxWidth="full">
-            <Input className="w-full" id="quote-phone" name="phone" autoComplete="tel" format="phone" kind="phone" value={form.phone} onValueChange={set("phone")} />
+          <Field label="Your name" required error={errors.name} maxWidth="full">
+            <Input className="w-full" id="quote-name" name="name" required data-quote-start="" autoComplete="name" value={form.name} onValueChange={set("name")} />
           </Field>
-          <Field label="Vehicle" required error={errors.vehicle} maxWidth="full" className="sm:col-span-2">
-            <Input className="w-full" id="quote-vehicle" name="vehicle" placeholder="2021 Toyota Tacoma" value={form.vehicle} onValueChange={set("vehicle")} />
+          <Field label="Phone number" required error={errors.phone} helperWrap maxWidth="full">
+            <Input className="w-full" id="quote-phone" name="phone" required autoComplete="tel" format="phone" kind="phone" value={form.phone} onValueChange={set("phone")} />
           </Field>
           {!configured && (
-            <Field label="Service" maxWidth="full" className="sm:col-span-2" labelAs="span">
-              <Select label="Service" options={options} value={form.service || null} onChange={set("service")} placeholder="Pick a service" searchable size="md" menuProps={{ className: "quote-options" }} className="w-full justify-between" />
+            <Field label="Service (optional)" maxWidth="full" className="sm:col-span-2" labelAs="span">
+              <Select label="Service (optional)" options={options} value={form.service || null} onChange={set("service")} placeholder="Not sure yet" searchable size="md" menuProps={{ className: "quote-options" }} className="w-full justify-between" />
             </Field>
           )}
           {item && (
@@ -121,16 +127,16 @@ export function QuoteDialog() {
               {item.warranty && <Badge tone="success" size="md" icon={WarrantyRibbonIcon}>{item.warranty}</Badge>}
             </div>
           )}
-          <Field label="Notes" maxWidth="full" className="sm:col-span-2">
+          <Field label="Project details (optional)" maxWidth="full" className="sm:col-span-2">
             {control => (
               <InputGroup size="md" multiline>
-                <textarea {...control} name="notes" className="w-full" rows={3} value={form.notes} placeholder="Shade, color, damage, timing" onChange={event => set("notes")(event.target.value)} />
+                <textarea {...control} name="notes" className="w-full" rows={2} value={form.notes} placeholder="A color, a repair or a date you have in mind" onChange={event => set("notes")(event.target.value)} />
               </InputGroup>
             )}
           </Field>
-          <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
-            <Button type="submit" label="Review request" emphasis="solid" size="lg" className="rounded-full" />
-            <p className="text-sm text-ink-soft">Send by text or email after review.</p>
+          <div className="flex flex-col items-center gap-2 sm:col-span-2 sm:flex-row sm:gap-4">
+            <Button type="submit" label="Review request" emphasis="solid" size="lg" className="w-full rounded-full sm:w-auto" />
+            <p className="text-center text-sm text-ink-soft">Review first, then send by text or email.</p>
           </div>
         </form>
       ) : (

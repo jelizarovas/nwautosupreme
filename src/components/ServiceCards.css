@@ -1,0 +1,69 @@
+.services-picker .service-cards {
+  gap: clamp(0.625rem, 1.25cqi, 1rem);
+}
+
+.service-cards .service-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 0.35rem 0.75rem;
+  padding: clamp(1rem, 1.8cqi, 1.5rem);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.service-cards .service-card strong {
+  font-size: clamp(1.125rem, 1.6cqi, 1.375rem);
+  text-wrap: balance;
+}
+
+.service-card:has(> .service-art) {
+  grid-template-columns: minmax(0, 1fr) min(30%, 8.5rem);
+}
+
+.service-card .service-art {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 100%;
+  height: auto;
+}
+
+.service-card .service-rate {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block-start: 0.5rem;
+}
+
+.service-rate .service-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.service-rate b {
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.service-rate > svg {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.service-cards .service-card:focus-visible {
+  outline: 3px solid var(--ui-accent-ink);
+  outline-offset: 3px;
+}
+
+@container services (width < 39rem) {
+  .service-cards .service-card {
+    font-size: 0.875rem;
+    padding: 0.875rem 1rem;
+  }
+}

@@ -1,0 +1,101 @@
+.gallery-stage .gallery-print,
+.gallery-stage .gallery-strip button {
+  background: linear-gradient(115deg, #fff 15%, #fafaf8 75%, #f5f5f3);
+  border-radius: 1px;
+  color: #191b20;
+}
+
+.gallery-stage button.gallery-print {
+  transform: rotate(-2deg);
+  box-shadow: 0 1px 2px #17192338, 0 4px 7px -3px #1719233d, 2px 18px 25px -13px #1719234d;
+  cursor: zoom-in;
+}
+
+.gallery-stage .gallery-exposure {
+  aspect-ratio: 1.08;
+}
+
+.gallery-stage .gallery-marker {
+  position: relative;
+  padding-inline: 9cqi;
+  font-size: clamp(1rem, 6.2cqi, 2rem);
+  transform: rotate(-0.7deg);
+  text-wrap: balance;
+}
+
+.gallery-marker .gallery-expand {
+  inset: 0 0 0 auto;
+  margin-block: auto;
+  width: 8cqi;
+  height: 8cqi;
+  background: none;
+  border: 0;
+  color: #494d55;
+}
+
+.gallery-caption {
+  margin: 0;
+  min-block-size: 3em;
+  color: var(--ui-ink-soft);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.gallery-stage .gallery-strip {
+  gap: 0.75rem;
+  margin-inline: -0.625rem;
+  padding: 0.625rem;
+}
+
+.gallery-stage .gallery-strip button {
+  position: relative;
+  min-width: 0;
+  flex: 0 0 4.375rem;
+  max-width: none;
+  height: 4rem;
+  padding: 0.25rem 0.25rem 0.75rem;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 1px 2px #17192340, 1px 4px 6px -3px #17192342;
+}
+
+.gallery-stage .gallery-strip img {
+  border-radius: 0;
+}
+
+.gallery-strip button:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+
+.gallery-stage .gallery-strip button:is([aria-current], :hover, :focus-visible) {
+  transform: none;
+  box-shadow: 0 1px 2px #17192340, 1px 5px 9px -3px #17192357;
+}
+
+.gallery-strip button[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 30% 7%;
+  border-block-end: 0.2rem solid #203a92;
+  border-radius: 50%;
+  transform: rotate(-2deg);
+}
+
+@media (min-width: 52rem) {
+  div.gallery-stage {
+    max-width: 62rem;
+    grid-template-columns: minmax(0, 31rem) minmax(18rem, 21rem);
+  }
+
+  .gallery-stage > .gallery-heading:first-child {
+    margin-block-end: 0.75rem;
+  }
+
+  .gallery-stage .gallery-notes {
+    gap: 1rem;
+  }
+
+  .gallery-stage .gallery-strip button {
+    height: clamp(4.75rem, 9vw, 5.5rem);
+    padding: 0.3125rem 0.3125rem 1rem;
+  }
+}

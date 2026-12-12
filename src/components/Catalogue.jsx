@@ -1,5 +1,6 @@
 import * as React from "react";
 import "@fontsource/permanent-marker/latin-400.css";
+import "./WorkGallery.css";
 import { Badge, Button, cn } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
 import { useQuote } from "../lib/quote.jsx";
@@ -143,31 +144,38 @@ export function ItemGrid({ items, compact = false, showCategory = true, classNam
 
 const galleryImages = import.meta.glob("../assets/studio/work/**/*.webp", { eager: true, query: "?url", import: "default" });
 const photos = [
-  { id: "item-16", title: "Paint protection", caption: "Fitting clear XPEL film around the front of a muscle car." },
-  { id: "item-17", title: "Smoked tail lights", caption: "A gloss smoke finish against bright blue paint." },
-  { id: "item-18", title: "Wheel finish", caption: "Gloss black paint across the spokes and rims." },
-  { id: "item-01", title: "Diamond stitch", caption: "White stitching traces the bolsters on black leather seats." },
-  { id: "item-08", title: "Contrast piping", caption: "Red piping follows the edges of quilted navy seats." },
-  { id: "item-07", title: "Bench upholstery", caption: "Twin diamond inserts flank a smooth center panel." },
-  { id: "item-10", title: "Sedan tint", caption: "Tinted side glass on a black four-door." },
-  { id: "item-12", title: "Side glass", caption: "Bright trim outlines the tinted side windows." },
-  { id: "item-11", title: "SUV tint", caption: "Dark side windows contrast with white paint." },
+  { id: "item-01", title: "Diamond stitch", caption: "White thread outlines the diamonds on black Alea leather.", focus: "center 47%" },
+  { id: "item-16", title: "Paint protection", caption: "Hood up for a clear XPEL film install on the front end.", focus: "center 85%" },
+  { id: "item-17", title: "Smoked tail lights", caption: "Gloss smoke film darkens the lenses against bright blue paint.", focus: "center top" },
+  { id: "item-08", title: "Contrast piping", caption: "Red piping follows the edges of the quilted navy seats.", focus: "center 80%" },
+  { id: "item-07", title: "Custom bench", caption: "Two quilted inserts frame the smooth center of the bench." },
+  { id: "item-18", title: "Wheel paint", caption: "Gloss black paint covers the spokes and the outer rims.", focus: "right center" },
+  { id: "item-12", title: "Front side tint", caption: "Bright trim traces the top edge of the tinted side glass.", focus: "center 15%" },
+  { id: "item-10", title: "Sedan tint", caption: "The tinted windows follow the slope of the roofline.", focus: "75% center" },
+  { id: "item-11", title: "SUV tint", caption: "Dark side windows contrast with the white bodywork.", focus: "left center" },
 ].map(photo => ({ ...photo, image: itemById(photo.id)?.image })).filter(photo => photo.image?.src);
 
-function WorkImage({ image, thumbnail = false }) {
+function isPanorama(image) {
+  return image.width > 2 * image.height;
+}
+
+function WorkImage({ photo, thumbnail = false }) {
+  const { image, focus } = photo;
+  const useSquare = thumbnail && !isPanorama(image);
   const filename = image.file.split("/").pop();
-  const preview = galleryImages[`../assets/studio/work/${thumbnail ? "thumbs/" : ""}${filename}`];
+  const preview = galleryImages[`../assets/studio/work/${useSquare ? "thumbs/" : ""}${filename}`];
   return (
     <img
       src={preview ?? image.src} alt={thumbnail ? "" : image.alt}
-      width={thumbnail ? 128 : image.width * 2} height={thumbnail ? 128 : image.height * 2}
-      loading="lazy" decoding="async" draggable={false} style={{ "--gallery-focus": image.focus }}
+      width={useSquare ? 128 : image.width * 2} height={useSquare ? 128 : image.height * 2}
+      loading="lazy" decoding="async" draggable={false} style={{ "--gallery-focus": focus ?? image.focus }}
     />
   );
 }
 
 export function WorkBento() {
   const [selected, setSelected] = React.useState(0);
+  const captionId = React.useId();
   const viewer = React.useRef(null);
   const strip = React.useRef(null);
   const swipe = React.useRef(null);
@@ -191,12 +199,17 @@ export function WorkBento() {
 
   function navigate(event) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const inStrip = strip.current?.contains(event.target);
     const keys = { ArrowLeft: previous, ArrowRight: next, Home: 0, End: count - 1 };
+    if (inStrip && getComputedStyle(strip.current).display === "grid") {
+      keys.ArrowUp = (index + count - 3) % count;
+      keys.ArrowDown = (index + 3) % count;
+    }
     if (!Object.hasOwn(keys, event.key)) return;
     event.preventDefault();
     const target = keys[event.key];
     setSelected(target);
-    if (strip.current?.contains(event.target)) strip.current.children[target].focus({ preventScroll: true });
+    if (inStrip) strip.current.children[target].focus({ preventScroll: true });
   }
 
   const gestures = {
@@ -231,24 +244,30 @@ export function WorkBento() {
 
   return (
     <div className="gallery-stage" role="group" aria-roledescription="carousel" aria-labelledby="featured-title" onKeyDown={navigate}>
-      <SectionHead id="featured-title" title="Selected work" />
+      <SectionHead id="featured-title" title="Selected work" className="gallery-heading" />
       <div className="gallery-slide" role="group" aria-roledescription="slide" aria-label={position} {...gestures}>
         <button
           type="button" className="gallery-print" aria-haspopup="dialog"
-          data-wide={active.image.width > 2 * active.image.height || undefined}
+          data-wide={isPanorama(active.image) || undefined}
           aria-label={`View full photo: ${active.title}`}
+          aria-describedby={captionId}
           onClick={() => viewer.current.showModal()}
         >
-          <span className="gallery-exposure">
-            <WorkImage image={active.image} />
-            <span className="gallery-expand"><ExpandIcon size={18} /></span>
+          <span className="gallery-exposure" style={{ aspectRatio: isPanorama(active.image) ? active.image.width / active.image.height : undefined }}>
+            <WorkImage photo={active} />
           </span>
-          <span className="gallery-marker">{active.title}</span>
+          <span className="gallery-marker">
+            {active.title}
+            <span className="gallery-expand" aria-hidden="true"><ExpandIcon size={18} /></span>
+          </span>
         </button>
       </div>
       <div className="gallery-notes">
+        <p className="gallery-caption" aria-live="polite" aria-atomic="true">
+          <span className="sr-only">Photo {position}: {active.title}. </span>
+          <span id={captionId}>{active.caption}</span>
+        </p>
         {controls}
-        <span className="sr-only" aria-live="polite" aria-atomic="true">Photo {position}: {active.title}</span>
         {count > 1 && (
           <div className="gallery-strip" ref={strip} role="toolbar" aria-label="Choose a photo">
             {photos.map((photo, number) => (
@@ -257,7 +276,7 @@ export function WorkBento() {
                 aria-current={index === number ? "true" : undefined} tabIndex={index === number ? 0 : -1}
                 onClick={() => setSelected(number)}
               >
-                <WorkImage image={photo.image} thumbnail />
+                <WorkImage photo={photo} thumbnail />
               </button>
             ))}
           </div>
@@ -266,7 +285,7 @@ export function WorkBento() {
       <dialog className="gallery-viewer" aria-label="Selected work photos" ref={viewer}>
         <form method="dialog"><button type="submit" aria-label="Close photo viewer"><CloseIcon /></button></form>
         <div className="gallery-full" {...gestures}>
-          <WorkImage image={active.image} />
+          <WorkImage photo={active} />
         </div>
         <div className="gallery-footer">
           <div aria-live="polite" aria-atomic="true"><span className="sr-only">Photo {position}: </span><strong>{active.title}</strong> {active.caption}</div>

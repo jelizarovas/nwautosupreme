@@ -65,12 +65,12 @@ export function PpfEstimator({ home = false }) {
             </fieldset>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <div className="flex flex-[1_1_11rem] flex-col gap-1">
+            <div className="flex flex-[1_1_9rem] flex-col gap-1">
               <Price amount={quote.total} from={quote.from} className="text-4xl sm:text-5xl" live />
               <span className="text-sm text-muted-foreground">{quote.lines.map(line => line.label).join(" + ")}</span>
             </div>
             <Button
-              label="Quote"
+              label="Get a quote"
               emphasis="solid"
               size="lg"
               className="rounded-full"

@@ -43,7 +43,7 @@ test("Vite build: route pages, 404, JSON-LD, SEO files and @jel/ui in the bundle
     for (const file of ["robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "favicon.ico", "og-image.jpg"]) await fs.access(path.join(out, file));
 
     const assets = await fs.readdir(path.join(out, "assets"));
-    for (const photo of ["hero-after", "hero-before", "hero-after-mobile", "hero-before-mobile", "tint-before", "tint-after", "tint-window-mask", "leather-before", "leather-after", "wheel-before", "wheel-after", "logo-page-2", "logo-reverse-white"]) {
+    for (const photo of ["hero-after", "hero-before", "hero-after-mobile", "hero-before-mobile", "ppf-overhead", "tint-before", "tint-after", "tint-window-mask", "leather-before", "leather-after", "wheel-before", "wheel-after", "logo-page-2", "logo-reverse-white"]) {
       assert.ok(assets.some(name => name.startsWith(photo + "-")), photo);
     }
     const js = (await Promise.all(assets.filter(n => n.endsWith(".js")).map(n => read(path.join(out, "assets", n))))).join("\n");
@@ -61,7 +61,8 @@ test("Vite build: route pages, 404, JSON-LD, SEO files and @jel/ui in the bundle
 
 test("components use @jel/ui controls and the automotive icon set", async () => {
   const dir = path.join(root, "src/components");
-  const text = (await Promise.all((await fs.readdir(dir)).map(f => read(path.join(dir, f))))).join("\n");
+  const components = (await fs.readdir(dir, { recursive: true })).filter(name => name.endsWith(".jsx"));
+  const text = (await Promise.all(components.map(name => read(path.join(dir, name))))).join("\n");
   for (const name of ["Button", "ButtonGroup", "Badge", "RollingCount", "OverlayDialog", "OverlaySheet", "Input", "Select"]) assert.match(text, new RegExp(`\\b${name}\\b`), name);
   assert.match(text, /from "@jel\/ui"/);
   const pages = (await Promise.all((await fs.readdir(path.join(root, "src/pages"))).map(f => read(path.join(root, "src/pages", f))))).join("\n");

@@ -261,8 +261,16 @@ export function TintSimulator({ headingId, heading }) {
               <span>{aimChanged ? "Reset angle" : "Use arrows to adjust"}</span>
             </button>
             <svg className="mirror-bezel" viewBox="0 0 1000 417" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <path d={bezelPathD} fill="none" stroke="rgb(5 7 12 / 0.68)" strokeWidth="10" />
-              <path d={bezelPathD} fill="none" stroke="rgb(255 255 255 / 0.22)" strokeWidth="2.4" />
+              <defs>
+                <linearGradient id={`${clipId}-edge`} x2="0" y2="1">
+                  <stop stopColor="#edf5ff" />
+                  <stop offset=".25" stopColor="#8b97a5" />
+                  <stop offset=".75" stopColor="#242d3a" />
+                  <stop offset="1" stopColor="#b6c4d4" />
+                </linearGradient>
+              </defs>
+              <path d={bezelPathD} fill="none" stroke="#101722" strokeWidth="11" />
+              <path d={bezelPathD} fill="none" stroke={`url(#${clipId}-edge)`} strokeWidth="3" />
             </svg>
           </div>
         </div>
@@ -289,12 +297,12 @@ export function TintSimulator({ headingId, heading }) {
       <div className="mirror-heading flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div>
           <p className="font-semibold">{quote.service}</p>
-          <p className="text-sm">{mixed && !separate ? `Front: ${quote.front.label} · Rear: ${quote.rear.label}` : "Lower percentages look darker. Preview only."}</p>
+          <p className="text-sm">{mixed && !separate ? `Front: ${quote.front.label} · Rear: ${quote.rear.label}` : "Lower percentages mean darker film. Actual shade depends on your glass."}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <Price amount={quote.price} className="text-3xl sm:text-4xl" live />
           <Button
-            label="Quote"
+            label="Get a quote"
             emphasis="solid"
             size="lg"
             className="rounded-full"

@@ -1,5 +1,6 @@
 import { Link } from "../lib/router.jsx";
-import { BUSINESS, MAILTO, TEL } from "../lib/contact.js";
+import { BUSINESS, MAILTO, SMS, TEL } from "../lib/contact.js";
+import { MapPinIcon } from "../icons/automotive-icons.jsx";
 import { ROUTES } from "../lib/routes.js";
 import { Logo } from "./ui.jsx";
 
@@ -9,11 +10,15 @@ const LINK = "inline-flex min-h-11 w-fit items-center text-ink-soft no-underline
 export function SiteFooter() {
   return (
     <footer className="studio-dark">
-      <div className="wrap grid grid-cols-[1fr_auto] gap-x-4 gap-y-8 py-10 text-sm md:grid-cols-[1.3fr_1fr_1fr] md:py-14 md:text-base">
+      <div className="wrap grid grid-cols-[1fr_auto] gap-x-4 gap-y-8 border-t border-white/15 py-10 text-sm md:grid-cols-[1.3fr_1fr_1fr] md:py-14 md:text-base">
         <div className="col-span-full flex flex-col gap-3 md:col-span-1">
-          <Logo compact className="h-16" />
+          <Link to="/" className="w-fit" aria-label="NW Auto Supreme home"><Logo compact className="h-16" /></Link>
+          <p className="flex items-center gap-2 font-semibold"><MapPinIcon size={18} aria-hidden="true" />{BUSINESS.city}, {BUSINESS.region}</p>
           <nav aria-label="Contact" className="flex flex-col">
-            <a href={TEL} className={LINK}>{BUSINESS.phone}</a>
+            <div className="flex items-center gap-3">
+              <a href={TEL} className={LINK}>{BUSINESS.phone}</a>
+              <a href={SMS} className="inline-flex min-h-11 items-center font-semibold text-accent-ink hover:underline">Text Carlos</a>
+            </div>
             <a href={MAILTO} className={LINK}>{BUSINESS.email}</a>
           </nav>
         </div>
@@ -28,7 +33,8 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="wrap flex flex-wrap items-center justify-between gap-4 pb-10 text-sm text-muted-foreground">
-        <span>© {new Date().getFullYear()} {BUSINESS.name}, Renton, WA</span>
+        <span>© {new Date().getFullYear()} {BUSINESS.name}</span>
+        <a href="#main" className={LINK}>Back to top ↑</a>
       </div>
     </footer>
   );

@@ -2,6 +2,11 @@
 // the FAQPage structured data. `topics` picks which service pages show each one.
 export const FAQ = [
   {
+    q: "Will the upgrade fit my car?",
+    a: "Send the year, make, model and trim, along with the upgrade you want. For a radio or seat upgrade, a photo of your dash or seats helps us check the fit.",
+    topics: ["home", "electronics", "leather-seats"],
+  },
+  {
     q: "What does a full tint include?",
     a: "We tint the side and rear windows with Global Express film. The price is $399 for a sedan or $499 for an SUV, with a lifetime warranty. A windshield visor strip is separate.",
     topics: ["home", "window-tint"],
@@ -34,7 +39,7 @@ export const FAQ = [
   {
     q: "Which radio brands do you install?",
     a: "Kenwood, JVC, Boss, AudioControl and more. Radio replacement starts at $699.",
-    topics: ["electronics"],
+    topics: ["home", "electronics"],
   },
   {
     q: "Do you replace convertible tops?",
@@ -42,8 +47,13 @@ export const FAQ = [
     topics: ["convertible-tops"],
   },
   {
+    q: "How long will installation take?",
+    a: "Timing depends on your vehicle and the work you choose. Ask for a time estimate with your quote so you can plan your drop-off and pickup.",
+    topics: ["home", "contact"],
+  },
+  {
     q: "How do I book a visit?",
-    a: "Our shop is in Renton, WA. Call or text (425) 919-9472 to arrange a visit. You can also send photos and vehicle details to nwautosupreme@gmail.com.",
+    a: "Call or text (425) 919-9472 to arrange a visit to our Renton shop. You can also email photos and vehicle details to nwautosupreme@gmail.com.",
     topics: ["home", "contact", "electronics", "convertible-tops", "paint-protection", "window-tint", "leather-seats"],
   },
 ];

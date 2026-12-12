@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 124" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="shell" x1=".52" x2=".64" y2="1">
+      <stop stop-color="#aab7c8"/><stop offset=".18" stop-color="#516177"/><stop offset=".38" stop-color="#202b3f"/><stop offset=".85" stop-color="#0a101e"/><stop offset="1" stop-color="#475874"/>
+    </linearGradient>
+    <linearGradient id="alloy" x2=".7" y2=".55">
+      <stop stop-color="#f2fbff"/><stop offset=".22" stop-color="#758aa4"/><stop offset=".48" stop-color="#374760"/><stop offset=".72" stop-color="#b9cce3"/><stop offset="1" stop-color="#667993"/>
+    </linearGradient>
+    <radialGradient id="reflector" cx=".54" cy=".48">
+      <stop stop-color="white"/><stop offset=".25" stop-color="#8cd4ff"/><stop offset=".45" stop-color="#387fff"/><stop offset=".74" stop-color="#152849"/><stop offset="1" stop-color="#7f96bf"/>
+    </radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#040b1d" stop-opacity=".65"/><stop offset="1" stop-color="#112142" stop-opacity="0"/></radialGradient>
+    <g id="lens">
+      <rect x="-14" y="-14" width="28" height="28" rx="7" fill="url(#reflector)" stroke="url(#alloy)" stroke-width="1.4"/>
+      <path d="M-10-8q10-7 20-1L5-4H-5ZM-9 10q9 4 18-1l-5-4h-8Z" fill="#ccedff"/>
+      <path d="m-11-5 5 5-5 7M11-5 6 0l5 7" stroke="#7cbfff" stroke-width="2"/>
+      <circle r="5" fill="white" stroke="#a6e1ff" stroke-width="2"/>
+    </g>
+    <g id="bolt"><circle r="2.5" fill="url(#alloy)"/><circle r="1.2" fill="#101723"/></g>
+  </defs>
+  <ellipse cx="79" cy="114" rx="61" ry="8" fill="url(#shadow)"/>
+  <path d="M37 57v25q0 15 20 19l41 9 27-13V63" stroke="#17202d" stroke-width="8"/>
+  <path d="M34 57v25q0 16 21 21l43 10 30-15V65" stroke="url(#alloy)" stroke-width="2.5"/>
+  <path d="M25 30 51 9q5-4 14-3l59 11q13 2 13 16v43q0 6-6 10l-30 16Z" fill="url(#shell)" stroke="#617089" stroke-width="1.5"/>
+  <path d="m43 17 60 11q12 2 12 12v50M50 12l61 11q12 2 12 13v49M59 9l60 10q12 2 12 13v49" stroke="#121b2a" stroke-width="4"/>
+  <path d="m43 15 60 11q14 2 14 13m-66-29 60 11q14 2 14 13M60 7l60 10q13 1 13 13" stroke="#c0cee3" stroke-opacity=".68" stroke-width="1.5"/>
+  <path d="M116 62q0-8 10-11l5 1v39l-12 9Z" fill="url(#shell)" stroke="#899bb3"/>
+  <path d="m121 60 6-6 7 1 2 7-5 6-7-1Z" fill="url(#alloy)" stroke="#0d1521" stroke-width="2"/>
+  <path d="m127 59 4-1 1 4-4 2Z" fill="#1d2434"/>
+  <g transform="matrix(.98 .16 0 .92 23 15)">
+    <rect width="88" height="84" rx="13" fill="url(#shell)" stroke="url(#alloy)" stroke-width="2.5"/>
+    <rect x="4" y="4" width="80" height="76" rx="10" fill="#090f1d" stroke="#0d1727" stroke-width="2"/>
+    <rect x="11" y="10" width="66" height="64" rx="10" fill="#182337" stroke="#354e78" stroke-width="1.6"/>
+    <use xlink:href="#lens" x="29" y="27"/><use xlink:href="#lens" x="59" y="27"/>
+    <use xlink:href="#lens" x="29" y="57"/><use xlink:href="#lens" x="59" y="57"/>
+    <use xlink:href="#bolt" x="10" y="10"/><use xlink:href="#bolt" x="78" y="10"/>
+    <use xlink:href="#bolt" x="10" y="74"/><use xlink:href="#bolt" x="78" y="74"/>
+    <path d="M18 75 62 9h13L31 75Z" fill="#e9f8ff" opacity=".13"/>
+  </g>
+</svg>

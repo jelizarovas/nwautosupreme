@@ -6,14 +6,22 @@ import { catalogue, itemById } from "../lib/catalogue.js";
 import { useQuote } from "../lib/quote.jsx";
 import { linePrice, quoteDetails, serviceOptions, toggleOption } from "../lib/quote-details.js";
 import { QuoteBreakdown } from "./QuoteBreakdown.jsx";
-import { CATEGORY_ICONS } from "./Catalogue.jsx";
 import { CheckIcon, ChevronRightIcon } from "../icons/automotive-icons.jsx";
+import seat from "./service-art/seat.svg";
+import glass from "./service-art/glass.svg";
+import film from "./service-art/film.svg";
+import radio from "./service-art/radio.svg";
+import roof from "./service-art/roof.svg";
+import light from "./service-art/light.svg";
+import "./ServiceCards.css";
 
 const previews = {
-  "seats-upholstery": `Front heat ${itemById("item-05").price.short} · Factory match ${itemById("item-02").price.short}`,
-  "window-tint": `Sedan ${itemById("item-10").price.short} · SUV ${itemById("item-11").price.short}`,
-  "paint-protection-styling": `XPEL partial front ${itemById("item-16").price.short}`,
-  electronics: `Radio ${itemById("item-19").price.short} · Alarm & start ${itemById("item-21").price.short}`,
+  "seats-upholstery": { art: seat, rates: [["Front heat", "item-05"], ["Factory match", "item-02"]] },
+  "window-tint": { art: glass, rates: [["Sedan", "item-10"], ["SUV", "item-11"]] },
+  "paint-protection-styling": { art: film, rates: [["XPEL partial front", "item-16"]] },
+  electronics: { art: radio, rates: [["Radio", "item-19"], ["Alarm & start", "item-21"]] },
+  "convertible-tops": { art: roof, rates: [["Replacement", "item-09"]] },
+  accessories: { art: light, rates: [["", "item-22"]] },
 };
 
 const services = catalogue.categories.map(category => ({ ...category, options: serviceOptions(category) }));
@@ -89,7 +97,7 @@ export function ServiceCards() {
     <div className="services-picker">
       <div className="service-cards">
         {services.map(category => {
-          const Icon = CATEGORY_ICONS[category.id];
+          const { art, rates } = previews[category.id] ?? {};
           const count = category.options.filter(option => selected.includes(option)).length;
           return (
             <button
@@ -100,13 +108,21 @@ export function ServiceCards() {
               data-selected={count > 0 || undefined}
               onClick={() => setCurrent(category)}
             >
-              <span className="service-card-icons">
-                <Icon size={40} aria-hidden="true" />
-                {count ? <CheckIcon size={22} aria-hidden="true" /> : <ChevronRightIcon size={22} aria-hidden="true" />}
-              </span>
+              {art && <img className="service-art" src={art} width="160" height="124" alt="" />}
               <strong>{category.label}</strong>
               <span className="text-ink-soft">{category.blurb}</span>
-              <span className="service-rate">{count ? `${count} selected` : previews[category.id] ?? linePrice(category.options[0])}</span>
+              <span className="service-rate">
+                {count ? `${count} selected` : (
+                  <span className="service-examples">
+                    {rates?.map(([label, item]) => (
+                      <span key={item}>
+                        {label && `${label} `}<b>{itemById(item).price.label.replace(/^From /, "from ")}</b>
+                      </span>
+                    )) ?? linePrice(category.options[0])}
+                  </span>
+                )}
+                {count ? <CheckIcon size={20} aria-hidden="true" /> : <ChevronRightIcon size={20} aria-hidden="true" />}
+              </span>
             </button>
           );
         })}
