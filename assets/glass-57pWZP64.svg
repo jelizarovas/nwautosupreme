@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 124" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="edge" x2=".3" y2="1">
+      <stop stop-color="#eef6ff"/><stop offset=".22" stop-color="#8196af"/><stop offset=".68" stop-color="#303d53"/><stop offset=".94" stop-color="#bedaff"/><stop offset="1" stop-color="#515f73"/>
+    </linearGradient>
+    <linearGradient id="sky" x1=".42" y1="0" x2=".51" y2="1">
+      <stop stop-color="#141b29"/><stop offset=".28" stop-color="#25364f"/><stop offset=".67" stop-color="#41629a"/><stop offset=".82" stop-color="#8abbef"/><stop offset="1" stop-color="#3067c2"/>
+    </linearGradient>
+    <linearGradient id="tint" x2=".8" y2=".6">
+      <stop stop-color="#153f88"/><stop offset=".43" stop-color="#142c50"/><stop offset="1" stop-color="#090f1a"/>
+    </linearGradient>
+    <linearGradient id="glint" x1=".65" x2=".38" y2="1"><stop stop-color="#fff" stop-opacity=".58"/><stop offset="1" stop-color="#b9ddff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#07102d" stop-opacity=".5"/><stop offset="1" stop-color="#122241" stop-opacity="0"/></radialGradient>
+    <clipPath id="pane"><path d="M17 87 23 31Q49 22 80 22c20 0 42 24 62 48l1 7Z"/></clipPath>
+  </defs>
+  <ellipse cx="79" cy="102" rx="74" ry="8" fill="url(#shadow)"/>
+  <path d="M8 94 15 29q1-4 6-5 28-9 60-9 25-1 68 52l3 15-3 4L10 98Z" fill="#0d1422" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M12 89 18 31q0-3 4-4 28-9 59-9 22 0 65 50l2 12Z" stroke="#536580" stroke-width="1.5"/>
+  <g clip-path="url(#pane)">
+    <path fill="url(#sky)" d="M12 19h134v71H12z"/>
+    <path fill="#254f97" d="m10 73 27-10 22 1 29-9 16 2 23-6 20 6v30H10z"/>
+    <path fill="url(#tint)" d="M12 81Q65 56 147 58v35H12Z"/>
+    <path d="M8 83Q71 55 148 58" stroke="#5eacff" stroke-width="1.5"/>
+    <path d="M12 23 69 15 48 91H12Z" fill="#c9e4fd" opacity=".42"/>
+    <path d="M69 15 48 91" stroke="#deedff" stroke-width="1.2"/>
+    <path d="M6 93 69 14h26L30 93Zm34 0 63-79h6L46 93Zm24 0 63-79h28L92 93Z" fill="url(#glint)"/>
+    <path d="M28 29 23 84m61-63q19 1 49 40" stroke="#a5d6ff" stroke-opacity=".52"/>
+    <path d="M16 85 143 75" stroke="#1d65dd" stroke-width="2.5"/>
+  </g>
+  <path d="m9 92 142-11" stroke="url(#edge)" stroke-width="3"/>
+  <path d="m16 92 77-6" stroke="#f7fcff"/>
+  <path d="M119 79q7-10 7-22l20 17 1 4Z" fill="#151e2b" stroke="#566381"/>
+  <path d="m127 78 8-8 5 2-5 6" fill="url(#edge)"/>
+  <path d="M127 67q0-8 13-8 14 0 15 8l-2 4-14 3q-11 1-12-7Z" fill="url(#edge)" stroke="#29374d" stroke-width="1.5"/>
+  <path d="M128 67q4 5 26 0l-2 4-14 2q-6 0-10-6Z" fill="#0c1628"/>
+  <path d="M132 62q9-4 18 0" stroke="#fff"/>
+</svg>
