@@ -1,47 +1,39 @@
 // Pure price math for the interactive tools. Every dollar figure comes from the Price Book
 // (catalogue.json) by item id, so a price change there flows into the tools and the tests.
-import { amountFor, money } from "./catalogue-format.js";
+import { amountFor, money, resolveService } from "./catalogue-format.js";
 
 // ---------- Window tint ----------
 // VLT: visible light transmission, the share of light the film lets through.
-// WA law: front side glass must let in more than 24% of light, so 35% and 50% are front legal.
-export const TINT_SHADES = [
-  { id: "5", vlt: 5, label: "5%", name: "Limo" },
-  { id: "15", vlt: 15, label: "15%", name: "Dark" },
-  { id: "20", vlt: 20, label: "20%", name: "Private" },
-  { id: "35", vlt: 35, label: "35% (WA front legal)", short: "35%", name: "Medium" },
-  { id: "50", vlt: 50, label: "50%", name: "Light" },
-];
+export const TINT_SHADES = [5, 15, 20, 35, 50].map(vlt => ({
+  id: String(vlt),
+  vlt,
+  label: `${vlt}%`,
+  darkness: Math.round(97 - vlt * 1.1) / 100,
+}));
+export const TINT_UNDECIDED = { id: "ask", label: "Not sure", darkness: 0 };
 
 export const TINT_VEHICLES = [
   { id: "sedan", label: "Sedan", item: "item-10" },
   { id: "suv", label: "SUV", item: "item-11" },
 ];
 
-const HEAT_LEVELS = [
-  [15, "Maximum"],
-  [25, "Very high"],
-  [40, "High"],
-  [101, "Strong"],
-];
+function tintShade(id) {
+  return TINT_SHADES.find(entry => entry.id === id) ?? TINT_UNDECIDED;
+}
 
-export function tintQuote(catalogue, { shade = "35", vehicle = "sedan" } = {}) {
-  const s = TINT_SHADES.find(entry => entry.id === shade) || TINT_SHADES[3];
-  const v = TINT_VEHICLES.find(entry => entry.id === vehicle) || TINT_VEHICLES[0];
-  const price = amountFor(v.item, catalogue);
+export function tintQuote(catalogue, { shade, frontShade = shade, rearShade = shade, vehicle = "sedan" } = {}) {
+  const front = tintShade(frontShade);
+  const rear = tintShade(rearShade);
+  const option = TINT_VEHICLES.find(entry => entry.id === vehicle) ?? TINT_VEHICLES[0];
+  const price = amountFor(option.item, catalogue);
   return {
-    shade: s,
-    vehicle: v,
+    front,
+    rear,
+    vehicle: option,
     price,
-    vlt: s.vlt,
-    glareCut: 100 - s.vlt,
-    heat: HEAT_LEVELS.find(([max]) => s.vlt < max)[1],
-    // How dark the glass reads in the photo: 5% is near black, 50% is a light smoke.
-    darkness: Math.round((0.97 - (s.vlt / 100) * 1.1) * 100) / 100,
-    frontLegal: s.vlt > 24,
-    item: v.item,
-    service: v.id === "suv" ? "Full window tint, SUV" : "Full window tint, sedan",
-    notes: `Shade: ${s.short || s.label}. Vehicle: ${v.label}. Price Book: ${money(price)} with lifetime warranty.`,
+    item: option.item,
+    service: resolveService(option.item, catalogue),
+    notes: `Vehicle: ${option.label}. Front side windows: ${front.label}. Rear windows: ${rear.label}. Price Book: ${money(price)}.`,
   };
 }
 
@@ -58,26 +50,26 @@ export const HEAT_ADDONS = [
 ];
 
 export function leatherQuote(catalogue, { tier = "diamond", addons = [] } = {}) {
-  const t = LEATHER_TIERS.find(entry => entry.id === tier) || LEATHER_TIERS[0];
+  const selectedTier = LEATHER_TIERS.find(entry => entry.id === tier) || LEATHER_TIERS[0];
   const picked = HEAT_ADDONS.filter(entry => addons.includes(entry.id));
-  const lines = [t, ...picked].map(entry => ({ ...entry, price: amountFor(entry.item, catalogue) }));
+  const lines = [selectedTier, ...picked].map(entry => ({ ...entry, price: amountFor(entry.item, catalogue) }));
   const total = lines.reduce((sum, line) => sum + line.price, 0);
   const from = lines.some(line => line.from);
   return {
-    tier: t,
+    tier: selectedTier,
     lines,
     total,
     from,
     heated: picked.length > 0,
-    service: picked.length ? "Alea heated seats" : (t.id === "oem" ? "OEM seat cover replacement" : t.id === "factory" ? "Alea factory-match leather" : "Alea custom leather"),
+    service: resolveService(selectedTier.item, catalogue),
     notes: lines.map(line => `${line.label}: ${line.from ? "from " : ""}${money(line.price)}`).join(". ") + `. Estimate: ${from ? "from " : ""}${money(total)}.`,
   };
 }
 
 // ---------- XPEL paint protection and styling ----------
 export const PPF_COVERAGE = [
-  { id: "partial", label: "Partial front", item: "item-16", covers: "Front of hood, fenders, mirrors, door edges, door cups" },
-  { id: "full", label: "Full hood & fenders", item: "item-16", option: 1, covers: "Full hood and full fenders" },
+  { id: "partial", label: "Partial front", item: "item-16", covers: "Half the hood and fenders, plus mirrors, door edges and door cups." },
+  { id: "full", label: "Full hood & fenders", item: "item-16", option: 1, covers: "Film extends to the back edge of the hood and covers both front fenders." },
 ];
 
 export const STYLING_ADDONS = [

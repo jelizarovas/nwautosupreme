@@ -1,13 +1,12 @@
 import * as React from "react";
-import { Badge, Button, ButtonGroup } from "@jel/ui";
+import { Button, ButtonGroup } from "@jel/ui";
 import { catalogue } from "../lib/catalogue.js";
-import { TINT_SHADES, TINT_VEHICLES, tintQuote } from "../lib/pricing.js";
+import { TINT_SHADES, TINT_UNDECIDED, TINT_VEHICLES, tintQuote } from "../lib/pricing.js";
 import { useQuote } from "../lib/quote.jsx";
 import { Price, SectionHead } from "./ui.jsx";
-import { CheckIcon, WarrantyRibbonIcon } from "../icons/automotive-icons.jsx";
-import tintBefore from "../assets/studio/tint-before.jpg";
+import tintBefore from "../assets/studio/tint-before.webp";
 import windowMask from "../assets/studio/tint-window-mask.png";
-import tintSuvBefore from "../assets/studio/tint-suv-before.jpg";
+import tintSuvBefore from "../assets/studio/tint-suv-before.webp";
 import suvWindowMask from "../assets/studio/tint-suv-window-mask.png";
 import mirrorMountImg from "../assets/studio/mirror-mount.webp";
 
@@ -28,8 +27,6 @@ function MirrorMount() {
   );
 }
 
-// Scroll progression order: lightest (50%) as the window enters, darkening to limo (5%) as you scroll past.
-const SCROLL_SHADES = ["50", "35", "20", "15", "5"];
 const DEFAULT_AIM = { yaw: -8.5, pitch: 1.2 };
 const MIRROR_W = 1000;
 const MIRROR_H = 417;
@@ -78,157 +75,101 @@ function mirrorQuadPaths(yaw, pitch) {
   return { clipPathD: clip.join(" "), bezelPathD: bezel.join(" ") };
 }
 
-// Darkens the real side glass of tint-before.jpg inside a frameless rearview mirror whose
-// reflected scene shifts smoothly on scroll while stepping through tint shades until manually picked.
+const VEHICLE_PHOTOS = {
+  sedan: { photo: tintBefore, mask: windowMask },
+  suv: { photo: tintSuvBefore, mask: suvWindowMask },
+};
+const SHADE_OPTIONS = [...TINT_SHADES, TINT_UNDECIDED];
+
+function ShadeRow({ label, value, onChange }) {
+  const name = React.useId();
+  return (
+    <fieldset className="mirror-shade-row">
+      <legend>{label}</legend>
+      <div className="mirror-shades">
+        {SHADE_OPTIONS.map(option => (
+          <label key={option.id}>
+            <input
+              type="radio"
+              name={name}
+              value={option.id}
+              checked={value === option.id}
+              onChange={() => onChange(option.id)}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+const AIM_KEYS = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+
+function adjustAim(origin, horizontal, vertical) {
+  return {
+    yaw: clampAim(origin.yaw + horizontal, -22, 22),
+    pitch: clampAim(origin.pitch + vertical, -7, 7),
+  };
+}
+
 export function TintSimulator({ headingId, heading }) {
   const { openQuote } = useQuote();
   const clipId = `mirror-clip-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const rootRef = React.useRef(null);
-  const mirrorRef = React.useRef(null);
-  const manualLockedRef = React.useRef(false);
   const dragRef = React.useRef(null);
-  const [shade, setShade] = React.useState("35");
+  const [frontShade, setFrontShade] = React.useState(TINT_UNDECIDED.id);
+  const [rearShade, setRearShade] = React.useState(TINT_UNDECIDED.id);
   const [vehicle, setVehicle] = React.useState("sedan");
   const [aim, setAim] = React.useState(DEFAULT_AIM);
   const [dragging, setDragging] = React.useState(false);
-  const quote = tintQuote(catalogue, { shade, vehicle });
-  const { clipPathD, bezelPathD } = React.useMemo(() => mirrorQuadPaths(aim.yaw, aim.pitch), [aim.yaw, aim.pitch]);
-  const aimChanged = Math.abs(aim.yaw - DEFAULT_AIM.yaw) > 1.5 || Math.abs(aim.pitch - DEFAULT_AIM.pitch) > 1;
+  const quote = tintQuote(catalogue, { frontShade, rearShade, vehicle });
+  const { clipPathD, bezelPathD } = React.useMemo(() => mirrorQuadPaths(aim.yaw, aim.pitch), [aim]);
+  const aimChanged = aim.yaw !== DEFAULT_AIM.yaw || aim.pitch !== DEFAULT_AIM.pitch;
+  const darkness = ((quote.front.darkness || 0.59) + (quote.rear.darkness || 0.59)) / 2;
 
-  const handleShadeChange = React.useCallback(next => {
-    manualLockedRef.current = true;
-    setShade(next);
-  }, []);
-
-  const handleVehicleChange = React.useCallback(next => {
-    manualLockedRef.current = true;
-    setVehicle(next);
-  }, []);
-
-  // Drag the mirror left/right (and slightly up/down) on desktop; double-click or tap Reset to recenter.
-  const onMirrorDown = React.useCallback(e => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 768px)").matches) return;
-    if (e.target.closest?.("button")) return;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    dragRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: aim.yaw, pitch: aim.pitch };
+  function onMirrorDown(event) {
+    if (event.pointerType !== "mouse" || event.button !== 0 || event.target !== event.currentTarget) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, aim };
     setDragging(true);
-  }, [aim.yaw, aim.pitch]);
+  }
 
-  const onMirrorMove = React.useCallback(e => {
+  function onMirrorMove(event) {
     const drag = dragRef.current;
-    if (!drag || drag.id !== e.pointerId) return;
-    const dx = e.clientX - drag.x;
-    const dy = e.clientY - drag.y;
-    setAim({
-      yaw: clampAim(drag.yaw + dx * 0.09, -22, 22),
-      pitch: clampAim(drag.pitch - dy * 0.04, -7, 7),
-    });
-  }, []);
+    if (!drag || drag.id !== event.pointerId) return;
+    setAim(adjustAim(drag.aim, (event.clientX - drag.x) * 0.09, (drag.y - event.clientY) * 0.04));
+  }
 
-  const onMirrorUp = React.useCallback(e => {
-    const drag = dragRef.current;
-    if (!drag || drag.id !== e.pointerId) return;
+  function onMirrorUp(event) {
+    if (dragRef.current?.id !== event.pointerId) return;
     dragRef.current = null;
     setDragging(false);
-  }, []);
+  }
 
-  const onMirrorReset = React.useCallback(() => setAim(DEFAULT_AIM), []);
+  function onMirrorKey(event) {
+    if (!Object.hasOwn(AIM_KEYS, event.key)) return;
+    event.preventDefault();
+    const [horizontal, vertical] = AIM_KEYS[event.key];
+    setAim(current => adjustAim(current, horizontal, vertical));
+  }
 
-  // Drive the enclosing window-tint section's glass tint opacity and seating height (sedan vs SUV).
   React.useEffect(() => {
     const band = rootRef.current?.closest(".surface-glass");
     if (!band) return;
-    band.style.setProperty("--tint-darkness", String(quote.darkness));
+    band.style.setProperty("--tint-darkness", String(darkness));
     band.dataset.vehicle = vehicle;
-  }, [quote.darkness, vehicle]);
-
-  // Drive 10-80-10 mirror reflection parallax, glass glare sweep, and scroll-stepped tint shades.
-  // Gated by IntersectionObserver so zero scroll work runs while the tint section is offscreen.
-  React.useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const target = rootRef.current || mirrorRef.current;
-    if (!target) return undefined;
-
-    let raf = 0;
-    let listening = false;
-    let lastEased = "";
-    const update = () => {
-      raf = 0;
-      const el = mirrorRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const center = rect.top + rect.height / 2;
-      // -1 at bottom of viewport, 0 at center, +1 at top of viewport
-      const p = Math.max(-1, Math.min(1, (vh / 2 - center) / (vh / 2)));
-      // 10-80-10 curve: calm and dead-centered across the middle 80%, fast sweep in the outer 10% edges.
-      const abs = Math.abs(p);
-      const edge = abs <= 0.65 ? 0 : ((abs - 0.65) / 0.35) ** 2;
-      const eased = (Math.sign(p) * (0.04 * abs + 0.96 * edge)).toFixed(4);
-      if (eased !== lastEased) {
-        lastEased = eased;
-        el.style.setProperty("--mirror-p", eased);
-      }
-
-      if (!manualLockedRef.current && rect.bottom > 0 && rect.top < vh) {
-        // Step cleanly through all 5 shades across the middle of viewport travel (-0.55..+0.55).
-        const norm = Math.max(0, Math.min(0.9999, (p + 0.55) / 1.1));
-        const nextShade = SCROLL_SHADES[Math.floor(norm * SCROLL_SHADES.length)];
-        React.startTransition(() => {
-          setShade(prev => (prev === nextShade ? prev : nextShade));
-        });
-      }
-    };
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(update);
-    };
-    const attach = () => {
-      if (listening) return;
-      listening = true;
-      update();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll, { passive: true });
-    };
-    const detach = () => {
-      if (!listening) return;
-      listening = false;
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) {
-        window.cancelAnimationFrame(raf);
-        raf = 0;
-      }
-    };
-
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver(
-        entries => {
-          if (entries[0]?.isIntersecting) attach();
-          else detach();
-        },
-        { rootMargin: "200px 0px" },
-      );
-      io.observe(target);
-      return () => {
-        io.disconnect();
-        detach();
-      };
-    }
-    attach();
-    return detach;
-  }, []);
+  }, [darkness, vehicle]);
 
   return (
-    <div ref={rootRef} className="mx-auto flex w-full max-w-[60rem] flex-col gap-5">
+    <div ref={rootRef} className="mirror-configurator mx-auto flex w-full max-w-[60rem] flex-col gap-5">
       <div className="mirror-top-title flex flex-wrap items-center justify-between gap-4">
-        {heading ? <SectionHead id={headingId} title={heading} /> : <span />}
+        {heading && <SectionHead id={headingId} title={heading} />}
         <ButtonGroup
           label="Vehicle"
           options={TINT_VEHICLES.map(entry => ({ value: entry.id, label: entry.label }))}
           value={vehicle}
-          onChange={handleVehicleChange}
+          onChange={setVehicle}
           size="lg"
           collapse="segments"
           shape="round"
@@ -241,8 +182,8 @@ export function TintSimulator({ headingId, heading }) {
           className="mirror-head"
           data-dragging={dragging ? "" : undefined}
           style={{
-            "--mirror-pan": `${(aim.yaw + 8.5).toFixed(2)}`,
-            "--mirror-tilt-y": `${(aim.pitch - 1.2).toFixed(2)}`,
+            "--mirror-pan": aim.yaw - DEFAULT_AIM.yaw,
+            "--mirror-tilt-y": aim.pitch - DEFAULT_AIM.pitch,
             "--mirror-shadow-x": `${(aim.yaw * 1.15).toFixed(1)}px`,
           }}
         >
@@ -263,89 +204,71 @@ export function TintSimulator({ headingId, heading }) {
             <path d={bezelPathD} fill="#000000" />
           </svg>
           <div
-            ref={mirrorRef}
             className="mirror-glass"
-            style={{ "--darkness": quote.darkness, "--mirror-clip": `url(#${clipId})` }}
-            onPointerDown={onMirrorDown}
-            onPointerMove={onMirrorMove}
-            onPointerUp={onMirrorUp}
-            onPointerCancel={onMirrorUp}
-            onDoubleClick={onMirrorReset}
-            title="Drag to adjust mirror angle (double-click to reset)"
+            style={{
+              "--front-darkness": quote.front.darkness,
+              "--rear-darkness": quote.rear.darkness,
+              "--mirror-clip": `url(#${clipId})`,
+            }}
           >
             <div className="mirror-scene">
               <div className="mirror-track" data-vehicle={vehicle}>
-                <div className="mirror-slide" aria-hidden={vehicle !== "sedan"} style={{ "--mask": `url("${windowMask}")` }}>
-                  <img
-                    src={tintBefore}
-                    alt={vehicle === "sedan" ? `Silver sedan with side windows previewed at ${quote.shade.short || quote.shade.label} tint` : ""}
-                    width={1344}
-                    height={756}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                  />
-                  <div className="tint-film" aria-hidden="true" />
-                  <div className="tint-glare" aria-hidden="true" />
-                </div>
-                <div className="mirror-slide mirror-slide-suv" aria-hidden={vehicle !== "suv"} style={{ "--mask": `url("${suvWindowMask}")` }}>
-                  <img
-                    src={tintSuvBefore}
-                    alt={vehicle === "suv" ? `Silver SUV with side windows previewed at ${quote.shade.short || quote.shade.label} tint` : ""}
-                    width={1344}
-                    height={756}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                  />
-                  <div className="tint-film" aria-hidden="true" />
-                  <div className="tint-glare" aria-hidden="true" />
-                </div>
+                {TINT_VEHICLES.map(option => (
+                  <div
+                    key={option.id}
+                    className={`mirror-slide mirror-slide-${option.id}`}
+                    aria-hidden={vehicle !== option.id}
+                    style={{ "--mask": `url("${VEHICLE_PHOTOS[option.id].mask}")` }}
+                  >
+                    <img
+                      src={VEHICLE_PHOTOS[option.id].photo}
+                      alt={`Silver ${option.label}. Front side windows: ${quote.front.label}. Rear windows: ${quote.rear.label}.`}
+                      width={1344}
+                      height={756}
+                      loading="lazy"
+                      fetchPriority={vehicle === option.id ? "auto" : "low"}
+                      decoding="async"
+                      draggable={false}
+                    />
+                    <div className="tint-film" aria-hidden="true" />
+                  </div>
+                ))}
               </div>
             </div>
             <div className="mirror-glass-dim" aria-hidden="true" />
             <div className="mirror-glass-glare" aria-hidden="true" />
-            {aimChanged && (
-              <button type="button" className="mirror-reset" onClick={onMirrorReset}>
-                Reset angle
-              </button>
-            )}
+            <button
+              type="button"
+              className="mirror-aim"
+              data-adjusted={aimChanged ? "" : undefined}
+              aria-label="Adjust mirror with arrow keys. Press Enter to reset angle."
+              title="Drag to adjust mirror angle. Double-click to reset."
+              onPointerDown={onMirrorDown}
+              onPointerMove={onMirrorMove}
+              onLostPointerCapture={onMirrorUp}
+              onKeyDown={onMirrorKey}
+              onClick={event => {
+                if (event.target !== event.currentTarget || event.detail === 0 || event.detail === 2) setAim(DEFAULT_AIM);
+              }}
+            >
+              <span>{aimChanged ? "Reset angle" : "Use arrows to adjust"}</span>
+            </button>
             <svg className="mirror-bezel" viewBox="0 0 1000 417" preserveAspectRatio="none" aria-hidden="true" focusable="false">
               <path d={bezelPathD} fill="none" stroke="rgb(5 7 12 / 0.68)" strokeWidth="10" />
               <path d={bezelPathD} fill="none" stroke="rgb(255 255 255 / 0.22)" strokeWidth="2.4" />
             </svg>
           </div>
-
-          {/* Shade controls docked to the lower chin of the mirror like OEM mirror buttons */}
-          <div className="mirror-chin">
-            <ButtonGroup
-              label="Tint shade"
-              options={TINT_SHADES.map(entry => ({
-                value: entry.id,
-                label: entry.short || entry.label,
-                ariaLabel: entry.vlt > 24 ? `${entry.short || entry.label}, WA front legal` : `${entry.short || entry.label}, rear windows only in WA`,
-                icon: entry.vlt > 24 ? CheckIcon : undefined,
-              }))}
-              value={shade}
-              onChange={handleShadeChange}
-              size="lg"
-              collapse="fit"
-              maxSegments={5}
-              shape="round"
-              className="w-fit max-w-full"
-            />
-          </div>
         </div>
       </div>
-
-      <div className="mirror-heading flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-1">
-        <div className="mirror-chips flex flex-wrap items-center gap-2">
-          <Badge tone="neutral" size="lg" icon={WarrantyRibbonIcon}>Lifetime warranty</Badge>
-          {quote.frontLegal
-            ? <Badge tone="neutral" size="lg" icon={CheckIcon} className="mirror-legal-badge">WA front legal</Badge>
-            : <Badge tone="neutral" size="lg" className="mirror-legal-badge">Rear only in WA</Badge>}
+      <div className="mirror-controls">
+        <ShadeRow label="Front side windows" value={frontShade} onChange={setFrontShade} />
+        <ShadeRow label="Rear windows" value={rearShade} onChange={setRearShade} />
+      </div>
+      <div className="mirror-heading flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div>
+          <p className="font-semibold">{quote.service}</p>
+          <p className="text-sm">Lower percentages look darker. Preview only.</p>
         </div>
-
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <Price amount={quote.price} className="text-3xl sm:text-4xl" live />
           <Button
@@ -353,7 +276,10 @@ export function TintSimulator({ headingId, heading }) {
             emphasis="solid"
             size="lg"
             className="rounded-full"
-            onPress={() => openQuote({ service: quote.service, notes: quote.notes })}
+            onPress={() => openQuote({
+              service: quote.service,
+              lines: [{ item: quote.item, label: `Front sides: ${quote.front.label}. Rear: ${quote.rear.label}.`, price: quote.price }],
+            })}
           />
         </div>
       </div>

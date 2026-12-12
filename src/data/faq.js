@@ -2,23 +2,23 @@
 // the FAQPage structured data. `topics` picks which service pages show each one.
 export const FAQ = [
   {
-    q: "What window tint film do you install, and what is the warranty?",
-    a: "We install Global Express metalized film with a lifetime warranty, in 5%, 15%, 20%, 35% and 50% shades. Full tint is $399 for a sedan and $499 for an SUV.",
+    q: "What does a full tint include?",
+    a: "We tint the side and rear windows with Global Express film. The price is $399 for a sedan or $499 for an SUV, with a lifetime warranty. A windshield visor strip is separate.",
     topics: ["home", "window-tint"],
   },
   {
-    q: "What tint is legal in Washington?",
-    a: "Washington requires front side windows to let in more than 24% of light. 35% keeps you legal up front. Ask our shop about rear glass on your vehicle.",
+    q: "How do I choose a tint shade?",
+    a: "A lower percentage means a darker film. Your existing glass affects the result, too. Ask us to check your vehicle and the Washington requirements for each window before you choose.",
     topics: ["home", "window-tint"],
   },
   {
-    q: "How do Alea heated seats work, and are they covered?",
-    a: "Alea heated seats use fast-heating carbon-fiber elements installed cleanly under your upholstery. Front heated seats are $699 with a 3-year or 36,000-mile warranty, and rear heated seats start at $999.",
+    q: "Can you add heat to my seats?",
+    a: "We fit Alea carbon-fiber heating elements under the upholstery. Both front seats cost $699 with a 3-year or 36,000-mile warranty. Rear seat heating starts at $999.",
     topics: ["home", "leather-seats"],
   },
   {
-    q: "What is the difference between factory-match and custom Alea leather?",
-    a: "Factory-match Alea leather ($1,499) follows your original factory seat pattern. Custom designs like diamond stitch or contrast piping start at $2,199, and OEM front seat covers start at $1,195.",
+    q: "How does custom leather differ from factory match?",
+    a: "Factory-match Alea leather follows the original seat pattern for $1,499. Custom designs, such as diamond stitching, start at $2,199. For just the two front seats, OEM replacement covers start at $1,195.",
     topics: ["home", "leather-seats"],
   },
   {
@@ -28,7 +28,7 @@ export const FAQ = [
   },
   {
     q: "What does XPEL paint protection film cover?",
-    a: "Partial front coverage starts at $799 to protect high-impact zones. Full hood and full fenders starts at $1,295.",
+    a: "Partial coverage starts at $799 and includes the front half of the hood and fenders, mirrors, door edges and door cups. Coverage for the full hood and full fenders starts at $1,295.",
     topics: ["home", "paint-protection"],
   },
   {
@@ -38,12 +38,12 @@ export const FAQ = [
   },
   {
     q: "Do you replace convertible tops?",
-    a: "Yes, for all makes, models and years, cut from factory-original patterns. Tops start at $3,499.",
+    a: "Yes. Replacement tops start at $3,499 and follow the original factory pattern. Send your year, make and model so we can check fit.",
     topics: ["convertible-tops"],
   },
   {
-    q: "Where are you located, and how do I book?",
-    a: "We are in Renton, WA and serve Greater Seattle. Call or text us at (425) 919-9472, or email nwautosupreme@gmail.com with a photo of your vehicle.",
+    q: "How do I book a visit?",
+    a: "Our shop is in Renton, WA. Call or text (425) 919-9472 to arrange a visit. You can also send photos and vehicle details to nwautosupreme@gmail.com.",
     topics: ["home", "contact", "electronics", "convertible-tops", "paint-protection", "window-tint", "leather-seats"],
   },
 ];

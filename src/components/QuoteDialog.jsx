@@ -3,8 +3,9 @@ import { Badge, Button, Field, Input, InputGroup, Select } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
 import { useQuote } from "../lib/quote.jsx";
 import { catalogue } from "../lib/catalogue.js";
-import { resolveService } from "../lib/catalogue-format.js";
+import { quoteForm, quoteSummary } from "../lib/quote-details.js";
 import { mailWith, smsWith } from "../lib/contact.js";
+import { QuoteBreakdown } from "./QuoteBreakdown.jsx";
 import { CheckIcon, CopyIcon, MailIcon, MessageIcon, WarrantyRibbonIcon } from "../icons/automotive-icons.jsx";
 
 const OTHER = "Something else or several services";
@@ -17,39 +18,55 @@ const SERVICE_OPTIONS = [
   { value: OTHER, label: OTHER },
 ];
 
-const EMPTY = { name: "", phone: "", vehicle: "", service: "", notes: "" };
-
 export function buildSummary(form) {
-  const item = catalogue.items.find(entry => entry.quoteLabel === form.service);
-  return [
-    `Name: ${form.name}`,
-    `Phone: ${form.phone}`,
-    `Vehicle: ${form.vehicle}`,
-    `Service: ${form.service || "Not sure yet"}`,
-    item ? `Price book: ${item.price.label}` : null,
-    form.notes ? `Notes: ${form.notes}` : null,
-  ].filter(Boolean).join("\n");
+  return quoteSummary(form, catalogue);
+}
+
+function QuoteReview({ form, edit }) {
+  const [copyStatus, setCopyStatus] = React.useState("");
+  const summary = buildSummary(form);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopyStatus("Copied");
+    } catch {
+      setCopyStatus("Select the request above to copy it manually.");
+    }
+  };
+
+  return (
+    <div className="grid gap-4">
+      <p tabIndex={-1} data-quote-start="">Nothing has been sent. Choose text or email, then send from your app.</p>
+      <pre className="quote-preview rounded-chip bg-surface-2 p-4 font-sans text-sm leading-relaxed">{summary}</pre>
+      <div className="quote-actions">
+        <Button as="a" href={smsWith(summary)} label="Text it" emphasis="solid" size="lg" icon={MessageIcon} className="rounded-full" />
+        <Button as="a" href={mailWith(`Quote request: ${form.service || form.vehicle}`, summary)} label="Email it" emphasis="soft" size="lg" icon={MailIcon} className="rounded-full" />
+        <Button label="Copy" emphasis="quiet" showLabel size="lg" icon={copyStatus === "Copied" ? CheckIcon : CopyIcon} className="rounded-full" onPress={copy} />
+        <Button label="Edit" emphasis="quiet" showLabel size="lg" className="rounded-full" onPress={edit} />
+      </div>
+      <p role="status" className="text-sm empty:hidden">{copyStatus}</p>
+    </div>
+  );
 }
 
 export function QuoteDialog() {
   const { request, closeQuote } = useQuote();
-  const [form, setForm] = React.useState(EMPTY);
+  const [form, setForm] = React.useState(() => quoteForm(request || {}, catalogue));
   const [errors, setErrors] = React.useState({});
   const [done, setDone] = React.useState(false);
-  const [copied, setCopied] = React.useState(false);
-
-  // A new request (from any "Quote this" button) starts fresh with its service and notes filled in.
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!request) return;
-    setForm(previous => ({ ...previous, service: resolveService(request.service, catalogue) || request.service || previous.service, notes: request.notes || "" }));
+    setForm(quoteForm(request, catalogue));
     setErrors({});
     setDone(false);
-    setCopied(false);
   }, [request]);
 
   const set = key => value => { setForm(previous => ({ ...previous, [key]: value })); setErrors(previous => ({ ...previous, [key]: undefined })); };
-  const item = catalogue.items.find(entry => entry.quoteLabel === form.service);
-  const summary = buildSummary(form);
+  const configured = form.lines.length > 0;
+  const item = !configured && catalogue.items.find(entry => entry.quoteLabel === form.service);
+  const options = form.service && !item && form.service !== OTHER
+    ? [{ value: form.service, label: form.service }, ...SERVICE_OPTIONS]
+    : SERVICE_OPTIONS;
 
   const submit = event => {
     event.preventDefault();
@@ -64,33 +81,39 @@ export function QuoteDialog() {
     setDone(true);
   };
 
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(summary); setCopied(true); } catch { setCopied(false); }
-  };
-
   return (
     <OverlayDialog
       open={Boolean(request)}
       onOpenChange={open => { if (!open) closeQuote(); }}
-      title={done ? "Ready to send" : "Get a quote"}
-      description={done ? "Nothing is sent yet. Pick how to send your request." : "Prepare your request, then send it by text or email."}
+      title={done ? "Review your request" : "Get a quote"}
+      description={done ? undefined : "Prepare your request, then send it by text or email."}
       toolbar
-      contentProps={{ style: { "--ov-width": "40rem", "--ov-radius": "1.75rem", "--ov-pad": "1.5rem" } }}
+      className="quote-dialog"
+      contentProps={{ initialFocus: surface => (surface.querySelector("[data-quote-start]") || surface).focus() }}
     >
       {!done ? (
         <form noValidate onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+          {configured && (
+            <section className="quote-selection sm:col-span-2" data-quote-start="" tabIndex={-1}>
+              <h3>{form.service && !form.lines.some(line => line.label === form.service) ? form.service : "Your selection"}</h3>
+              <QuoteBreakdown details={form} />
+              <p>Final pricing depends on your vehicle.</p>
+            </section>
+          )}
           <Field label="Name" required error={errors.name} maxWidth="full">
-            <Input className="w-full" id="quote-name" autoComplete="name" value={form.name} onValueChange={set("name")} />
+            <Input className="w-full" id="quote-name" name="name" data-quote-start="" autoComplete="name" value={form.name} onValueChange={set("name")} />
           </Field>
           <Field label="Phone" required error={errors.phone} maxWidth="full">
-            <Input className="w-full" id="quote-phone" format="phone" kind="phone" value={form.phone} onValueChange={set("phone")} />
+            <Input className="w-full" id="quote-phone" name="phone" autoComplete="tel" format="phone" kind="phone" value={form.phone} onValueChange={set("phone")} />
           </Field>
           <Field label="Vehicle" required error={errors.vehicle} maxWidth="full" className="sm:col-span-2">
-            <Input className="w-full" id="quote-vehicle" placeholder="2021 Toyota Tacoma" value={form.vehicle} onValueChange={set("vehicle")} />
+            <Input className="w-full" id="quote-vehicle" name="vehicle" placeholder="2021 Toyota Tacoma" value={form.vehicle} onValueChange={set("vehicle")} />
           </Field>
-          <Field label="Service" maxWidth="full" className="sm:col-span-2" labelAs="span">
-            <Select label="Service" options={SERVICE_OPTIONS} value={form.service || null} onChange={set("service")} placeholder="Pick a service" searchable size="md" className="w-full justify-between" />
-          </Field>
+          {!configured && (
+            <Field label="Service" maxWidth="full" className="sm:col-span-2" labelAs="span">
+              <Select label="Service" options={options} value={form.service || null} onChange={set("service")} placeholder="Pick a service" searchable size="md" menuProps={{ className: "quote-options" }} className="w-full justify-between" />
+            </Field>
+          )}
           {item && (
             <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
               <Badge tone="accent" size="md">{item.price.label}</Badge>
@@ -101,24 +124,17 @@ export function QuoteDialog() {
           <Field label="Notes" maxWidth="full" className="sm:col-span-2">
             {control => (
               <InputGroup size="md" multiline>
-                <textarea {...control} className="w-full" rows={3} value={form.notes} placeholder="Shade, color, damage, timing" onChange={event => set("notes")(event.target.value)} />
+                <textarea {...control} name="notes" className="w-full" rows={3} value={form.notes} placeholder="Shade, color, damage, timing" onChange={event => set("notes")(event.target.value)} />
               </InputGroup>
             )}
           </Field>
-          <div className="flex flex-wrap gap-2 pt-2 sm:col-span-2">
-            <Button type="submit" label="Prepare request" emphasis="solid" size="lg" className="rounded-full" />
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+            <Button type="submit" label="Review request" emphasis="solid" size="lg" className="rounded-full" />
+            <p className="text-sm text-ink-soft">Send by text or email after review.</p>
           </div>
         </form>
       ) : (
-        <div className="flex flex-col gap-4">
-          <pre className="m-0 whitespace-pre-wrap rounded-chip bg-surface-2 p-4 font-sans text-sm leading-relaxed">{summary}</pre>
-          <div className="flex flex-wrap gap-2">
-            <Button as="a" href={smsWith(summary)} label="Text it" emphasis="solid" size="lg" icon={MessageIcon} className="rounded-full" />
-            <Button as="a" href={mailWith(`Quote request: ${form.service || form.vehicle}`, summary)} label="Email it" emphasis="soft" size="lg" icon={MailIcon} className="rounded-full" />
-            <Button label={copied ? "Copied" : "Copy"} emphasis="quiet" showLabel size="lg" icon={copied ? CheckIcon : CopyIcon} className="rounded-full" onPress={copy} />
-            <Button label="Edit" emphasis="quiet" showLabel size="lg" className="rounded-full" onPress={() => setDone(false)} />
-          </div>
-        </div>
+        <QuoteReview form={form} edit={() => setDone(false)} />
       )}
     </OverlayDialog>
   );

@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { ROUTES } from "../src/lib/routes.js";
+import { faqFor } from "../src/data/faq.js";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = file => fs.readFile(file, "utf8");
@@ -14,23 +15,35 @@ test("Vite build: route pages, 404, JSON-LD, SEO files and @jel/ui in the bundle
   try {
     execFileSync(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", out, "--emptyOutDir", "--logLevel", "error"], { cwd: root, stdio: "pipe" });
     const index = await read(path.join(out, "index.html"));
-    assert.equal(await read(path.join(out, "404.html")).then(html => html.replace(/<title>.*?<\/title>/, "")), index.replace(/<title>.*?<\/title>/, ""), "404.html is index.html");
+    const missing = await read(path.join(out, "404.html"));
+    assert.match(missing, /<h1>Page not found<\/h1>/);
+    assert.match(missing, /name="robots" content="noindex"/);
+    assert.doesNotMatch(missing, /hero-after|FAQPage/);
 
     const ld = JSON.parse(index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const [business, faq] = ld["@graph"];
     assert.equal(business["@type"], "AutoRepair");
     assert.equal(business.hasOfferCatalog.itemListElement.flatMap(c => c.itemListElement).length, 22);
     assert.equal(faq["@type"], "FAQPage");
+    assert.match(index, /<h1>The options you wish came standard\.<\/h1>/);
+    const heroPreloads = index.match(/<link rel="preload" as="image"[^>]*>/g);
+    assert.equal(heroPreloads?.length, 2);
+    assert.match(heroPreloads[0], /hero-after-mobile[^>]*\.webp" media="\(max-width: 600px\)" fetchpriority="high"/);
+    assert.match(heroPreloads[1], /hero-after-[^>]*\.webp" media="\(min-width: 601px\)" fetchpriority="high"/);
 
     for (const route of ROUTES.filter(r => r.path !== "/")) {
       const html = await read(path.join(out, route.path, "index.html"));
+      assert.doesNotMatch(html, /hero-after|fetchpriority="high"/);
+      const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+      const questions = graph.find(entry => entry["@type"] === "FAQPage")?.mainEntity || [];
+      assert.deepEqual(questions.map(question => question.name), faqFor(route.id).map(entry => entry.q), route.path);
       assert.ok(html.includes(`<title>${route.title.replace(/&/g, "&amp;")}</title>`), route.path);
       assert.ok(html.includes(`content="${route.description.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`), route.path);
     }
     for (const file of ["robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "favicon.ico", "og-image.jpg"]) await fs.access(path.join(out, file));
 
     const assets = await fs.readdir(path.join(out, "assets"));
-    for (const photo of ["hero-studio", "tint-before", "tint-after", "tint-window-mask", "leather-before", "leather-after", "wheel-before", "wheel-after", "logo-page-2", "logo-reverse-white"]) {
+    for (const photo of ["hero-after", "hero-before", "hero-after-mobile", "hero-before-mobile", "tint-before", "tint-after", "tint-window-mask", "leather-before", "leather-after", "wheel-before", "wheel-after", "logo-page-2", "logo-reverse-white"]) {
       assert.ok(assets.some(name => name.startsWith(photo + "-")), photo);
     }
     const js = (await Promise.all(assets.filter(n => n.endsWith(".js")).map(n => read(path.join(out, "assets", n))))).join("\n");

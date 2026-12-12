@@ -6,7 +6,7 @@ import { buildCatalogue } from "../src/lib/catalogue-format.js";
 import { findRoute, normalizePath, ROUTES } from "../src/lib/routes.js";
 import { routeHead, structuredData } from "../src/lib/seo.js";
 import { AI_CRAWLERS, seoFiles } from "../src/lib/llms.js";
-import { FAQ } from "../src/data/faq.js";
+import { faqFor } from "../src/data/faq.js";
 
 const root = path.resolve(import.meta.dirname, "..");
 const raw = JSON.parse(await fs.readFile(path.join(root, "src/assets/catalogue.json"), "utf8"));
@@ -40,7 +40,7 @@ test("JSON-LD has AutoRepair with all 22 offers and a FAQPage", () => {
   assert.equal(offers.find(o => o.itemOffered.name === "Alea custom leather").priceSpecification.minPrice, 2199);
   assert.match(offers.find(o => o.itemOffered.name === "Alea heated seats").warranty.description, /36,000/);
   assert.equal(faq["@type"], "FAQPage");
-  assert.equal(faq.mainEntity.length, FAQ.length);
+  assert.deepEqual(faq.mainEntity.map(question => question.name), faqFor("home").map(entry => entry.q));
 });
 
 test("route heads rewrite title, description, canonical and Open Graph", () => {

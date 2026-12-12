@@ -348,11 +348,8 @@ export function WeatherStrip({ from = "studio", to = "base", className }) {
     >
       <DividerSvg width={width} height={SEAL_HEIGHT}>
         <PanelFills curve={curve} width={width} height={SEAL_HEIGHT} from={from} to={to} />
-        <path className="seal-shadow" d={curve} transform="translate(0 16)" />
         <path className="seal-rubber" d={curve} />
-        <path className="seal-channel" d={curve} transform="translate(0 -7)" />
-        <path className="seal-rubber-sheen" d={curve} transform="translate(0 3)" />
-        <path className="seal-trim" d={curve} transform="translate(0 14.5)" />
+        <path className="seal-trim" d={curve} transform="translate(0 5)" />
       </DividerSvg>
     </div>
   );

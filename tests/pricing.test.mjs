@@ -8,23 +8,38 @@ import { leatherQuote, ppfQuote, tintQuote, TINT_SHADES } from "../src/lib/prici
 const raw = JSON.parse(await fs.readFile(path.resolve(import.meta.dirname, "../src/assets/catalogue.json"), "utf8"));
 const catalogue = buildCatalogue(raw);
 
-test("tint simulator offers the five Global Express shades with 35% marked WA front legal", () => {
-  assert.deepEqual(TINT_SHADES.map(s => s.vlt), [5, 15, 20, 35, 50]);
-  assert.equal(TINT_SHADES.find(s => s.vlt === 35).label, "35% (WA front legal)");
+test("tint simulator offers five increasingly light shades for both panes", () => {
+  assert.deepEqual(TINT_SHADES.map(shade => shade.vlt), [5, 15, 20, 35, 50]);
+  let previous = 1;
   for (const shade of TINT_SHADES) {
     const quote = tintQuote(catalogue, { shade: shade.id });
-    assert.equal(quote.glareCut, 100 - shade.vlt);
-    assert.equal(quote.frontLegal, shade.vlt > 24);
-    assert.ok(quote.darkness > 0 && quote.darkness < 1);
+    assert.equal(quote.front.label, `${shade.vlt}%`);
+    assert.deepEqual(quote.front, quote.rear);
+    assert.ok(quote.front.darkness > 0 && quote.front.darkness < previous);
+    previous = quote.front.darkness;
   }
-  assert.ok(tintQuote(catalogue, { shade: "5" }).darkness > tintQuote(catalogue, { shade: "50" }).darkness, "darker shade darkens more");
 });
 
-test("tint price follows the vehicle: sedan $399, SUV $499", () => {
-  assert.equal(tintQuote(catalogue, { vehicle: "sedan" }).price, 399);
-  assert.equal(tintQuote(catalogue, { vehicle: "suv" }).price, 499);
-  assert.equal(tintQuote(catalogue, { vehicle: "suv" }).service, "Full window tint, SUV");
-  assert.match(tintQuote(catalogue, { shade: "20", vehicle: "suv" }).notes, /20%.*SUV.*\$499/);
+test("tint quotes separate front and rear choices under one vehicle service", () => {
+  for (const [vehicle, item, price] of [["sedan", "item-10", 399], ["suv", "item-11", 499]]) {
+    const quote = tintQuote(catalogue, { vehicle, frontShade: "35", rearShade: "15" });
+    assert.equal(quote.price, price);
+    assert.equal(quote.item, item);
+    assert.equal(quote.service, catalogue.items.find(entry => entry.id === item).quoteLabel);
+    assert.ok(quote.front.darkness < quote.rear.darkness);
+    assert.equal(quote.notes, `Vehicle: ${quote.vehicle.label}. Front side windows: 35%. Rear windows: 15%. Price Book: $${price}.`);
+  }
+});
+
+test("tint keeps missing and unknown preferences open for the shop", () => {
+  const undecided = tintQuote(catalogue);
+  assert.equal(undecided.front.darkness, 0);
+  assert.equal(undecided.rear.darkness, 0);
+  assert.match(undecided.notes, /Front side windows: Not sure\. Rear windows: Not sure\./);
+  const partial = tintQuote(catalogue, { frontShade: "ask", rearShade: "20" });
+  assert.match(partial.notes, /Front side windows: Not sure\. Rear windows: 20%\./);
+  const unknown = tintQuote(catalogue, { frontShade: "50", rearShade: "invalid" });
+  assert.match(unknown.notes, /Front side windows: 50%\. Rear windows: Not sure\./);
 });
 
 test("leather builder adds Alea tiers and heated seats", () => {
@@ -35,6 +50,9 @@ test("leather builder adds Alea tiers and heated seats", () => {
   const full = leatherQuote(catalogue, { tier: "diamond", addons: ["front", "rear"] });
   assert.equal(full.total, 2199 + 699 + 999);
   assert.equal(full.heated, true);
+  assert.equal(full.service, "Alea custom leather");
+  assert.equal(leatherQuote(catalogue, { tier: "oem", addons: ["rear"] }).service, "OEM seat cover replacement");
+  assert.equal(leatherQuote(catalogue, { tier: "factory", addons: ["front"] }).service, "Alea factory-match leather");
   assert.equal(leatherQuote(catalogue, { tier: "factory", addons: ["front"] }).total, 2198);
 });
 

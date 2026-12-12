@@ -9,14 +9,14 @@ import headerLogoDark from "../assets/logo/logo-header-white.svg";
 
 void RollingCount;
 
-export function Logo({ className, eager = false, compact = false }) {
+export function Logo({ className, eager = false, compact = false, reversed = false }) {
   const light = compact ? headerLogoLight : logoLight;
   const dark = compact ? headerLogoDark : logoDark;
-  const common = { alt: "", width: 346, height: compact ? 147 : 176, decoding: "async", loading: eager ? "eager" : "lazy" };
+  const common = { alt: "", width: 346, height: compact ? 147 : 176, decoding: "async" };
   return (
     <span className={cn("block", className)}>
-      <img {...common} src={light} className="logo-light h-full w-auto" />
-      <img {...common} src={dark} className="logo-dark h-full w-auto" />
+      <img {...common} src={light} loading={eager && !reversed ? "eager" : "lazy"} className="logo-light h-full w-auto" />
+      <img {...common} src={dark} loading={eager && reversed ? "eager" : "lazy"} className="logo-dark h-full w-auto" />
     </span>
   );
 }

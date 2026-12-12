@@ -13,7 +13,7 @@ export function PriceBook() {
   return (
     <>
       <section aria-labelledby="pb-title" className="wrap pb-6 pt-10 lg:pt-16">
-        <SectionHead as="h1" id="pb-title" title="Price book" lede="Published starting prices for our Renton shop." />
+        <SectionHead as="h1" id="pb-title" title="Price book" lede="Prices marked ‘From’ vary by vehicle. Choose a service to see what’s included." />
       </section>
       <section aria-label="Services by category" className="wrap pb-20 lg:pb-28">
         <Tabs label="Price book categories" items={tabs} defaultValue="all" param="category" className="flex flex-col gap-8">

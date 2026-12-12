@@ -14,9 +14,8 @@ import {
   CarAudioIcon, CheckIcon, ConvertibleTopIcon, GaugeSparkIcon, HeatedSeatIcon, LeatherStitchIcon,
   MessageIcon, PhoneIcon, ShieldPpfIcon, WarrantyRibbonIcon, WheelRimIcon, WindowTintIcon,
 } from "../icons/automotive-icons.jsx";
-import leatherAfter from "../assets/studio/leather-after.jpg";
-import tintAfter from "../assets/studio/tint-after.jpg";
-import wheelAfter from "../assets/studio/wheel-after.jpg";
+import leatherAfter from "../assets/studio/leather-after.webp";
+import tintAfter from "../assets/studio/tint-after.webp";
 
 // The tool band's material, and the divider that opens and closes it.
 const TOOL_SURFACES = {
@@ -29,27 +28,27 @@ const TOOL_SURFACES = {
 // Each service page: a headline offer, the facts not already in it, the interactive tool, the real price list.
 const PAGES = {
   "leather-seats": {
-    title: "Italian leather from $1,499. Heated seats $699.",
-    lede: "Alea top-grain leather, cut and sewn for your seats.",
-    hero: { src: leatherAfter, alt: "Pickup front seats in black Alea leather with diamond stitching" },
-    quote: "item-01",
+    title: "Factory-match leather for $1,499.",
+    lede: "Keep your original seat pattern in Alea Italian leather, or choose a custom stitch. Add heat to both front seats for $699.",
+    hero: { src: leatherAfter, alt: "Black leather front seats with diamond stitching" },
+    quote: "item-02",
     points: [
       { icon: LeatherStitchIcon, text: "Custom designs like diamond stitch from $2,199" },
       { icon: HeatedSeatIcon, text: "Rear heated seats from $999" },
-      { icon: WarrantyRibbonIcon, text: "3 yr / 36,000 mi warranty on heat" },
+      { icon: WarrantyRibbonIcon, text: "Front heat warranty: 3 years or 36,000 miles" },
       { icon: CheckIcon, text: "Seat repair from $399, free estimate" },
     ],
     tool: { title: "Build your interior", Component: LeatherBuilder, surface: "leather" },
     pair: "leather",
   },
   "window-tint": {
-    title: "Full tint. $399 sedan. $499 SUV.",
-    lede: "Every side and rear window in metalized Global Express film, 5% to 50%.",
+    title: "Full window tint from $399.",
+    lede: "Side and rear windows in Global Express film. $399 for a sedan or $499 for an SUV.",
     hero: { src: tintAfter, alt: "Silver sedan with dark tinted side and rear windows" },
     quote: "item-10",
     points: [
       { icon: WarrantyRibbonIcon, text: "Lifetime warranty" },
-      { icon: CheckIcon, text: "35% is WA front legal" },
+      { icon: CheckIcon, text: "Five shades from 5% to 50%" },
       { icon: WindowTintIcon, text: "Front sides from $179" },
       { icon: WindowTintIcon, text: "Visor strip $129" },
     ],
@@ -57,16 +56,15 @@ const PAGES = {
     pair: "tint",
   },
   "paint-protection": {
-    title: "XPEL from $799. Rock chips stop at the film.",
-    lede: "Clear XPEL film on the front end. Add smoked tail lights and gloss black wheels in the same visit.",
-    hero: { src: wheelAfter, alt: "White coupe wheel in gloss black with a blue brake caliper" },
+    title: "XPEL paint protection from $799.",
+    lede: "Partial front film covers the leading edge of the hood and fenders, mirrors, door edges and door cups. Compare coverage on the car below.",
     quote: "item-16",
     points: [
       { icon: ShieldPpfIcon, text: "Full hood and fenders from $1,295" },
       { icon: GaugeSparkIcon, text: "Smoked tail lights from $399" },
       { icon: WheelRimIcon, text: "Gloss black wheels $899" },
     ],
-    tool: { title: "Price your protection", Component: PpfEstimator, surface: "bodywork" },
+    tool: { title: "Compare coverage", Component: PpfEstimator, surface: "bodywork" },
     pair: "wheels",
   },
   electronics: {
@@ -81,12 +79,11 @@ const PAGES = {
   },
   "convertible-tops": {
     title: "A new convertible top from $3,499.",
-    lede: "Cut from factory-original patterns, so it fits like the day the car was built.",
+    lede: "We use factory patterns to match your original top. Send a photo and the year, make and model for a quote.",
     quote: "item-09",
     points: [
       { icon: CheckIcon, text: "All makes, models and years" },
       { icon: ConvertibleTopIcon, text: "Tops and accessories" },
-      { icon: MessageIcon, text: "Text a photo for a price" },
     ],
   },
 };
@@ -131,8 +128,8 @@ export function ServicePage({ route }) {
           {surface.before}
           <section aria-labelledby="tool-title" className={surface.className}>
             {surface.insetBefore}
-            <div className={cn("wrap relative z-[1]", page.tool.kind === "glass" ? "pb-28 pt-48 lg:pb-36 lg:pt-56" : "py-20 lg:py-28")}>
-              {page.tool.kind === "glass" ? (
+            <div className={cn("wrap relative z-[1]", surface.roomy ? "pb-16 pt-24 md:pb-24 md:pt-36 lg:pt-44" : "py-14 lg:py-20")}>
+              {surface.roomy ? (
                 <Tool headingId="tool-title" heading={page.tool.title} />
               ) : (
                 <>

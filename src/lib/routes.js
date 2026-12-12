@@ -9,8 +9,8 @@ export const ROUTES = [
     path: "/",
     id: "home",
     label: "Home",
-    title: "NW Auto Supreme | Leather seats, window tint and XPEL in Renton, WA",
-    description: "Full window tint $399 with a lifetime warranty. Alea heated seats $699. Italian leather from $1,499. XPEL from $799. Call or text our Renton, WA shop: (425) 919-9472.",
+    title: "Auto upholstery and window tint in Renton, WA | NW Auto Supreme",
+    description: "Compare prices for custom leather seats, window tint, gloss black wheels, XPEL paint protection, heated seats and remote start at NW Auto Supreme in Renton, WA.",
   },
   {
     path: "/price-book",
@@ -33,7 +33,7 @@ export const ROUTES = [
     label: "Window tint",
     category: "window-tint",
     title: "Window tint in Renton, WA: $399 sedan, lifetime warranty | NW Auto Supreme",
-    description: "Global Express metalized film. Full sedan $399, SUV $499, front sides from $179. Shades 5% to 50%, 35% is WA front legal. Lifetime warranty.",
+    description: "Compare Global Express film shades from 5% to 50%. Full tint: $399 sedan or $499 SUV. Front side windows from $179. Lifetime warranty.",
   },
   {
     path: "/services/paint-protection",

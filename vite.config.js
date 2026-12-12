@@ -9,9 +9,6 @@ import { DEFAULT_SITE_URL, NOT_FOUND, ROUTES } from "./src/lib/routes.js";
 import { prerenderRouteHtml, routeHead, structuredData } from "./src/lib/seo.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-// @jel/ui is linked from ../jel/packages/ui (JSX source). Vite follows the link to its real path,
-// so the dev server must be allowed to read it.
-const jelUi = fs.realpathSync(path.join(root, "node_modules/@jel/ui"));
 const SITE_URL = (process.env.SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, "");
 const BASE = process.env.BASE_PATH || "/";
 
@@ -20,14 +17,17 @@ const BASE = process.env.BASE_PATH || "/";
 // so every URL loads directly on static hosting and crawlers see each page's own head.
 function sitePages() {
   let outDir = "dist";
+  const graphTag = (catalogue, route) => {
+    const graph = JSON.stringify(structuredData(catalogue, SITE_URL, route)).replace(/</g, "\\u003c");
+    return `<script type="application/ld+json">${graph}</script>`;
+  };
   return {
     name: "nwas-site-pages",
     configResolved(config) { outDir = path.resolve(config.root, config.build.outDir); },
     transformIndexHtml(html) {
       const raw = JSON.parse(fs.readFileSync(path.join(root, "src/assets/catalogue.json"), "utf8"));
-      const ld = JSON.stringify(structuredData(buildCatalogue(raw), SITE_URL), null, 2).replace(/</g, "\\u003c");
       return html
-        .replace("<!-- structured-data -->", () => `<script type="application/ld+json">\n${ld}\n    </script>`)
+        .replace("<!-- structured-data -->", () => graphTag(buildCatalogue(raw)))
         .replace(/href="\/(favicon[^"]*|apple-touch-icon\.png|llms\.txt|sitemap\.xml)"/g, (_, asset) => `href="${BASE}${asset}"`)
         .replaceAll(DEFAULT_SITE_URL, SITE_URL);
     },
@@ -42,13 +42,16 @@ function sitePages() {
       const homeRoute = ROUTES.find(route => route.path === "/");
       const homeHtml = homeRoute ? injectBody(html, homeRoute) : html;
       fs.writeFileSync(indexFile, homeHtml);
-      for (const route of ROUTES) {
+      const secondary = html.replace(/\s*<link rel="preload" as="image"[^>]*hero-after[^>]*>/g, "");
+      for (const route of [...ROUTES, NOT_FOUND]) {
         if (route.path === "/") continue;
-        const dir = path.join(outDir, route.path);
+        const missing = route === NOT_FOUND;
+        const dir = path.join(outDir, route.path || "");
         fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(path.join(dir, "index.html"), injectBody(routeHead(html, route, SITE_URL), route));
+        const page = secondary.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => graphTag(catalogue, route));
+        const doc = injectBody(routeHead(page, route, SITE_URL), route);
+        fs.writeFileSync(path.join(dir, missing ? "404.html" : "index.html"), missing ? doc.replace("</head>", '<meta name="robots" content="noindex" /></head>') : doc);
       }
-      fs.writeFileSync(path.join(outDir, "404.html"), homeHtml.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${NOT_FOUND.title}</title>`));
       if (SITE_URL !== DEFAULT_SITE_URL) {
         for (const file of ["sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt"]) {
           const target = path.join(outDir, file);
@@ -59,16 +62,34 @@ function sitePages() {
   };
 }
 
+function externalDependencyMaps() {
+  let depsDir;
+  return {
+    name: "nwas-external-dependency-maps",
+    apply: "serve",
+    configResolved(config) { depsDir = path.resolve(config.cacheDir, "deps"); },
+    transform(code, id) {
+      const file = id.split("?")[0];
+      if (!file.endsWith(".js") || path.dirname(path.resolve(file)) !== depsDir) return;
+      if (!fs.existsSync(`${file}.map`)) return;
+      return { code: `${code}\n//# sourceMappingURL=${path.basename(file)}.map`, map: { mappings: "" } };
+    },
+  };
+}
+
 export default defineConfig({
   base: BASE,
   define: { __SITE_URL__: JSON.stringify(SITE_URL) },
-  plugins: [react(), tailwindcss(), sitePages()],
-  optimizeDeps: { exclude: ["@jel/ui"] },
+  plugins: [react(), tailwindcss(), externalDependencyMaps(), sitePages()],
+  optimizeDeps: {
+    extensions: [".jsx"],
+    include: ["@jel/ui", "@jel/ui/overlays/overlays.jsx"],
+  },
   resolve: {
     // One React (and one copy of each shared peer) for the app and @jel/ui.
     dedupe: ["react", "react-dom", "react-icons", "framer-motion", "clsx", "tailwind-merge", "@dnd-kit/core", "react-markdown"],
   },
-  server: { host: true, port: 5173, fs: { allow: [root, jelUi] } },
+  server: { host: true, port: 5173 },
   build: {
     outDir: "dist",
     emptyOutDir: true,

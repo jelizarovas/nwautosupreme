@@ -1,94 +1,82 @@
 import * as React from "react";
 import { ButtonGroup, cn } from "@jel/ui";
-import { ExpandIcon } from "../icons/automotive-icons.jsx";
 import { PAIRS } from "../lib/before-after-pairs.js";
+
+const DETAILS = { leather: "Seat detail", wheels: "Wheel lip", taillights: "Lens detail" };
 
 export function BeforeAfterSlider({ pair, afterSlides, afterId, initialCut = 50, compactCaption = false, hideCaption = false, chin, className }) {
   const [cut, setCut] = React.useState(initialCut);
-  const [dragging, setDragging] = React.useState(false);
-  const boxRef = React.useRef(null);
+  const [zoomed, setZoomed] = React.useState(false);
+  const previewId = React.useId();
 
   React.useEffect(() => {
     setCut(initialCut);
+    setZoomed(false);
   }, [pair.id, initialCut]);
 
-  const activeSlideIndex = afterSlides?.length
-    ? Math.max(0, afterSlides.findIndex(slide => slide.id === afterId))
-    : 0;
-  const activeSlide = afterSlides?.[activeSlideIndex];
-  const captionText = activeSlide?.shortCaption || pair.shortCaption || pair.caption;
+  React.useEffect(() => {
+    if (afterId) setCut(current => current > 70 ? initialCut : current);
+  }, [afterId, initialCut]);
 
-  const fromPointer = event => {
-    const box = boxRef.current?.getBoundingClientRect();
-    if (!box) return;
-    setCut(Math.min(100, Math.max(0, ((event.clientX - box.left) / box.width) * 100)));
-  };
+  const after = afterSlides?.find(slide => slide.id === afterId) || afterSlides?.[0] || pair.after;
+  const captionText = after.shortCaption || pair.shortCaption || pair.caption;
+  const detail = DETAILS[pair.id];
+  const zoomControl = detail && (
+    <button
+      type="button"
+      className="ba-zoom"
+      aria-controls={previewId}
+      aria-pressed={zoomed}
+      aria-label={`${detail} zoom: ${after.label || pair.label}`}
+      onClick={() => setZoomed(current => !current)}
+    >
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        <circle cx="10" cy="10" r="7.25" />
+        <path d="m15.25 15.25 6 6M7 10h6" />
+        {!zoomed && <path d="M10 7v6" />}
+      </svg>
+      {detail}
+    </button>
+  );
 
   return (
-    <figure className={cn("m-0", className)}>
+    <figure className={cn("ba-figure m-0", className)}>
       <div className="ba-frame">
-        <div
-          ref={boxRef}
-          className="ba"
-          style={{ "--cut": `${cut}%` }}
-          data-dragging={dragging ? "" : undefined}
-          onPointerDown={event => { if (event.pointerType === "mouse" && event.button !== 0) return; setDragging(true); event.currentTarget.setPointerCapture(event.pointerId); fromPointer(event); }}
-          onPointerMove={event => { if (dragging) fromPointer(event); }}
-          onPointerUp={() => setDragging(false)}
-          onPointerCancel={() => setDragging(false)}
-        >
-          {afterSlides?.length ? (
-            <div className="ba-after-stack">
-              {afterSlides.map((slide, index) => {
-                const active = index === activeSlideIndex;
-                return (
-                  <div
-                    key={slide.id}
-                    className="ba-after-slide"
-                    data-active={active ? "" : undefined}
-                    aria-hidden={!active || undefined}
-                  >
-                    <img
-                      src={slide.src}
-                      alt={active ? slide.alt : ""}
-                      width={1344}
-                      height={756}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <img src={pair.after.src} alt={pair.after.alt} width={1344} height={756} loading="lazy" decoding="async" />
-          )}
-          <img src={pair.before.src} alt={pair.before.alt} width={1344} height={756} loading="lazy" decoding="async" className="ba-before" />
-          <span className="ba-tag left-4" style={{ opacity: cut > 12 ? 1 : 0 }}>Before</span>
-          <span className="ba-tag right-4" style={{ opacity: cut < 88 ? 1 : 0 }}>After</span>
+        <div id={previewId} className="ba" style={{ "--cut": `${cut}%` }} data-pair={pair.id} data-zoomed={zoomed || undefined}>
+          <img src={after.src} alt={after.alt} width={1344} height={756} loading="lazy" decoding="async" />
+          <div className="ba-before">
+            <img src={pair.before.src} alt={pair.before.alt} width={1344} height={756} loading="lazy" decoding="async" />
+          </div>
+          <div className="ba-labels" aria-hidden="true">
+            <span><span className="ba-tag">Before</span></span>
+            <span><span className="ba-tag">After</span></span>
+          </div>
           <div className="ba-handle" aria-hidden="true">
-            <span className="ba-knob"><ExpandIcon size={20} style={{ rotate: "45deg" }} /></span>
+            <span className="ba-knob">
+              <svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m8 6-4 4 4 4m10-8 4 4-4 4M13 4v12" />
+              </svg>
+            </span>
           </div>
           <input
             type="range"
             min="0"
             max="100"
             step="1"
-            value={Math.round(cut)}
+            value={cut}
             onChange={event => setCut(Number(event.target.value))}
-            aria-label={`Compare before and after: ${pair.label}`}
-            aria-valuetext={`${Math.round(cut)}% before`}
+            aria-label={`Compare before and after: ${after.label || pair.label}`}
+            aria-valuetext={`${cut}% before, ${100 - cut}% after`}
           />
         </div>
-        {chin}
+        {hideCaption && zoomControl ? <div className="ba-tools">{chin}{zoomControl}</div> : chin}
       </div>
       {!hideCaption && (
-        <figcaption className="mt-4 flex flex-col gap-1">
-          {compactCaption ? (
-            <span className="text-sm text-muted-foreground">{captionText}</span>
-          ) : (
-            <span className="text-ink-soft">{pair.caption}</span>
-          )}
+        <figcaption className="ba-tools">
+          <span className={compactCaption ? "text-sm text-muted-foreground" : "text-ink-soft"}>
+            Preview: {compactCaption ? captionText : pair.caption}
+          </span>
+          {zoomControl}
         </figcaption>
       )}
     </figure>
@@ -114,7 +102,7 @@ export function BeforeAfterStudio({ initial = "tint", value, onChange, only, sho
           className="w-fit max-w-full"
         />
       )}
-      <BeforeAfterSlider key={pair.id} pair={pair} compactCaption={compactCaption} />
+      <BeforeAfterSlider key={pair.id} pair={pair} initialCut={pair.id === "leather" ? 28 : 50} compactCaption={compactCaption} />
     </div>
   );
 }

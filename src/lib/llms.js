@@ -14,7 +14,7 @@ const BRANDS = "Alea Leather (Italian top-grain leather), Global Window Films (G
 
 function contactBlock(site) {
   return [
-    `- Business: ${BUSINESS.name}, an auto upholstery, window tint and accessories shop`,
+    `- Business: ${BUSINESS.name}, an auto upholstery, window tint, paint protection and car electronics shop`,
     `- Owner and contact: ${BUSINESS.owner}`,
     `- Phone and text: ${BUSINESS.phone} (${BUSINESS.phoneLd})`,
     `- Email: ${BUSINESS.email}`,
@@ -94,7 +94,7 @@ ${contactBlock(site)}
 ## Warranties
 
 ${WARRANTIES.map(line => `- ${line}`).join("\n")}
-- Washington law: front side windows must let in more than 24% of light. 35% film is front legal.
+- Tint shades refer to film alone. Check the existing glass and the requirements for each window before choosing a shade.
 
 ## Brands
 

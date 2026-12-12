@@ -1,12 +1,12 @@
 import { LeatherStitchIcon, ShieldPpfIcon, WheelRimIcon, WindowTintIcon } from "../icons/automotive-icons.jsx";
-import tintBefore from "../assets/studio/tint-before.jpg";
-import tintAfter from "../assets/studio/tint-after.jpg";
-import leatherBefore from "../assets/studio/leather-before.jpg";
-import leatherAfter from "../assets/studio/leather-after.jpg";
-import wheelBefore from "../assets/studio/wheel-before.jpg";
-import wheelAfter from "../assets/studio/wheel-after.jpg";
-import taillightBefore from "../assets/studio/taillight-before.jpg";
-import taillightAfter from "../assets/studio/taillight-after.jpg";
+import tintBefore from "../assets/studio/tint-before.webp";
+import tintAfter from "../assets/studio/tint-after.webp";
+import leatherBefore from "../assets/studio/leather-before.webp";
+import leatherAfter from "../assets/studio/leather-after.webp";
+import wheelBefore from "../assets/studio/wheel-before.webp";
+import wheelAfter from "../assets/studio/wheel-after.webp";
+import taillightBefore from "../assets/studio/taillight-before.webp";
+import taillightAfter from "../assets/studio/taillight-after.webp";
 
 // Pixel-aligned studio photo pairs. Same camera, same light: only the work changes.
 export const PAIRS = [

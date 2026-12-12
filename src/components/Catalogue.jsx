@@ -2,8 +2,10 @@ import * as React from "react";
 import { Badge, Button, cn } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
 import { useQuote } from "../lib/quote.jsx";
+import { itemById } from "../lib/catalogue.js";
+import { SectionHead } from "./ui.jsx";
 import {
-  AccessoriesIcon, CarAudioIcon, ChevronRightIcon, ConvertibleTopIcon, ExpandIcon, LeatherStitchIcon, PhoneIcon, ShieldPpfIcon, SlidersIcon,
+  AccessoriesIcon, CarAudioIcon, ChevronRightIcon, CloseIcon, ConvertibleTopIcon, ExpandIcon, LeatherStitchIcon, PhoneIcon, ShieldPpfIcon, SlidersIcon,
   WarrantyRibbonIcon, WindowTintIcon,
 } from "../icons/automotive-icons.jsx";
 import { TEL } from "../lib/contact.js";
@@ -138,90 +140,137 @@ export function ItemGrid({ items, compact = false, showCategory = true, classNam
   );
 }
 
-// Editorial spotlight gallery for Home: real shop photography with a clean 5-build index, zero prices, and full lightbox.
-export function WorkBento({ tiles, className }) {
-  const [activeIndex, setActiveIndex] = React.useState(0);
-  const [open, setOpen] = React.useState(null);
-  const items = tiles.map(entry => entry.item).filter(Boolean);
-  const active = items[activeIndex] || items[0];
+const galleryImages = import.meta.glob("../assets/studio/work/*.webp", { eager: true, query: "?url", import: "default" });
+const photos = [
+  { id: "item-16", title: "Paint protection", caption: "Fitting clear XPEL film around the front of a muscle car." },
+  { id: "item-17", title: "Smoked tail lights", caption: "A gloss smoke finish against bright blue paint." },
+  { id: "item-18", title: "Wheel finish", caption: "Gloss black paint across the spokes and rims." },
+  { id: "item-01", title: "Diamond stitch", caption: "White stitching traces the bolsters on black leather seats." },
+  { id: "item-08", title: "Contrast piping", caption: "Red piping follows the edges of quilted navy seats." },
+  { id: "item-07", title: "Bench upholstery", caption: "Twin diamond inserts flank a smooth center panel." },
+  { id: "item-10", title: "Sedan tint", caption: "Tinted side glass on a black four-door." },
+  { id: "item-12", title: "Side glass", caption: "Bright trim outlines the tinted side windows." },
+  { id: "item-11", title: "SUV tint", caption: "Dark side windows contrast with white paint." },
+].map(photo => ({ ...photo, image: itemById(photo.id)?.image })).filter(photo => photo.image?.src);
+
+function WorkImage({ image, thumbnail = false }) {
+  const preview = galleryImages[`../assets/studio/work/${image.file.split("/").pop()}`];
+  return (
+    <img
+      src={preview ?? image.src} alt={thumbnail ? "" : image.alt} width={image.width} height={image.height}
+      loading="lazy" decoding="async" draggable={false} style={{ "--gallery-focus": image.focus }}
+    />
+  );
+}
+
+export function WorkBento() {
+  const [selected, setSelected] = React.useState(0);
+  const viewer = React.useRef(null);
+  const strip = React.useRef(null);
+  const swipe = React.useRef(null);
+  const swiped = React.useRef(false);
+  const count = photos.length;
+  const index = selected < count ? selected : 0;
+  const active = photos[index];
+
+  React.useEffect(() => {
+    const row = strip.current;
+    const thumb = row?.children[index];
+    if (!thumb || row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft = thumb.offsetLeft - (row.clientWidth - thumb.offsetWidth) / 2;
+  }, [index, count]);
 
   if (!active) return null;
 
-  return (
-    <>
-      <div className={cn("gallery-stage", className)}>
-        <button
-          type="button"
-          onClick={() => setOpen(active)}
-          aria-label={`${active.title}: open full-size photo and details`}
-          className="gallery-hero group"
-        >
-          <div className="gallery-hero-stack">
-            {items.map((item, index) => {
-              const isCurrent = index === activeIndex;
-              return (
-                <img
-                  key={item.id}
-                  src={item.image.src}
-                  alt={isCurrent ? item.image.alt : ""}
-                  aria-hidden={!isCurrent || undefined}
-                  width={item.image.width}
-                  height={item.image.height}
-                  loading={index === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  style={{ objectPosition: item.image.focus }}
-                  className="gallery-hero-img"
-                  data-active={isCurrent ? "" : undefined}
-                />
-              );
-            })}
-          </div>
-          <div className="gallery-hero-scrim" aria-hidden="true" />
-          <span className="gallery-hero-expand" aria-hidden="true">
-            <ExpandIcon size={16} />
-          </span>
-          <div className="gallery-hero-caption">
-            <span className="gallery-hero-cat">{active.categoryLabel}</span>
-            <strong className="gallery-hero-title">{active.title}</strong>
-          </div>
-        </button>
+  const position = `${index + 1} of ${count}`;
+  const previous = (index + count - 1) % count;
+  const next = (index + 1) % count;
 
-        <div className="gallery-rail" role="tablist" aria-label="Selected shop builds">
-          {items.map((item, index) => {
-            const isCurrent = index === activeIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={isCurrent}
-                onClick={() => setActiveIndex(index)}
-                onDoubleClick={() => setOpen(item)}
-                className="gallery-thumb"
-                data-active={isCurrent ? "" : undefined}
-              >
-                <span className="gallery-thumb-frame" aria-hidden="true">
-                  <img
-                    src={item.image.src}
-                    alt=""
-                    width={item.image.width}
-                    height={item.image.height}
-                    loading="lazy"
-                    decoding="async"
-                    style={{ objectPosition: item.image.focus }}
-                  />
-                </span>
-                <span className="gallery-thumb-copy">
-                  <span className="gallery-thumb-title">{item.title}</span>
-                  <span className="gallery-thumb-cat">{item.categoryLabel}</span>
-                </span>
-                <ChevronRightIcon size={16} aria-hidden="true" className="gallery-thumb-arrow" />
-              </button>
-            );
-          })}
-        </div>
+  function navigate(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const keys = { ArrowLeft: previous, ArrowRight: next, Home: 0, End: count - 1 };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    const target = keys[event.key];
+    setSelected(target);
+    if (strip.current?.contains(event.target)) strip.current.children[target].focus({ preventScroll: true });
+  }
+
+  const gestures = {
+    onPointerDown(event) {
+      swiped.current = false;
+      swipe.current = event.isPrimary && event.button === 0 ? event.nativeEvent : null;
+    },
+    onPointerCancel() { swipe.current = null; },
+    onPointerUp(event) {
+      const origin = swipe.current;
+      swipe.current = null;
+      if (origin?.pointerId !== event.pointerId) return;
+      const distance = event.clientX - origin.clientX;
+      if (Math.abs(distance) > Math.max(44, Math.abs(event.clientY - origin.clientY) * 1.4)) {
+        swiped.current = true;
+        setSelected(distance < 0 ? next : previous);
+      }
+    },
+    onClickCapture(event) {
+      if (swiped.current && event.detail > 0) event.stopPropagation();
+      swiped.current = false;
+    },
+  };
+
+  const controls = count > 1 && (
+    <div className="gallery-controls">
+      <button type="button" aria-label="Previous photo" onClick={() => setSelected(previous)}><ChevronRightIcon size={20} className="rotate-180" /></button>
+      <span aria-hidden="true">{String(index + 1).padStart(2, "0")} <span>/</span> {String(count).padStart(2, "0")}</span>
+      <button type="button" aria-label="Next photo" onClick={() => setSelected(next)}><ChevronRightIcon size={20} /></button>
+    </div>
+  );
+
+  return (
+    <div className="gallery-stage" role="group" aria-roledescription="carousel" aria-labelledby="featured-title" onKeyDown={navigate}>
+      <SectionHead id="featured-title" title="Selected work" />
+      <div className="gallery-slide" role="group" aria-roledescription="slide" aria-label={position} {...gestures}>
+        <button
+          type="button" className="gallery-print" aria-haspopup="dialog"
+          data-wide={active.image.width > 2 * active.image.height || undefined}
+          aria-label={`View full photo: ${active.title}`}
+          onClick={() => viewer.current.showModal()}
+        >
+          <WorkImage image={active.image} />
+          <span className="gallery-expand"><ExpandIcon size={18} /></span>
+        </button>
       </div>
-      <ItemLightbox item={open} onClose={() => setOpen(null)} />
-    </>
+      <div className="gallery-notes">
+        {controls}
+        <div className="gallery-caption" aria-live="polite" aria-atomic="true">
+          <span className="sr-only">Photo {position}</span>
+          <h3>{active.title}</h3>
+          <p>{active.caption}</p>
+        </div>
+        {count > 1 && (
+          <div className="gallery-strip" ref={strip} role="toolbar" aria-label="Choose a photo">
+            {photos.map((photo, number) => (
+              <button
+                key={photo.id} type="button" aria-label={`Show photo ${number + 1}: ${photo.title}`}
+                aria-current={index === number ? "true" : undefined} tabIndex={index === number ? 0 : -1}
+                onClick={() => setSelected(number)}
+              >
+                <WorkImage image={photo.image} thumbnail />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <dialog className="gallery-viewer" aria-label="Selected work photos" ref={viewer}>
+        <form method="dialog"><button type="submit" aria-label="Close photo viewer"><CloseIcon /></button></form>
+        <div className="gallery-full" {...gestures}>
+          <WorkImage image={active.image} />
+        </div>
+        <div className="gallery-footer">
+          <div aria-live="polite" aria-atomic="true"><span className="sr-only">Photo {position}: </span><strong>{active.title}</strong> {active.caption}</div>
+          {controls}
+        </div>
+      </dialog>
+    </div>
   );
 }

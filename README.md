@@ -6,13 +6,13 @@ Marketing site and interactive service showcase for **NW Auto Supreme** in Rento
 
 ## What is inside
 
-- **Full-bleed studio hero & brand ticker** with a dark scrolling brand ribbon (`Alea Leather`, `Global Window Films`, `XPEL`, `Kenwood`, `JVC`, `Boss`, `AudioControl`, `Soundstream`).
-- **Window sticker services builder** (`src/components/WindowSticker.jsx`): Monroney-style optional-equipment sheet with live directional odometer pricing and prefilled quote submission.
-- **Rearview mirror window tint simulator** (`src/components/TintSimulator.jsx`): frameless draggable rearview mirror mounted in front of ceramic frit dots, reactive smoked windshield backdrop, scroll-stepped VLT shades (5% to 50%), WA front-legal indicators, and sliding Sedan / SUV previews.
-- **Fuel-door wheels & styling showcase** (`src/pages/Home.jsx`, `src/components/BeforeAfter.jsx`): stamped clearcoat bodywork with a fuel-door cutout and before/after comparison for gloss-black wheel refinishing and XPEL smoked tail lights.
-- **OEM dashboard interior builder** (`src/components/LeatherBuilder.jsx`): matte-pebble dash with AC vents, piano-black infotainment screen bezel, crossfading leather finishes (Custom diamond, Factory match, OEM front), and illuminated heated-seat rocker switches.
-- **Selected work gallery** (`src/components/Catalogue.jsx`): editorial spotlight gallery with crossfading real shop builds, a 5-build thumbnail rail, and a full detail lightbox.
-- **Built to last spec grid** (`src/components/Blocks.jsx`): 2x2 architectural warranty and shop commitment ledger.
+- **Before/after hero & brand ticker**: one switch compares seat upholstery, window tint and wheel finishes using paired studio crops, not customer photos. Only the matching mobile or desktop after image is preloaded on the homepage.
+- **Window sticker** (`src/components/WindowSticker.jsx`): start with an empty estimate, combine services, and see priced options separately from custom work. The quote dialog prepares an itemized request for review, copy, text or email. It never sends a message itself.
+- **Tint simulator** (`src/components/TintSimulator.jsx`): choose sedan or SUV, then preview independent front and rear shades. Both start at “Not sure.” Scrolling moves the reflection, not the selections.
+- **Finish comparisons** (`src/components/BeforeAfter.jsx`, `src/components/LeatherBuilder.jsx`): drag the divider or use the arrow keys, zoom in on wheels, tail lights or upholstery, and choose front and rear heat separately. Studio images and swatches illustrate finishes, not customer work.
+- **XPEL coverage** (`src/components/PpfEstimator.jsx`): switch between partial and full hood and fender coverage on the illustrated car. The service page also offers styling add-ons. The partial package uses the catalogue price column ($799); confirm the conflicting $749 description with the shop before release.
+- **Selected work** (`src/components/Catalogue.jsx`): nine catalogue photos, one at a time, with thumbnails, swipe and keyboard navigation and a full-photo viewer. The gallery omits prices. Lightly denoised WebP copies live in `src/assets/studio/work/`; the original scans are unchanged.
+- **Warranties** (`src/components/Blocks.jsx`): terms for Global Express tint and Alea front heated seats.
 - **22-item Price Book & multi-route SEO** (`src/pages/PriceBook.jsx`, `src/pages/ServicePage.jsx`, `public/`): all 22 published services, structured JSON-LD (`AutoRepair` + `FAQPage`), `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`.
 
 ## Stack
@@ -26,7 +26,7 @@ Marketing site and interactive service showcase for **NW Auto Supreme** in Rento
 ```bash
 npm install
 npm run dev       # Start Vite dev server on port 5173
-npm test          # Run 23 unit, copy, pricing, SEO, and build tests
+npm test          # Run unit, copy, pricing, SEO, and build tests
 npm run build     # Build static site + per-route HTML into dist/
 npm run seo       # Regenerate public/llms.txt, llms-full.txt, robots.txt, sitemap.xml
 ```

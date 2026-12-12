@@ -1,0 +1,99 @@
+.ppf-estimator {
+  container: ppf / inline-size;
+}
+
+.ppf-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.ppf-map {
+  margin: 0;
+}
+
+.ppf-map svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 112 / 53;
+  color: var(--ui-ink-soft);
+}
+
+.ppf-map figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  color: var(--ui-ink-soft);
+  font-size: 0.8125rem;
+}
+
+.ppf-map figcaption::before {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 0.75rem;
+  border: 1px solid #1674dc;
+  border-radius: 0.25rem;
+  background: linear-gradient(155deg, #67bcfa, #3170e6);
+}
+
+.ppf-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  padding: clamp(0.875rem, 1.75cqi, 1.375rem);
+  background: hsl(var(--card) / 0.78);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+.ppf-option input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.18rem 0 0;
+  accent-color: var(--ui-accent-ink);
+  cursor: inherit;
+}
+
+.ppf-option-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.125rem 0.625rem;
+  font-size: clamp(1rem, 1.5cqi, 1.25rem);
+  line-height: 1.4;
+}
+
+.ppf-option:has(:checked) {
+  border-color: var(--ui-accent-ink);
+  box-shadow: inset 0 0 0 1px var(--ui-accent-ink);
+  background: hsl(var(--primary) / 0.08);
+}
+
+.ppf-option:has(:checked) .ppf-option-title {
+  color: var(--ui-accent-ink);
+}
+
+.ppf-option:has(:focus-visible) {
+  outline: 2px solid var(--ui-accent-ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .ppf-option:hover { border-color: var(--ui-accent-ink); }
+}
+
+@container ppf (min-width: 49rem) {
+  .ppf-comparison {
+    grid-template-columns: minmax(0, 1fr) max(23rem, 37%);
+    gap: 4cqi;
+    max-width: none;
+  }
+}

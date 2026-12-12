@@ -19,7 +19,7 @@ export function Contact() {
     <>
       <section aria-labelledby="contact-title" className="wrap pb-16 pt-8 lg:pb-24 lg:pt-14">
         <div className="flex flex-col gap-6">
-          <SectionHead as="h1" id="contact-title" title="Contact us" lede="Send your vehicle details and a photo for a quote." />
+          <SectionHead as="h1" id="contact-title" title="Contact our Renton shop" lede="Tell us what you drive and what you’d like to change." />
           <div className="flex flex-col gap-2">
             <Button label="Get a quote" emphasis="solid" size="lg" className="w-fit rounded-full" onPress={() => openQuote()} />
             <p className="m-0 text-sm text-muted-foreground">Prepare a request to send by text or email.</p>
@@ -36,7 +36,7 @@ export function Contact() {
           ))}
         </div>
       </section>
-      <section aria-label="Our promises" className="wrap pb-6"><Promises /></section>
+      <section aria-label="Warranties" className="wrap pb-6"><Promises /></section>
       <BodyLine />
       <Faq topic="contact" />
       <BodyLine />

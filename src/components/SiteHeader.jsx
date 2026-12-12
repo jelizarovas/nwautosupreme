@@ -25,27 +25,20 @@ const SHORT = { "/services/leather-seats": "Leather", "/services/window-tint": "
 const NAV = NAV_ROUTES.map(path => ROUTES.find(route => route.path === path));
 const DRAWER = ROUTES.filter(route => route.path !== "/");
 
-export function ThemeToggle() {
+export function ThemeToggle({ inMenu = false }) {
   const { mode, toggle } = useTheme();
   const dark = mode === "dark";
-  return <Button icon={dark ? SunIcon : MoonIcon} label={dark ? "Switch to light theme" : "Switch to dark theme"} onPress={toggle} hitArea="touch" />;
+  return <Button row={inMenu} showLabel={inMenu} className={inMenu ? "sm:hidden" : "hidden sm:inline-flex"} icon={dark ? SunIcon : MoonIcon} label={dark ? "Switch to light theme" : "Switch to dark theme"} onPress={toggle} hitArea="touch" />;
 }
 
 function useOverHero(path) {
   const [over, setOver] = React.useState(path === "/");
   React.useEffect(() => {
-    if (path !== "/") { setOver(false); return; }
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const hero = document.getElementById("hero");
-      setOver(Boolean(hero) && window.scrollY < hero.offsetHeight - 96);
-    };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(frame); };
+    const hero = document.getElementById("hero");
+    if (!hero || !("IntersectionObserver" in window)) { setOver(false); return; }
+    const observer = new IntersectionObserver(([entry]) => setOver(entry.isIntersecting), { rootMargin: "-96px 0px 0px" });
+    observer.observe(hero);
+    return () => observer.disconnect();
   }, [path]);
   return over;
 }
@@ -55,14 +48,15 @@ export function SiteHeader() {
   const { openQuote } = useQuote();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const overHero = useOverHero(path);
+  const { mode } = useTheme();
   React.useEffect(() => setMenuOpen(false), [path]);
 
   return (
     <header className="site-header" data-over-hero={overHero ? "" : undefined}>
       <div className="wrap">
-        <div className="nav-pill mx-0 flex h-16 items-center justify-between gap-2 rounded-full px-3 sm:-mx-10 sm:h-20 sm:px-10 xl:grid xl:grid-cols-[1fr_auto_1fr]">
-          <Link to="/" aria-label="NW Auto Supreme home" className="flex h-12 shrink-0 items-center justify-self-start sm:h-16">
-            <Logo compact className="h-12 sm:h-16" eager />
+        <div className={`nav-pill flex h-16 items-center justify-between gap-1 rounded-full ps-4 pe-2 sm:h-20 sm:ps-6 sm:pe-4 xl:pe-6 ${overHero ? "studio-dark" : ""}`}>
+          <Link to="/" aria-label="NW Auto Supreme home" className="flex h-12 min-w-0 items-center sm:h-16">
+            <Logo compact className="h-11 sm:h-14" eager reversed={overHero || mode === "dark"} />
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-1 justify-self-center xl:flex">
@@ -84,10 +78,10 @@ export function SiteHeader() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 justify-self-end">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <ThemeToggle />
             <Button as="a" href={TEL} icon={PhoneIcon} label={BUSINESS.phone} emphasis="soft" tone="neutral" size="sm" className="hidden rounded-full md:inline-flex" />
-            <Button label="Get a quote" emphasis={overHero ? "soft" : "solid"} tone="primary" size="sm" className="hidden rounded-full sm:inline-flex" onPress={() => openQuote()} />
+            <Button label="Get a quote" emphasis={overHero ? "soft" : "solid"} tone="primary" size="sm" className="min-h-11 rounded-full text-white" onPress={() => openQuote()} />
             <OverlaySheet
               side="right"
               open={menuOpen}
@@ -116,6 +110,7 @@ export function SiteHeader() {
                 ))}
               </nav>
               <div className="mt-6 flex flex-col gap-2">
+                <ThemeToggle inMenu />
                 <Button label="Get a quote" emphasis="solid" size="lg" className="rounded-full" onPress={() => { setMenuOpen(false); openQuote(); }} />
                 <Button as="a" href={TEL} icon={PhoneIcon} label={`Call ${BUSINESS.phone}`} emphasis="soft" tone="neutral" size="lg" className="rounded-full" />
                 <Button as="a" href={SMS} icon={MessageIcon} label="Text a photo" emphasis="quiet" showLabel size="lg" className="rounded-full" />

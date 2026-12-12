@@ -1,7 +1,7 @@
 // Structured data and per-route <head> text. Pure: used by vite.config.js at build time
 // (index.html JSON-LD, one static HTML file per route) and by the tests.
 import { BUSINESS } from "./contact.js";
-import { FAQ, faqFor } from "../data/faq.js";
+import { faqFor } from "../data/faq.js";
 import { canonicalUrl, DEFAULT_SITE_URL, ROUTES, withBase } from "./routes.js";
 
 const SERVICE_CITIES = [
@@ -16,8 +16,9 @@ const SERVICE_CITIES = [
   "Seattle",
 ];
 
-export function structuredData(catalogue, siteUrl = DEFAULT_SITE_URL) {
+export function structuredData(catalogue, siteUrl = DEFAULT_SITE_URL, route = ROUTES[0]) {
   const site = siteUrl.replace(/\/$/, "");
+  const questions = faqFor(route.id);
   const offerFor = item => {
     const offer = {
       "@type": "Offer",
@@ -65,7 +66,6 @@ export function structuredData(catalogue, siteUrl = DEFAULT_SITE_URL) {
         ],
         knowsAbout: [
           "Automotive window tinting",
-          "Washington state window tint laws",
           "Alea Italian leather seat upholstery",
           "Carbon-fiber heated seat installation",
           "XPEL paint protection film (PPF)",
@@ -88,15 +88,15 @@ export function structuredData(catalogue, siteUrl = DEFAULT_SITE_URL) {
           })),
         },
       },
-      {
+      ...(questions.length ? [{
         "@type": "FAQPage",
-        "@id": site + "/#faq",
-        mainEntity: FAQ.map(entry => ({
+        "@id": canonicalUrl(route.path, site) + `#faq-${route.id}`,
+        mainEntity: questions.map(entry => ({
           "@type": "Question",
           name: entry.q,
           acceptedAnswer: { "@type": "Answer", text: entry.a },
         })),
-      },
+      }] : []),
       {
         "@type": "WebSite",
         "@id": site + "/#website",
@@ -138,15 +138,17 @@ export function prerenderRouteHtml(route, catalogue, base = "/") {
 
   const faqs = faqFor(route.id);
   const faqHtml = faqs.length
-    ? `<section><h2>Questions</h2>${faqs.map(f => `<details open><summary>${escapeHtml(f.q)}</summary><p>${escapeHtml(f.a)}</p></details>`).join("")}</section>`
+    ? `<section><h2 id="faq-${route.id}">Common questions</h2>${faqs.map(entry => `<details><summary>${escapeHtml(entry.q)}</summary><p>${escapeHtml(entry.a)}</p></details>`).join("")}</section>`
     : "";
 
   let body = "";
-  if (route.path === "/") {
-    body = `<h1>Leather, tint, and paint protection done right.</h1>
-      <p>Alea leather, Global Express window tint, and XPEL protection. Installed in Renton, WA for drivers across ${SERVICE_CITIES.join(", ")}.</p>
-      <section><h2>Services and published prices</h2>${renderItems(catalogue.items)}</section>
-      <section><h2>Built to last</h2><ul><li>Lifetime window tint warranty on every Global Express film installation.</li><li>3-year or 36,000-mile warranty on Alea carbon-fiber heated seats.</li><li>${catalogue.items.length} published services with upfront pricing in Renton, WA.</li></ul></section>
+  if (route.id === "not-found") {
+    body = `<h1>Page not found</h1><a href="${escapeAttr(withBase("/price-book", base))}">Open the price book</a>`;
+  } else if (route.path === "/") {
+    body = `<h1>The options you wish came standard.</h1>
+      <p>Auto customization in Renton, WA. Swap cloth seats for heated leather, tint the windows or add remote start without trading in your car.</p>
+      <section><h2>What we install</h2>${renderItems(catalogue.items)}</section>
+      <section><h2>Warranties</h2><ul><li>Lifetime warranty on Global Express window tint.</li><li>3-year or 36,000-mile warranty on Alea front heated seats.</li></ul></section>
       ${faqHtml}`;
   } else if (route.path === "/price-book") {
     body = `<h1>NW Auto Supreme price book (${catalogue.items.length} services)</h1>

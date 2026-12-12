@@ -1,15 +1,32 @@
 import * as React from "react";
 import { RouterProvider, useRouter } from "./lib/router.jsx";
 import { ThemeProvider } from "./lib/theme.jsx";
-import { QuoteProvider } from "./lib/quote.jsx";
+import { QuoteProvider, useQuote } from "./lib/quote.jsx";
 import { canonicalUrl, findRoute, NOT_FOUND } from "./lib/routes.js";
+import { breadcrumbData, structuredData } from "./lib/seo.js";
+import { catalogue } from "./lib/catalogue.js";
 import { SiteHeader } from "./components/SiteHeader.jsx";
 import { SiteFooter } from "./components/SiteFooter.jsx";
-import { QuoteDialog } from "./components/QuoteDialog.jsx";
 import { Home } from "./pages/Home.jsx";
 import { PriceBook } from "./pages/PriceBook.jsx";
 import { ServicePage } from "./pages/ServicePage.jsx";
 import { Contact, NotFound } from "./pages/Contact.jsx";
+
+const QuoteDialog = React.lazy(() => import("./components/QuoteDialog.jsx").then(module => ({ default: module.QuoteDialog })));
+
+function QuoteHost() {
+  const { request } = useQuote();
+  const [activated, setActivated] = React.useState(false);
+  React.useEffect(() => {
+    if (request) setActivated(true);
+  }, [request]);
+  if (!activated && !request) return null;
+  return (
+    <React.Suspense fallback={<span role="status" className="sr-only">Loading quote form</span>}>
+      <QuoteDialog />
+    </React.Suspense>
+  );
+}
 
 const PAGES = {
   home: Home,
@@ -33,6 +50,15 @@ function useHead(route) {
     setMeta('meta[property="og:description"]', "content", route.description);
     setMeta('meta[property="og:url"]', "content", url);
     setMeta('link[rel="canonical"]', "href", url);
+    const [graph, previousCrumbs] = document.head.querySelectorAll('script[type="application/ld+json"]');
+    if (graph) graph.textContent = JSON.stringify(structuredData(catalogue, __SITE_URL__, route));
+    const crumbs = breadcrumbData(route, __SITE_URL__);
+    if (crumbs) {
+      const script = previousCrumbs || document.createElement("script");
+      script.type = "application/ld+json";
+      script.textContent = JSON.stringify(crumbs);
+      if (!previousCrumbs) document.head.append(script);
+    } else previousCrumbs?.remove();
     let robots = document.head.querySelector('meta[name="robots"]');
     if (route.id === "not-found") {
       if (!robots) { robots = document.createElement("meta"); robots.name = "robots"; document.head.append(robots); }
@@ -54,7 +80,7 @@ function Shell() {
         <Page key={route.id} route={route} />
       </main>
       <SiteFooter />
-      <QuoteDialog />
+      <QuoteHost />
     </>
   );
 }

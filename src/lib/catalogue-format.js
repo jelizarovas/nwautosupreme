@@ -12,8 +12,8 @@ export const CATEGORY_META = [
   { id: "accessories", label: "Accessories", route: "/contact", blurb: "Truck and car accessories, ordered to fit." },
 ];
 
-const TINT_COPY = "Global Express metalized film. Maximum heat reduction, a clean look and a lifetime warranty.";
-const ALEA_COPY = "Alea sources top-grain leather from Italy's best automotive tanneries. Got cloth? Ask about a leather upgrade.";
+const TINT_COPY = "Global Express metalized film helps reduce heat and comes with a lifetime warranty.";
+const ALEA_COPY = "Alea uses top-grain Italian leather. You can upgrade from cloth seats, too.";
 
 // Curated display copy, keyed by catalogue item id. Titles are sentence case; brand names keep their capitals.
 export const DISPLAY = {
@@ -28,11 +28,11 @@ export const DISPLAY = {
   "item-09": { title: "Convertible top replacement", variant: "All makes, models and years", summary: "New tops cut from factory-original patterns.", description: "Replacement convertible tops and accessories for all makes, models and years, made from factory-original patterns." },
   "item-10": { title: "Full window tint, sedan", variant: "Global Express film", summary: "Every side and rear window. Lifetime warranty.", description: TINT_COPY + " Shades: 5%, 15%, 20%, 35% and 50%." },
   "item-11": { title: "Full window tint, SUV", variant: "Global Express film", summary: "Every side and rear window. Lifetime warranty.", description: TINT_COPY + " Shades: 5%, 15%, 20%, 35% and 50%." },
-  "item-12": { title: "Front side window tint", variant: "Driver and passenger windows", summary: "Match the rear glass or go legal up front.", description: "Tint for the driver and passenger windows. " + TINT_COPY + " Shades: 5%, 15%, 20%, 35% and 50%." },
+  "item-12": { title: "Front side window tint", variant: "Driver and passenger windows", summary: "Tint for the two front side windows only.", description: "Tint for the driver and passenger windows. " + TINT_COPY + " Shades: 5%, 15%, 20%, 35% and 50%." },
   "item-13": { title: "Windshield sun visor strip", variant: "Global Window Films", summary: "A strip across the top of the windshield. Less glare.", description: "A Global Window Films strip across the top of the windshield to cut sun glare." },
   "item-14": { title: "Window tint removal", variant: "Old or damaged film", summary: "Purple, bubbled film removed clean.", description: "Old tint bubbling, purple or hard to see through? We strip it clean. Price depends on the windows." },
   "item-15": { title: "Commercial and residential film", variant: "Homes and businesses", summary: "Mirror, frosted and security film. Priced per square foot.", description: "Window film for homes and businesses: mirror, frosted, and safety and security films. Priced by the square foot." },
-  "item-16": { title: "XPEL paint protection film", variant: "Front-end protection", summary: "Clear film that takes the rock chips so your paint doesn't.", description: "XPEL paint protection film where the hits land. Partial covers the front of the hood, fenders, mirrors, door edges and door cups. Full hood and full fenders also available." },
+  "item-16": { title: "XPEL paint protection film", variant: "Front-end protection", summary: "Clear film to help protect the paint from stone chips.", description: "Partial coverage includes the front half of the hood and fenders, mirrors, door edges and door cups. Full hood and full fenders start at $1,295." },
   "item-17": { title: "XPEL smoked tail lights", variant: "Gloss smoke film", summary: "A high-gloss smoked look, no paint.", description: "XPEL gloss smoke film gives tail lights a deep, painted look." },
   "item-18": { title: "Wheel paint", variant: "Gloss black or custom color", summary: "All four wheels in gloss black or your color.", description: "Wheel painting in gloss black or the color you pick." },
   "item-19": { title: "Radio replacement", variant: "Kenwood, JVC, Boss, AudioControl", summary: "Head units from the brands installers trust.", description: "Radio replacement with Kenwood, JVC, Boss, AudioControl and more." },
@@ -108,8 +108,7 @@ function specList(item) {
 
 function optionList(item) {
   // The Price Book's price column ("Starting @ $799") and its description ("partial starting
-  // at $749") disagree for item 16. The site follows the price column ($799 partial front),
-  // which matches what the owner quotes. Confirm with the shop before changing.
+  // at $749") disagree for item 16. The site follows the price column ($799 partial front).
   return (item.options || []).map(option => ({
     name: option.name === "Partial" ? "Partial front" : cleanText(option.name),
     covers: (option.covers || []).map(cleanText).join(", "),
