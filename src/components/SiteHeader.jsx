@@ -52,9 +52,9 @@ export function SiteHeader() {
   React.useEffect(() => setMenuOpen(false), [path]);
 
   return (
-    <header className="site-header" data-over-hero={overHero ? "" : undefined}>
+    <header className={`site-header${overHero ? " studio-dark" : ""}`} data-over-hero={overHero ? "" : undefined}>
       <div className="wrap">
-        <div className={`nav-pill flex h-16 items-center justify-between gap-1 rounded-full ps-4 pe-2 sm:h-20 sm:ps-6 sm:pe-4 xl:pe-6 ${overHero ? "studio-dark" : ""}`}>
+        <div className="site-nav flex items-center justify-between gap-1">
           <Link to="/" aria-label="NW Auto Supreme home" className="flex h-12 min-w-0 items-center sm:h-16">
             <Logo compact className="h-11 sm:h-14" eager reversed={overHero || mode === "dark"} />
           </Link>

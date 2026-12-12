@@ -74,7 +74,7 @@ export function Home() {
     : { item: wheelItem, unit: "All four wheels" };
   return (
     <>
-      <section id="hero" aria-labelledby="hero-title" className="studio-dark relative -mt-[5.5rem] overflow-hidden sm:-mt-[6.5rem]">
+      <section id="hero" aria-labelledby="hero-title" className="studio-dark relative overflow-hidden">
         <div className="hero-layout wrap">
           <div className="hero-copy relative flex flex-col items-start">
             <p className="hero-location m-0">Auto customization in Renton, WA</p>
