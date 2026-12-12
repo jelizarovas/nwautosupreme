@@ -9,9 +9,9 @@ import { Price, SectionHead } from "../components/ui.jsx";
 import { TintSimulator } from "../components/TintSimulator.jsx";
 import { LeatherBuilder } from "../components/LeatherBuilder.jsx";
 import { BeforeAfterStudio } from "../components/BeforeAfter.jsx";
-import { WindowSticker } from "../components/WindowSticker.jsx";
+import { ServiceCards } from "../components/ServiceCards.jsx";
 import { WorkBento } from "../components/Catalogue.jsx";
-import { BrandStrip, CallBand, Faq, Promises } from "../components/Blocks.jsx";
+import { BrandStrip, CallBand, Faq } from "../components/Blocks.jsx";
 import { DashVents, FenderFlare, FritDivider, SeamSection, StitchSeam, WeatherStrip } from "../components/Dividers.jsx";
 import {
   ChevronRightIcon, PhoneIcon,
@@ -100,14 +100,13 @@ export function Home() {
 
       <BrandStrip />
 
-      {/* Services: Monroney window sticker optional-equipment builder */}
-      <section aria-labelledby="services-title" className="monroney-section">
+      <section aria-labelledby="services-title">
         <div className="wrap pb-20 pt-12 lg:pb-28 lg:pt-20">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <SectionHead id="services-title" title="What we install" />
             <PriceBookLink />
           </div>
-          <WindowSticker />
+          <ServiceCards />
         </div>
       </section>
       {/* 1. Window tint: smoked-glass studio, rearview mirror mounted in front of the ceramic frit dots */}
@@ -187,13 +186,6 @@ export function Home() {
           <WorkBento />
         </div>
       </SeamSection>
-
-      <section aria-labelledby="promise-title" className="bg-surface-2 py-12 lg:py-16">
-        <div className="wrap grid items-start gap-7 lg:grid-cols-[0.85fr_1.65fr] lg:gap-16">
-          <SectionHead id="promise-title" title="Warranties" />
-          <Promises />
-        </div>
-      </section>
 
       <Faq topic="home" />
       <CallBand />

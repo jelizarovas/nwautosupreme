@@ -4,10 +4,10 @@ import raw from "../src/assets/catalogue.json" with { type: "json" };
 import { buildCatalogue } from "../src/lib/catalogue-format.js";
 import { mailWith, smsWith } from "../src/lib/contact.js";
 import { leatherQuote, ppfQuote, tintQuote } from "../src/lib/pricing.js";
-import { linePrice, quoteDetails, quoteForm, quoteSummary, stickerOptions, toggleOption } from "../src/lib/quote-details.js";
+import { linePrice, quoteDetails, quoteForm, quoteSummary, serviceOptions, toggleOption } from "../src/lib/quote-details.js";
 
 const catalogue = buildCatalogue(raw);
-const options = catalogue.categories.flatMap(stickerOptions);
+const options = catalogue.categories.flatMap(serviceOptions);
 const select = (...ids) => ids.reduce((selected, id) => toggleOption(selected, options.find(option => option.id === id)), []);
 
 function review(request) {
@@ -36,12 +36,12 @@ test("empty and generic requests have no leftover choices or estimate", () => {
   assert.match(review({ service: "Custom stitching", notes: "Black & blue + gray\nCall first" }), /Service: Custom stitching\nNotes: Black & blue \+ gray\nCall first$/);
 });
 
-test("sticker swaps only competing options and allows independent heat and styling", () => {
+test("service cards swap only competing options and allow independent heat and styling", () => {
   assert.equal(quoteDetails({ lines: select("item-05") }).total, 699);
   assert.deepEqual(select("item-05", "item-05"), []);
   const lines = select("item-01", "item-05", "item-02", "item-10", "item-11", "item-16-0", "item-18", "item-16-1");
   assert.deepEqual(lines.map(line => line.price), [699, 1499, 499, 899, 1295]);
-  const summary = review({ service: "Window sticker", lines });
+  const summary = review({ service: "Selected services", lines });
   assert.match(summary, /Full window tint, SUV: \$499/);
   assert.match(summary, /Estimated total: From \$4,891/);
   assert.doesNotMatch(summary, /sedan|Partial front|diamond stitch|Price book:/);

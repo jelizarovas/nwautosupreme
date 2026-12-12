@@ -1,4 +1,5 @@
 import * as React from "react";
+import "@fontsource/permanent-marker/latin-400.css";
 import { Badge, Button, cn } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
 import { useQuote } from "../lib/quote.jsx";
@@ -140,7 +141,7 @@ export function ItemGrid({ items, compact = false, showCategory = true, classNam
   );
 }
 
-const galleryImages = import.meta.glob("../assets/studio/work/*.webp", { eager: true, query: "?url", import: "default" });
+const galleryImages = import.meta.glob("../assets/studio/work/**/*.webp", { eager: true, query: "?url", import: "default" });
 const photos = [
   { id: "item-16", title: "Paint protection", caption: "Fitting clear XPEL film around the front of a muscle car." },
   { id: "item-17", title: "Smoked tail lights", caption: "A gloss smoke finish against bright blue paint." },
@@ -154,10 +155,12 @@ const photos = [
 ].map(photo => ({ ...photo, image: itemById(photo.id)?.image })).filter(photo => photo.image?.src);
 
 function WorkImage({ image, thumbnail = false }) {
-  const preview = galleryImages[`../assets/studio/work/${image.file.split("/").pop()}`];
+  const filename = image.file.split("/").pop();
+  const preview = galleryImages[`../assets/studio/work/${thumbnail ? "thumbs/" : ""}${filename}`];
   return (
     <img
-      src={preview ?? image.src} alt={thumbnail ? "" : image.alt} width={image.width} height={image.height}
+      src={preview ?? image.src} alt={thumbnail ? "" : image.alt}
+      width={thumbnail ? 128 : image.width * 2} height={thumbnail ? 128 : image.height * 2}
       loading="lazy" decoding="async" draggable={false} style={{ "--gallery-focus": image.focus }}
     />
   );
@@ -236,17 +239,16 @@ export function WorkBento() {
           aria-label={`View full photo: ${active.title}`}
           onClick={() => viewer.current.showModal()}
         >
-          <WorkImage image={active.image} />
-          <span className="gallery-expand"><ExpandIcon size={18} /></span>
+          <span className="gallery-exposure">
+            <WorkImage image={active.image} />
+            <span className="gallery-expand"><ExpandIcon size={18} /></span>
+          </span>
+          <span className="gallery-marker">{active.title}</span>
         </button>
       </div>
       <div className="gallery-notes">
         {controls}
-        <div className="gallery-caption" aria-live="polite" aria-atomic="true">
-          <span className="sr-only">Photo {position}</span>
-          <h3>{active.title}</h3>
-          <p>{active.caption}</p>
-        </div>
+        <span className="sr-only" aria-live="polite" aria-atomic="true">Photo {position}: {active.title}</span>
         {count > 1 && (
           <div className="gallery-strip" ref={strip} role="toolbar" aria-label="Choose a photo">
             {photos.map((photo, number) => (

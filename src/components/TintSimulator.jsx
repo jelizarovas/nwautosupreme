@@ -4,6 +4,7 @@ import { catalogue } from "../lib/catalogue.js";
 import { TINT_SHADES, TINT_UNDECIDED, TINT_VEHICLES, tintQuote } from "../lib/pricing.js";
 import { useQuote } from "../lib/quote.jsx";
 import { Price, SectionHead } from "./ui.jsx";
+import { ChevronRightIcon } from "../icons/automotive-icons.jsx";
 import tintBefore from "../assets/studio/tint-before.webp";
 import windowMask from "../assets/studio/tint-window-mask.png";
 import tintSuvBefore from "../assets/studio/tint-suv-before.webp";
@@ -120,6 +121,12 @@ export function TintSimulator({ headingId, heading }) {
   const dragRef = React.useRef(null);
   const [frontShade, setFrontShade] = React.useState(TINT_UNDECIDED.id);
   const [rearShade, setRearShade] = React.useState(TINT_UNDECIDED.id);
+  const [separate, setSeparate] = React.useState(false);
+  const mixed = frontShade !== rearShade;
+  function setBoth(shade) {
+    setFrontShade(shade);
+    setRearShade(shade);
+  }
   const [vehicle, setVehicle] = React.useState("sedan");
   const [aim, setAim] = React.useState(DEFAULT_AIM);
   const [dragging, setDragging] = React.useState(false);
@@ -261,13 +268,28 @@ export function TintSimulator({ headingId, heading }) {
         </div>
       </div>
       <div className="mirror-controls">
-        <ShadeRow label="Front side windows" value={frontShade} onChange={setFrontShade} />
-        <ShadeRow label="Rear windows" value={rearShade} onChange={setRearShade} />
+        <ShadeRow
+          label={
+            <button
+              type="button"
+              className="mirror-split"
+              aria-expanded={separate}
+              onClick={() => setSeparate(open => !open)}
+            >
+              {separate ? "Front side" : mixed ? "Mixed shades" : "All windows"}
+              <ChevronRightIcon size={17} aria-hidden="true" />
+              <span className="sr-only">{separate ? "Collapse separate controls" : "Set front and rear separately"}</span>
+            </button>
+          }
+          value={separate || !mixed ? frontShade : null}
+          onChange={separate ? setFrontShade : setBoth}
+        />
+        {separate && <ShadeRow label="Rear windows" value={rearShade} onChange={setRearShade} />}
       </div>
       <div className="mirror-heading flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div>
           <p className="font-semibold">{quote.service}</p>
-          <p className="text-sm">Lower percentages look darker. Preview only.</p>
+          <p className="text-sm">{mixed && !separate ? `Front: ${quote.front.label} · Rear: ${quote.rear.label}` : "Lower percentages look darker. Preview only."}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <Price amount={quote.price} className="text-3xl sm:text-4xl" live />

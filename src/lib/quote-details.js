@@ -10,20 +10,20 @@ const choices = {
   "item-16": "XPEL coverage",
 };
 
-const stickerLabels = {
+const serviceLabels = {
   "item-01": "Alea custom leather, diamond stitch",
   "item-03": "OEM covers, both front seats",
   "item-05": "Alea heated seats, front pair",
   "item-06": "Alea heated seats, rear pair",
 };
 
-export function stickerOptions(category) {
+export function serviceOptions(category) {
   return category.items.flatMap(item => {
     const line = {
       id: item.id,
       item: item.id,
       group: choices[item.id],
-      label: stickerLabels[item.id] || item.quoteLabel,
+      label: serviceLabels[item.id] || item.quoteLabel,
       price: item.price.amount,
       from: item.price.kind === "starting",
     };

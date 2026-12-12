@@ -148,7 +148,6 @@ export function prerenderRouteHtml(route, catalogue, base = "/") {
     body = `<h1>The options you wish came standard.</h1>
       <p>Auto customization in Renton, WA. Swap cloth seats for heated leather, tint the windows or add remote start without trading in your car.</p>
       <section><h2>What we install</h2>${renderItems(catalogue.items)}</section>
-      <section><h2>Warranties</h2><ul><li>Lifetime warranty on Global Express window tint.</li><li>3-year or 36,000-mile warranty on Alea front heated seats.</li></ul></section>
       ${faqHtml}`;
   } else if (route.path === "/price-book") {
     body = `<h1>NW Auto Supreme price book (${catalogue.items.length} services)</h1>

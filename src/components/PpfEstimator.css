@@ -18,8 +18,8 @@
 .ppf-map svg {
   display: block;
   width: 100%;
-  aspect-ratio: 112 / 53;
-  color: var(--ui-ink-soft);
+  aspect-ratio: 2;
+  filter: drop-shadow(0 8px 6px rgb(15 25 44 / 0.18));
 }
 
 .ppf-map figcaption {

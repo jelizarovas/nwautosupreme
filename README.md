@@ -7,12 +7,12 @@ Marketing site and interactive service showcase for **NW Auto Supreme** in Rento
 ## What is inside
 
 - **Before/after hero & brand ticker**: one switch compares seat upholstery, window tint and wheel finishes using paired studio crops, not customer photos. Only the matching mobile or desktop after image is preloaded on the homepage.
-- **Window sticker** (`src/components/WindowSticker.jsx`): start with an empty estimate, combine services, and see priced options separately from custom work. The quote dialog prepares an itemized request for review, copy, text or email. It never sends a message itself.
-- **Tint simulator** (`src/components/TintSimulator.jsx`): choose sedan or SUV, then preview independent front and rear shades. Both start at “Not sure.” Scrolling moves the reflection, not the selections.
+- **Service cards** (`src/components/ServiceCards.jsx`): choose options in six categories and combine them into one itemized estimate. Custom work is quoted separately. The quote dialog prepares a request for review, copy, text or email. It never sends a message itself.
+- **Tint simulator** (`src/components/TintSimulator.jsx`): choose sedan or SUV and one shade for all side and rear windows. Expand the label to choose separate shades. Collapsing preserves mixed selections. Scrolling moves the reflection, not the selections.
 - **Finish comparisons** (`src/components/BeforeAfter.jsx`, `src/components/LeatherBuilder.jsx`): drag the divider or use the arrow keys, zoom in on wheels, tail lights or upholstery, and choose front and rear heat separately. Studio images and swatches illustrate finishes, not customer work.
 - **XPEL coverage** (`src/components/PpfEstimator.jsx`): switch between partial and full hood and fender coverage on the illustrated car. The service page also offers styling add-ons. The partial package uses the catalogue price column ($799); confirm the conflicting $749 description with the shop before release.
-- **Selected work** (`src/components/Catalogue.jsx`): nine catalogue photos, one at a time, with thumbnails, swipe and keyboard navigation and a full-photo viewer. The gallery omits prices. Lightly denoised WebP copies live in `src/assets/studio/work/`; the original scans are unchanged.
-- **Warranties** (`src/components/Blocks.jsx`): terms for Global Express tint and Alea front heated seats.
+- **Selected work** (`src/components/Catalogue.jsx`): nine catalogue photos with handwritten labels, swipe and keyboard navigation, and a full-photo viewer. The price-free gallery uses 2× WebP restorations in `src/assets/studio/work/` and 128px thumbnails. The restorations blend local Real-ESRGAN upscaling with denoised originals; the Price Book scans are unchanged.
+- **Warranties**: Global Express tint and Alea front heated seat terms appear in the home FAQ and on the contact page.
 - **22-item Price Book & multi-route SEO** (`src/pages/PriceBook.jsx`, `src/pages/ServicePage.jsx`, `public/`): all 22 published services, structured JSON-LD (`AutoRepair` + `FAQPage`), `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`.
 
 ## Stack
