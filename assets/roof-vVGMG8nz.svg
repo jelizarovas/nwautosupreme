@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 124" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="shadow"><stop stop-color="#07172f" stop-opacity=".65"/><stop offset="1" stop-color="#07172f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="paint" x1=".48" x2=".53" y2="1">
+      <stop stop-color="#0d266e"/><stop offset=".2" stop-color="#3c87f8"/><stop offset=".31" stop-color="#87c6ff"/><stop offset=".36" stop-color="#3268ce"/><stop offset=".58" stop-color="#113d99"/><stop offset=".86" stop-color="#081f53"/><stop offset=".93" stop-color="#2460bb"/><stop offset="1" stop-color="#0a1d44"/>
+    </linearGradient>
+    <linearGradient id="fabric" x1=".42" x2=".6" y2="1">
+      <stop stop-color="#7e90ac"/><stop offset=".21" stop-color="#414e64"/><stop offset=".6" stop-color="#1c2536"/><stop offset="1" stop-color="#0c1424"/>
+    </linearGradient>
+    <linearGradient id="trim" x2=".3" y2="1">
+      <stop stop-color="white"/><stop offset=".45" stop-color="#90a6bf"/><stop offset=".52" stop-color="#48546c"/><stop offset="1" stop-color="#cee3f8"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1=".4" x2="1" y2=".6">
+      <stop stop-color="#366295"/><stop offset=".32" stop-color="#a7c6e3"/><stop offset=".34" stop-color="#425976"/><stop offset=".69" stop-color="#213451"/><stop offset="1" stop-color="#0d1b2c"/>
+    </linearGradient>
+    <g id="wheel">
+      <circle r="16" fill="#0a111e" stroke="#425069"/>
+      <circle r="11.7" fill="#152239" stroke="url(#trim)" stroke-width="1.8"/>
+      <path d="M0 0 -2-11 2-11ZM0 0 10-5 11-2ZM0 0 8 8 5 10ZM0 0 -5 10 -8 8ZM0 0 -11-2 -10-5Z" fill="url(#trim)"/>
+      <circle r="3.2" fill="#19263c" stroke="#bbd1e7"/>
+    </g>
+  </defs>
+  <ellipse cx="80" cy="104" rx="79" ry="9" fill="url(#shadow)"/>
+  <path d="M80 20Q117 5 137 38" stroke="#337cf1" stroke-width="6"/>
+  <path d="M123 36 140 44 143 25" fill="#337cf1" stroke="#337cf1" stroke-width="3"/>
+  <path d="M48 63 78 39Q82 35 93 35L107 36Q116 37 129 60Z" fill="url(#fabric)" stroke="#0f1f39" stroke-width="2"/>
+  <path d="M81 39Q91 36 106 38Q114 38 125 59M101 38Q108 44 112 60" stroke="#a4b4ca" stroke-dasharray="2 2"/>
+  <path d="M52 62 80 41Q84 39 97 40Q103 41 106 60Z" fill="url(#glass)" stroke="#0e1c33" stroke-width="2"/>
+  <path d="M48 63 79 39" stroke="url(#trim)" stroke-width="3"/>
+  <path d="M68 61 89 41H94L74 61Z" fill="#bee4ff" opacity=".32"/>
+  <path d="M16 80 24 94H137L149 77 124 66 43 68Z" fill="#050e1d"/>
+  <path d="M5 88 6 78Q8 71 22 67L49 62Q84 63 107 59Q121 56 147 60L153 64 151 74 154 79 152 87 139 91C141 63 102 62 103 92L52 93C54 64 15 65 17 92L6 91Z" fill="url(#paint)" stroke="#132e64" stroke-width="1.5"/>
+  <path d="M50 63Q88 64 110 60L128 59" stroke="#b1dcff" stroke-width="1.6"/>
+  <path d="M55 65Q53 74 57 88L89 87Q99 75 98 63" stroke="#072365"/>
+  <path d="M57 85 95 78 90 84Z" fill="#569afa" opacity=".7"/>
+  <path d="M87 68H94" stroke="#d2eaff" stroke-width="2"/>
+  <path d="M10 75Q13 70 25 69L18 75Z" fill="#e1f5ff" stroke="#3e6295"/>
+  <path d="M6 82 15 81 12 87H6" fill="#0d172e"/>
+  <path d="M138 65 152 64 151 70H144Z" fill="#ed4448" stroke="#751f36"/>
+  <path d="M63 63 58 59Q57 55 65 55Q69 55 68 61Z" fill="url(#paint)" stroke="#192d51"/>
+  <use href="#wheel" x="35" y="89"/><use href="#wheel" x="121" y="89"/>
+</svg>
