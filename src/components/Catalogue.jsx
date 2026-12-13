@@ -151,17 +151,13 @@ const photos = [
   { id: "item-07", title: "Custom bench", caption: "Two quilted inserts frame the smooth center of the bench." },
   { id: "item-18", title: "Wheel paint", caption: "Gloss black paint covers the spokes and the outer rims.", focus: "right center" },
   { id: "item-12", title: "Front side tint", caption: "Bright trim traces the top edge of the tinted side glass.", focus: "center 15%" },
-  { id: "item-10", title: "Sedan tint", caption: "The tinted windows follow the slope of the roofline.", focus: "75% center" },
-  { id: "item-11", title: "SUV tint", caption: "Dark side windows contrast with the white bodywork.", focus: "left center" },
+  { id: "item-10", title: "Sedan tint", caption: "The tinted windows follow the slope of the roofline.", focus: "64% center" },
+  { id: "item-11", title: "SUV tint", caption: "Dark side windows contrast with the white bodywork.", focus: "32% center" },
 ].map(photo => ({ ...photo, image: itemById(photo.id)?.image })).filter(photo => photo.image?.src);
-
-function isPanorama(image) {
-  return image.width > 2 * image.height;
-}
 
 function WorkImage({ photo, thumbnail = false }) {
   const { image, focus } = photo;
-  const useSquare = thumbnail && !isPanorama(image);
+  const useSquare = thumbnail && image.width <= 2 * image.height;
   const filename = image.file.split("/").pop();
   const preview = galleryImages[`../assets/studio/work/${useSquare ? "thumbs/" : ""}${filename}`];
   return (
@@ -170,6 +166,19 @@ function WorkImage({ photo, thumbnail = false }) {
       width={useSquare ? 128 : image.width * 2} height={useSquare ? 128 : image.height * 2}
       loading="lazy" decoding="async" draggable={false} style={{ "--gallery-focus": focus ?? image.focus }}
     />
+  );
+}
+
+function GalleryCaption({ index, id, showTitle = false }) {
+  return (
+    <div className="gallery-caption" aria-live="polite" aria-atomic="true" id={id}>
+      {photos.map((photo, number) => (
+        <p key={photo.id} aria-hidden={number !== index}>
+          <span className="sr-only">Photo {number + 1} of {photos.length}: </span>
+          <strong className={showTitle ? undefined : "sr-only"}>{photo.title}</strong> {photo.caption}
+        </p>
+      ))}
+    </div>
   );
 }
 
@@ -248,12 +257,11 @@ export function WorkBento() {
       <div className="gallery-slide" role="group" aria-roledescription="slide" aria-label={position} {...gestures}>
         <button
           type="button" className="gallery-print" aria-haspopup="dialog"
-          data-wide={isPanorama(active.image) || undefined}
           aria-label={`View full photo: ${active.title}`}
           aria-describedby={captionId}
           onClick={() => viewer.current.showModal()}
         >
-          <span className="gallery-exposure" style={{ aspectRatio: isPanorama(active.image) ? active.image.width / active.image.height : undefined }}>
+          <span className="gallery-exposure">
             <WorkImage photo={active} />
           </span>
           <span className="gallery-marker">
@@ -263,10 +271,7 @@ export function WorkBento() {
         </button>
       </div>
       <div className="gallery-notes">
-        <p className="gallery-caption" aria-live="polite" aria-atomic="true">
-          <span className="sr-only">Photo {position}: {active.title}. </span>
-          <span id={captionId}>{active.caption}</span>
-        </p>
+        <GalleryCaption index={index} id={captionId} />
         {controls}
         {count > 1 && (
           <div className="gallery-strip" ref={strip} role="toolbar" aria-label="Choose a photo">
@@ -288,7 +293,7 @@ export function WorkBento() {
           <WorkImage photo={active} />
         </div>
         <div className="gallery-footer">
-          <div aria-live="polite" aria-atomic="true"><span className="sr-only">Photo {position}: </span><strong>{active.title}</strong> {active.caption}</div>
+          <GalleryCaption index={index} showTitle />
           {controls}
         </div>
       </dialog>

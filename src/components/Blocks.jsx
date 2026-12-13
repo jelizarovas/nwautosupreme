@@ -21,7 +21,9 @@ export function Faq({ topic, title = "Common questions", className }) {
                 {entry.q}
                 <ChevronRightIcon size={20} className="faq-chevron shrink-0 text-muted-foreground" aria-hidden="true" />
               </summary>
-              <p className="m-0 max-w-[42rem] pb-5 pe-6 text-base leading-relaxed text-ink-soft">{entry.a}</p>
+              <div className="faq-answer">
+                <p className="m-0 max-w-[42rem] pb-5 pe-6 text-base leading-relaxed text-ink-soft">{entry.a}</p>
+              </div>
             </details>
           ))}
         </div>

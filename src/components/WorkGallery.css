@@ -11,10 +11,6 @@
   cursor: zoom-in;
 }
 
-.gallery-stage .gallery-exposure {
-  aspect-ratio: 1.08;
-}
-
 .gallery-stage .gallery-marker {
   position: relative;
   padding-inline: 9cqi;
@@ -34,12 +30,18 @@
 }
 
 .gallery-caption {
-  margin: 0;
-  min-block-size: 3em;
+  display: grid;
   color: var(--ui-ink-soft);
   line-height: 1.5;
   text-wrap: balance;
 }
+
+.gallery-caption p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.gallery-caption p[aria-hidden="true"] { visibility: hidden; }
 
 .gallery-stage .gallery-strip {
   gap: 0.75rem;
@@ -67,7 +69,6 @@
 }
 
 .gallery-stage .gallery-strip button:is([aria-current], :hover, :focus-visible) {
-  transform: none;
   box-shadow: 0 1px 2px #17192340, 1px 5px 9px -3px #17192357;
 }
 
