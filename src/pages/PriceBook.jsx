@@ -11,10 +11,10 @@ function serviceCountText(count) {
   return `${count} ${count === 1 ? "service" : "services"}`;
 }
 
-export function PriceBook() {
+export function PriceBook({ category }) {
   const { search, setSearch } = useRouter();
   const params = new URLSearchParams(search);
-  const activeCategory = catalogue.categories.find(group => group.id === params.get("category"))?.id ?? "all";
+  const activeCategory = category?.id ?? "all";
   function selectCategory(id) {
     if (id === "all") params.delete("category");
     else params.set("category", id);
@@ -108,7 +108,7 @@ export function PriceBook() {
           ))}
         </Tabs>
       </section>
-      <CallBand />
+      <CallBand category={category} />
     </>
   );
 }

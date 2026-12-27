@@ -98,6 +98,10 @@ export const PhoneIcon = createIcon('PhoneIcon', <path d="m8 3 2 5-3 2a14 14 0 0
 export const MessageIcon = createIcon('MessageIcon', <><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 3v-4a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3Z" /><path d="M7 9h10M7 13h6" /></>);
 export const MailIcon = createIcon('MailIcon', <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>);
 export const MapPinIcon = createIcon('MapPinIcon', <><path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Z" /><circle cx="12" cy="9" r="2.5" /></>);
+export const CalendarIcon = createIcon('CalendarIcon', <>
+  <rect x="3" y="4.5" width="18" height="16.5" rx="3" />
+  <path d="M7.5 2.5v4m9-4v4M3 9.5h18m-13 5 2.5 2.5 5-5" />
+</>);
 export const ArrowRightIcon = createIcon('ArrowRightIcon', <path d="M4 12h16m-6-6 6 6-6 6" />);
 export const ChevronRightIcon = createIcon('ChevronRightIcon', <path d="m9 5 7 7-7 7" />);
 export const CheckIcon = createIcon('CheckIcon', <path d="m5 12 4.5 4.5L19 7" />);

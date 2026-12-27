@@ -64,7 +64,7 @@ export const ROUTES = [
     id: "contact",
     label: "Contact",
     title: "Contact | NW Auto Supreme, Renton, WA",
-    description: "Call or text NW Auto Supreme at (425) 919-9472 or email nwautosupreme@gmail.com. Send a photo and get a quote. Renton, WA and Greater Seattle.",
+    description: "NW Auto Supreme in Renton, WA is open by appointment only. Call or text Carlos at (425) 919-9472 or email nwautosupreme@gmail.com to schedule.",
   },
 ];
 

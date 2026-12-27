@@ -1,5 +1,6 @@
 import * as React from "react";
 import { linePrice } from "../lib/quote-details.js";
+import { CloseIcon } from "../icons/automotive-icons.jsx";
 import { Price } from "./ui.jsx";
 
 export function QuoteBreakdown({ details, rolling = false, onRemove }) {
@@ -8,7 +9,11 @@ export function QuoteBreakdown({ details, rolling = false, onRemove }) {
     <div key={line.id || line.label}>
       <dt>{line.label}</dt>
       <dd>{linePrice(line)}
-        {onRemove && <button type="button" className="remove-line" aria-label={`Remove ${line.label}`} onClick={() => onRemove(line.id)}>Remove</button>}
+        {onRemove && (
+          <button type="button" className="remove-line" aria-label={`Remove ${line.label}`} onClick={() => onRemove(line.id)}>
+            <span>Remove</span><CloseIcon size={16} aria-hidden="true" />
+          </button>
+        )}
       </dd>
     </div>
   );
@@ -25,7 +30,7 @@ export function QuoteBreakdown({ details, rolling = false, onRemove }) {
       )}
       {custom.length > 0 && (
         <>
-          <strong>Quoted separately</strong>
+          {priced.length > 0 && <strong>Quoted separately</strong>}
           <dl>{custom.map(row)}</dl>
         </>
       )}

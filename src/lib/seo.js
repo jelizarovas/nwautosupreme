@@ -53,7 +53,7 @@ export function structuredData(catalogue, siteUrl = DEFAULT_SITE_URL, route = RO
         "@id": site + "/#business",
         name: BUSINESS.name,
         url: site + "/",
-        description: "Alea leather and heated seats, seat repair, custom upholstery, Global Express window tint with a lifetime warranty, XPEL paint protection, wheel paint, car electronics, convertible tops and truck accessories in Renton, WA.",
+        description: `Alea leather and heated seats, seat repair, custom upholstery, Global Express window tint with a lifetime warranty, XPEL paint protection, wheel paint, car electronics, convertible tops and truck accessories in Renton, WA. ${BUSINESS.visitPolicy}.`,
         telephone: BUSINESS.phoneLd,
         email: BUSINESS.email,
         logo: site + "/logo-page-2.png",
@@ -166,7 +166,7 @@ export function prerenderRouteHtml(route, catalogue, base = "/") {
       ${faqHtml}`;
   }
 
-  return `<header><nav aria-label="Main">${nav}</nav></header><main>${body}</main><footer><p>${escapeHtml(BUSINESS.name)} · Renton, WA · Serving ${SERVICE_CITIES.join(", ")} · <a href="tel:${escapeAttr(BUSINESS.phoneLd)}">${escapeHtml(BUSINESS.phone)}</a></p></footer>`;
+  return `<header><nav aria-label="Main">${nav}</nav></header><main>${body}</main><footer><p>${escapeHtml(BUSINESS.name)} · Renton, WA · ${escapeHtml(BUSINESS.visitPolicy)} · Serving ${SERVICE_CITIES.join(", ")} · <a href="tel:${escapeAttr(BUSINESS.phoneLd)}">${escapeHtml(BUSINESS.phone)}</a></p></footer>`;
 }
 
 // Rewrites the built index.html's title, description, canonical, Open Graph, and optional breadcrumb JSON-LD for one route.

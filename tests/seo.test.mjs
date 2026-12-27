@@ -33,6 +33,11 @@ test("JSON-LD has AutoRepair with all 22 offers and a FAQPage", () => {
   assert.equal(business["@type"], "AutoRepair");
   assert.equal(business.telephone, "+1-425-919-9472");
   assert.equal(business.address.addressLocality, "Renton");
+  assert.match(business.description, /by appointment only/i);
+  for (const key of ["openingHours", "openingHoursSpecification", "aggregateRating", "review"]) {
+    assert.equal(business[key], undefined);
+  }
+  assert.equal(business.address.streetAddress, undefined);
   assert.equal(business.founder.name, "Carlos Linares");
   const offers = business.hasOfferCatalog.itemListElement.flatMap(c => c.itemListElement);
   assert.equal(offers.length, 22);
@@ -56,6 +61,8 @@ test("public llms.txt, llms-full.txt, robots.txt and sitemap.xml match the price
     assert.equal(await fs.readFile(path.join(root, "public", name), "utf8"), expected, `public/${name} is stale`);
   }
   const llms = await fs.readFile(path.join(root, "public/llms.txt"), "utf8");
+  assert.match(llms, /by appointment only/i);
+  assert.doesNotMatch(llms, /\bhours\b|directions|yelp/i);
   for (const item of catalogue.items) assert.ok(llms.includes(`${item.title}: ${item.price.label}`), item.title);
   for (const fact of ["Carlos Linares", "(425) 919-9472", "Renton", "Greater Seattle", "lifetime warranty", "36,000-mile", "XPEL", "Alea"]) assert.ok(llms.includes(fact), fact);
   const robots = await fs.readFile(path.join(root, "public/robots.txt"), "utf8");

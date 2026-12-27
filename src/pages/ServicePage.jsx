@@ -1,6 +1,6 @@
 import { Button, cn } from "@jel/ui";
 import { useQuote, useServiceRequest } from "../lib/quote.jsx";
-import { categoryById } from "../lib/catalogue.js";
+import { buildingFilmId } from "../lib/quote-details.js";
 import { BUSINESS, TEL } from "../lib/contact.js";
 import { SectionHead, ServiceArt } from "../components/ui.jsx";
 import { ItemGrid } from "../components/Catalogue.jsx";
@@ -11,7 +11,7 @@ import { PpfEstimator } from "../components/PpfEstimator.jsx";
 import { CallBand, Faq } from "../components/Blocks.jsx";
 import { BodyLine, FritDivider, StitchSeam } from "../components/Dividers.jsx";
 import {
-  CarAudioIcon, CheckIcon, ConvertibleTopIcon, GaugeSparkIcon, HeatedSeatIcon, LeatherStitchIcon,
+  CarAudioIcon, CheckIcon, ChevronRightIcon, ConvertibleTopIcon, GaugeSparkIcon, HeatedSeatIcon, LeatherStitchIcon,
   MessageIcon, PhoneIcon, ShieldPpfIcon, WarrantyRibbonIcon, WheelRimIcon, WindowTintIcon,
 } from "../icons/automotive-icons.jsx";
 import leatherAfter from "../assets/studio/leather-factory-after.webp";
@@ -88,10 +88,9 @@ const PAGES = {
   },
 };
 
-export function ServicePage({ route }) {
-  const { lines } = useQuote();
+export function ServicePage({ route, category }) {
+  const { lines, openQuote } = useQuote();
   const page = PAGES[route.id];
-  const category = categoryById(route.category);
   const single = category.items.length === 1;
   const { startRequest, photoLink, adding } = useServiceRequest(category);
   const quoteLabel = !lines.length ? "Get a quote" : adding ? "Add to estimate" : "My estimate";
@@ -116,6 +115,12 @@ export function ServicePage({ route }) {
               <Button as="a" href={TEL} label={`Call ${BUSINESS.phone}`} emphasis="soft" tone="neutral" size="lg" icon={PhoneIcon} className="rounded-full" />
               <Button as="a" href={photoLink} label="Text a photo" emphasis="quiet" showLabel size="lg" icon={MessageIcon} className="rounded-full" />
             </div>
+            {route.id === "window-tint" && (
+              <button type="button" aria-haspopup="dialog" className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-accent-ink hover:underline"
+                onClick={() => openQuote({ category: category.id, picks: [{ id: buildingFilmId }] })}>
+                Get a quote for home or business film <ChevronRightIcon size={16} aria-hidden="true" />
+              </button>
+            )}
           </div>
           <figure className={page.hero.art ? "service-illustration" : "service-photo"}>
             {page.hero.art ? (

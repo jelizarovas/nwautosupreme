@@ -422,7 +422,7 @@ function DashVent({ side }) {
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute top-1/2 hidden -translate-y-1/2 select-none 2xl:block",
+        "pointer-events-none absolute top-1/2 hidden -translate-y-1/2 select-none min-[100rem]:block",
         isLeft ? "left-0 -translate-x-[55%]" : "right-0 translate-x-[55%]",
       )}
     >

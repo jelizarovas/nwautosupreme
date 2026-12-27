@@ -4,7 +4,7 @@ import { ThemeProvider } from "./lib/theme.jsx";
 import { QuoteProvider, useQuote } from "./lib/quote.jsx";
 import { canonicalUrl, findRoute, NOT_FOUND } from "./lib/routes.js";
 import { breadcrumbData, structuredData } from "./lib/seo.js";
-import { catalogue } from "./lib/catalogue.js";
+import { catalogue, categoryById } from "./lib/catalogue.js";
 import { SiteHeader } from "./components/SiteHeader.jsx";
 import { SiteFooter } from "./components/SiteFooter.jsx";
 import { Home } from "./pages/Home.jsx";
@@ -68,18 +68,19 @@ function useHead(route) {
 }
 
 function Shell() {
-  const { path } = useRouter();
+  const { path, search } = useRouter();
   const route = findRoute(path) || NOT_FOUND;
+  const category = categoryById(route.id === "price-book" ? new URLSearchParams(search).get("category") : route.category);
   useHead(route);
   const Page = route.category ? ServicePage : PAGES[route.id];
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
-      <SiteHeader />
+      <SiteHeader category={category} />
       <main id="main" tabIndex={-1}>
-        <Page key={route.id} route={route} />
+        <Page key={route.id} route={route} category={category} />
       </main>
-      <SiteFooter />
+      <SiteFooter category={category} />
       <QuoteHost />
     </>
   );

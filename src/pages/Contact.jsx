@@ -1,36 +1,44 @@
 import { Button } from "@jel/ui";
-import { useQuote } from "../lib/quote.jsx";
-import { BUSINESS, MAILTO, SMS, TEL } from "../lib/contact.js";
+import { useQuote, useServiceRequest } from "../lib/quote.jsx";
+import { APPOINTMENT_EMAIL, APPOINTMENT_SMS, BUSINESS, MAILTO, TEL } from "../lib/contact.js";
 import { Link } from "../lib/router.jsx";
 import { SectionHead, IconBubble } from "../components/ui.jsx";
-import { Faq, Promises } from "../components/Blocks.jsx";
+import { Faq, Warranties } from "../components/Blocks.jsx";
 import { BodyLine } from "../components/Dividers.jsx";
-import { ArrowRightIcon, MailIcon, MessageIcon, PhoneIcon } from "../icons/automotive-icons.jsx";
+import { ArrowRightIcon, CalendarIcon, MailIcon, MessageIcon, PhoneIcon } from "../icons/automotive-icons.jsx";
 
 const WAYS = [
-  { icon: MessageIcon, title: "Text a photo", body: "Send the seats, glass or paint with your year, make and model.", href: SMS, action: "Text a photo" },
   { icon: PhoneIcon, title: "Call", body: "Talk through options and scheduling with our team.", href: TEL, action: BUSINESS.phone },
   { icon: MailIcon, title: "Email", body: "Good for several services or a fleet.", href: MAILTO, action: BUSINESS.email },
 ];
 
 export function Contact() {
-  const { openQuote } = useQuote();
+  const { openQuote, lines } = useQuote();
+  const { photoLink, building } = useServiceRequest();
+  const photo = {
+    icon: MessageIcon, title: "Text a photo", href: photoLink, action: "Text Carlos",
+    body: building ? "Include the number of windows and their approximate sizes." : "Show Carlos the seats, glass or paint you want to change.",
+  };
   return (
     <>
       <section aria-labelledby="contact-title" className="wrap pb-16 pt-8 lg:pb-16 lg:pt-14">
-        <div className="flex flex-col gap-6">
-          <SectionHead as="h1" id="contact-title" title={`Contact our ${BUSINESS.city} shop`} lede={`Tell ${BUSINESS.owner} what you’d like to change. Include your vehicle’s year, make and model so he can check the fit.`} />
-          <div className="visit-info">
-            <h2>Planning a visit to {BUSINESS.city}, {BUSINESS.region}?</h2>
-            <p><a href={TEL} className="underline">Call</a> or <a href={SMS} className="underline">text Carlos</a> for directions, current hours and a drop-off time. Ask when your vehicle will be ready.</p>
+        <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-14">
+          <div className="flex flex-col gap-5">
+            <SectionHead as="h1" id="contact-title" title={`Contact our ${BUSINESS.city} shop`}
+              lede={`Tell ${BUSINESS.owner} about your project. He can help you choose a finish, check pricing and plan the work.`} />
+            <Button label={lines.length ? "My estimate" : "Build my estimate"} emphasis="solid" size="lg" className="w-fit rounded-full" onPress={() => openQuote()} />
           </div>
-          <div className="flex flex-col gap-2">
-            <Button label="Build my estimate" emphasis="solid" size="lg" className="w-fit rounded-full" onPress={() => openQuote()} />
-            <p className="m-0 text-sm text-muted-foreground">Prepare a request to send by text or email.</p>
-          </div>
+          <section className="visit-info tile" aria-labelledby="visit-title">
+            <h2 id="visit-title"><CalendarIcon size={22} />{BUSINESS.visitPolicy}</h2>
+            <p>Tell Carlos what you need and which days work for you. Wait for him to confirm your appointment before you visit.</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Button as="a" href={APPOINTMENT_SMS} label="Text to schedule" icon={MessageIcon} emphasis="soft" showLabel size="lg" className="rounded-full" />
+              <a className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-ink hover:underline" href={APPOINTMENT_EMAIL}>Email instead</a>
+            </div>
+          </section>
         </div>
         <div className="mt-8 grid gap-5 lg:grid-cols-3">
-          {WAYS.map(way => (
+          {[photo, ...WAYS].map(way => (
             <div key={way.title} className="tile-tonal flex flex-col gap-3 p-6">
               <IconBubble icon={way.icon} />
               <h2 className="m-0 text-xl font-bold">{way.title}</h2>
@@ -40,7 +48,7 @@ export function Contact() {
           ))}
         </div>
       </section>
-      <section aria-label="Warranties" className="wrap pb-6"><Promises /></section>
+      <div className="wrap pb-6"><Warranties /></div>
       <BodyLine />
       <Faq topic="contact" />
       <BodyLine />

@@ -1,3 +1,5 @@
+import { BUSINESS } from "../lib/contact.js";
+
 // Questions customers ask, answered with the Price Book's numbers. Shared by the page and
 // the FAQPage structured data. `topics` picks which service pages show each one.
 export const FAQ = [
@@ -15,6 +17,11 @@ export const FAQ = [
     q: "How do I choose a tint shade?",
     a: "A lower percentage means a darker film. Your existing glass affects the result, too. Ask us to check your vehicle and the Washington requirements for each window before you choose.",
     topics: ["home", "window-tint"],
+  },
+  {
+    q: "Do you install window film in homes and businesses?",
+    a: "Yes. We offer mirror, frosted and security film by the square foot. For a quote, send a photo along with the number of windows and their approximate sizes.",
+    topics: ["window-tint", "contact"],
   },
   {
     q: "Can you add heat to my seats?",
@@ -52,8 +59,8 @@ export const FAQ = [
     topics: ["home", "contact"],
   },
   {
-    q: "How do I book a visit?",
-    a: "Call or text (425) 919-9472 to arrange a visit to our Renton shop. You can also email photos and vehicle details to nwautosupreme@gmail.com.",
+    q: "Do I need an appointment?",
+    a: `Yes. Our ${BUSINESS.city} shop is open by appointment only. Call or text Carlos at ${BUSINESS.phone} or email ${BUSINESS.email} to arrange a time. Please wait for confirmation before visiting.`,
     topics: ["home", "contact", "electronics", "convertible-tops", "paint-protection", "window-tint", "leather-seats"],
   },
 ];

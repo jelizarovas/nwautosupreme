@@ -5,7 +5,7 @@
 
 export const CATEGORY_META = [
   { id: "seats-upholstery", label: "Seats & upholstery", route: "/services/leather-seats", blurb: "Alea Italian leather, heated seats, repairs and custom interiors." },
-  { id: "window-tint", label: "Window tint", route: "/services/window-tint", blurb: "Global Express film. Lifetime warranty. 5% to 50%." },
+  { id: "window-tint", label: "Window tint", route: "/services/window-tint", blurb: "Auto tint with a lifetime warranty. Film for homes and businesses." },
   { id: "paint-protection-styling", label: "Paint protection & styling", route: "/services/paint-protection", blurb: "XPEL film, smoked tail lights and gloss black wheels." },
   { id: "electronics", label: "Electronics", route: "/services/electronics", blurb: "Radios, headrest screens, alarms and remote start." },
   { id: "convertible-tops", label: "Convertible tops", route: "/services/convertible-tops", blurb: "Replacement tops cut from factory-original patterns." },

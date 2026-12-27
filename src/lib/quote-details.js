@@ -1,4 +1,5 @@
 import { money, resolveService } from "./catalogue-format.js";
+import { mailWith, smsWith } from "./contact.js";
 
 const choices = {
   "item-01": "Seat covers",
@@ -51,6 +52,14 @@ export function linePrice({ price, from }) {
   return price == null ? "Custom quote" : `${from ? "From " : ""}${money(price)}`;
 }
 
+export const buildingFilmId = "item-15";
+const isBuildingFilm = line => line.item === buildingFilmId;
+
+// A mixed request still needs the vehicle for its automotive work.
+export function isBuildingFilmOnly(lines) {
+  return lines.length > 0 && lines.every(isBuildingFilm);
+}
+
 export function quoteDetails({ lines = [], from = false } = {}) {
   const priced = lines.filter(line => line.price != null);
   const custom = lines.filter(line => line.price == null);
@@ -94,20 +103,55 @@ export function quoteSummary(form, catalogue) {
   const { lines = [], service, notes } = form;
   const item = catalogue.items.find(entry => entry.quoteLabel === service);
   const { priced, custom, total, from, totalLabel } = quoteDetails(form);
+  const building = isBuildingFilmOnly(lines);
   return [
     form.name?.trim() && `Name: ${form.name.trim()}`,
     form.phone?.trim() && `Phone: ${form.phone.trim()}`,
-    form.vehicle?.trim() && `Vehicle: ${form.vehicle.trim()}`,
+    !building && form.vehicle?.trim() && `Vehicle: ${form.vehicle.trim()}`,
     ...(!lines.length ? [
       `Service: ${service || "Not sure yet"}`,
       item && `Price book: ${item.price.label}`,
     ] : [
-      service && !lines.some(line => line.label === service) ? `Service: ${service}` : "Services:",
+      service && !lines.some(line => line.label === service) ? `Service: ${service}` : priced.length > 0 && "Services:",
       ...priced.map(line => `${line.label}: ${linePrice(line)}`),
       total != null && `${totalLabel}: ${linePrice({ price: total, from })}`,
-      custom.length > 0 && "Quoted separately:",
-      ...custom.map(line => `${line.label}: ${linePrice(line)}`),
+      !building && custom.length > 0 && "Quoted separately:",
+      ...custom.map(line => building ? `Service: ${line.label}` : `${line.label}: ${linePrice(line)}`),
     ]),
-    notes?.trim() && `Notes: ${notes.trim()}`,
+    !building && notes?.trim() && `Notes: ${notes.trim()}`,
+    lines.some(isBuildingFilm) && form.windowNotes?.trim() && `Window details: ${form.windowNotes.trim()}`,
   ].filter(Boolean).join("\n");
+}
+
+function requestMessage(form, catalogue) {
+  const greeting = form.requestAppointment
+    ? "Hi Carlos, I'd like to schedule an appointment. Could you confirm the price and your next available date?"
+    : "Hi Carlos, could you confirm pricing and availability?";
+  return `${greeting}\n\n${quoteSummary(form, catalogue)}`;
+}
+
+export function prepareRequest(draft, lines, category, catalogue) {
+  const building = isBuildingFilmOnly(lines);
+  const vehicle = building ? "" : draft.vehicle.trim();
+  const email = draft.channel === "email";
+  const phone = email ? draft.phone.trim() : "";
+  const errors = {};
+  if (!building && !vehicle) errors.vehicle = "Add the year, make and model";
+  if (phone && phone.replace(/\D/g, "").length < 10) errors.phone = "Add a 10-digit number or leave it blank";
+
+  const service = lines.length ? "" : category?.label;
+  const summary = requestMessage({ ...draft, lines, service, vehicle, phone }, catalogue);
+  const subject = building ? "Window film for a home or business" : vehicle;
+  return {
+    building, hasWindows: lines.some(isBuildingFilm), errors, summary,
+    href: email ? mailWith(`${draft.requestAppointment ? "Appointment" : "Quote"} request: ${subject}`, summary) : smsWith(summary),
+  };
+}
+
+// A photo from a service page is about that service. Keep the full estimate intact.
+export function photoMessage({ lines, vehicle, category }, catalogue) {
+  const relevant = category ? lines.filter(line => line.category === category.id) : lines;
+  if (relevant.length) return requestMessage({ lines: relevant, vehicle }, catalogue);
+  const topic = category ? ` for ${category.label.toLowerCase()}` : "";
+  return `Hi Carlos, I'd like a quote${topic}.${vehicle?.trim() ? ` I drive a ${vehicle.trim()}.` : ""}`;
 }

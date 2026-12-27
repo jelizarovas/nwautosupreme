@@ -19,6 +19,7 @@ function contactBlock(site) {
     `- Phone and text: ${BUSINESS.phone} (${BUSINESS.phoneLd})`,
     `- Email: ${BUSINESS.email}`,
     `- Location: ${BUSINESS.city}, ${BUSINESS.region}, USA`,
+    `- Visits: ${BUSINESS.visitPolicy}. Contact Carlos to schedule.`,
     `- Service area: Renton, WA and Greater Seattle`,
     `- Website: ${site}/`,
   ].join("\n");

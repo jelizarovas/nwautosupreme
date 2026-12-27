@@ -3,8 +3,8 @@ import { Button } from "@jel/ui";
 import { OverlaySheet } from "@jel/ui/overlays/overlays.jsx";
 import { Link, useRouter } from "../lib/router.jsx";
 import { useTheme } from "../lib/theme.jsx";
-import { useQuote } from "../lib/quote.jsx";
-import { BUSINESS, SMS, TEL } from "../lib/contact.js";
+import { useQuote, useServiceRequest } from "../lib/quote.jsx";
+import { BUSINESS, TEL } from "../lib/contact.js";
 import { NAV_ROUTES, ROUTES } from "../lib/routes.js";
 import carMark from "../assets/logo/logo-icon-car.svg";
 import {
@@ -43,9 +43,10 @@ function useOverHero(path) {
   return over;
 }
 
-export function SiteHeader() {
+export function SiteHeader({ category }) {
   const { path } = useRouter();
   const { openQuote, lines } = useQuote();
+  const { photoLink } = useServiceRequest(category);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const overHero = useOverHero(path);
   React.useEffect(() => setMenuOpen(false), [path]);
@@ -96,7 +97,7 @@ export function SiteHeader() {
               trigger={<Button icon={MenuIcon} label="Open menu" className="xl:hidden" hitArea="touch" />}
               contentProps={{ style: { "--ov-sheet-width": "22rem" } }}
             >
-              <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><MapPinIcon size={17} />{BUSINESS.city}, {BUSINESS.region}</p>
+              <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><MapPinIcon size={17} />{BUSINESS.city}, {BUSINESS.region} · {BUSINESS.visitPolicy}</p>
               <nav aria-label="Mobile" className="flex flex-col gap-1">
                 {DRAWER.map(route => (
                   <Button
@@ -119,7 +120,7 @@ export function SiteHeader() {
                 <ThemeToggle inMenu />
                 <Button label="My estimate" emphasis="solid" size="lg" className="rounded-full" onPress={() => { setMenuOpen(false); openQuote(); }} />
                 <Button as="a" href={TEL} icon={PhoneIcon} label={`Call ${BUSINESS.phone}`} emphasis="soft" tone="neutral" size="lg" className="rounded-full" />
-                <Button as="a" href={SMS} icon={MessageIcon} label="Text a photo" emphasis="quiet" showLabel size="lg" className="rounded-full" />
+                <Button as="a" href={photoLink} icon={MessageIcon} label="Text a photo" emphasis="quiet" showLabel size="lg" className="rounded-full" />
               </div>
             </OverlaySheet>
           </div>

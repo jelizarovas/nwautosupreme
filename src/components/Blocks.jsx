@@ -3,7 +3,7 @@ import { Button } from "@jel/ui";
 import { useQuote, useServiceRequest } from "../lib/quote.jsx";
 import { faqFor } from "../data/faq.js";
 import { SectionHead } from "./ui.jsx";
-import { ChevronRightIcon, MessageIcon } from "../icons/automotive-icons.jsx";
+import { ChevronRightIcon, MessageIcon, WarrantyRibbonIcon } from "../icons/automotive-icons.jsx";
 import "./CallBand.css";
 
 export function Faq({ topic, title = "Common questions", className }) {
@@ -41,7 +41,7 @@ const PHOTO_TIPS = {
 
 export function CallBand({ category }) {
   const { draft, setDraft } = useQuote();
-  const { startRequest, photoLink } = useServiceRequest(category);
+  const { startRequest, photoLink, building } = useServiceRequest(category);
   const { vehicle } = draft;
   const vehicleId = React.useId();
   const startQuote = event => {
@@ -52,19 +52,20 @@ export function CallBand({ category }) {
   return (
     <section aria-labelledby="call-band-title" className="studio-dark">
       <div className="wrap call-band py-10 lg:py-16">
-        <SectionHead id="call-band-title" title="What do you drive?" lede={PHOTO_TIPS[category?.id] ?? "A photo of your seats, glass or paint helps us see the details."} />
+        <SectionHead id="call-band-title" title={building ? "Which windows need film?" : "What do you drive?"}
+          lede={building ? "Send a photo and rough window sizes for your home or business." : PHOTO_TIPS[category?.id] ?? "A photo of your seats, glass or paint helps us see the details."} />
         <form aria-labelledby="call-band-title" onSubmit={startQuote}>
-          <label htmlFor={vehicleId} className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
+          {!building && <label htmlFor={vehicleId} className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
             Year, make and model <span className="font-normal text-muted-foreground">Optional for now</span>
-          </label>
+          </label>}
           <div className="call-band-controls">
-            <div className="call-band-vehicle">
+            {!building && <div className="call-band-vehicle">
               <svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m5 12 2.4-5A2 2 0 0 1 9.2 6h9.6a2 2 0 0 1 1.8 1L23 12m-18 0h18l2 3v5H3v-5l2-3Zm0 0-2-1m20 1 2-1M6 16l3 .5m13-.5-3 .5M5 20v2h3v-2m12 0v2h3v-2" />
               </svg>
               <input id={vehicleId} name="vehicle" type="text" autoComplete="off" enterKeyHint="next" placeholder="2021 Toyota Tacoma"
                 value={vehicle} onChange={event => setDraft({ ...draft, vehicle: event.target.value })} />
-            </div>
+            </div>}
             <div className="call-band-actions">
               <Button type="submit" label="Get a quote" emphasis="solid" size="lg" className="rounded-full" />
               <Button as="a" href={photoLink} icon={MessageIcon} label="Text a photo" emphasis="soft" showLabel size="lg" className="rounded-full text-white" />
@@ -76,18 +77,21 @@ export function CallBand({ category }) {
   );
 }
 
-export function Promises() {
+export function Warranties() {
   return (
-    <dl className="warranty-terms m-0 grid gap-x-8 gap-y-6 sm:grid-cols-[0.8fr_1.2fr]">
-      <div className="border-t border-border pt-4">
-        <dt className="text-sm font-medium text-ink-soft">Global Express window tint</dt>
-        <dd className="m-0 mt-2 text-2xl font-bold tracking-tight xl:text-3xl">Lifetime</dd>
-      </div>
-      <div className="border-t border-border pt-4">
-        <dt className="text-sm font-medium text-ink-soft">Alea front heated seats</dt>
-        <dd className="m-0 mt-2 text-2xl font-bold tracking-tight xl:text-3xl">3 years <span className="text-base font-normal text-muted-foreground">or</span> 36,000 miles</dd>
-      </div>
-    </dl>
+    <section className="warranty-terms" aria-labelledby="warranty-title">
+      <h2 id="warranty-title"><WarrantyRibbonIcon size={22} />Warranties</h2>
+      <dl>
+        <div>
+          <dt>Global Express window tint</dt>
+          <dd>Lifetime</dd>
+        </div>
+        <div>
+          <dt>Alea front heated seats</dt>
+          <dd>3 years <span>or</span> <span className="whitespace-nowrap">36,000 miles</span></dd>
+        </div>
+      </dl>
+    </section>
   );
 }
 

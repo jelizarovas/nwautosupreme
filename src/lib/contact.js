@@ -8,6 +8,7 @@ export const BUSINESS = {
   email: "nwautosupreme@gmail.com",
   city: "Renton",
   region: "WA",
+  visitPolicy: "By appointment only",
   area: "Renton and Greater Seattle",
 };
 
@@ -17,3 +18,8 @@ export const MAILTO = "mailto:" + BUSINESS.email;
 
 export const smsWith = body => `${SMS}?body=${encodeURIComponent(body)}`;
 export const mailWith = (subject, body) => `${MAILTO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+// A scheduling request starts a conversation. Carlos confirms the appointment.
+const appointment = `Hi Carlos, I'd like to schedule an appointment at ${BUSINESS.name}. What dates do you have available?`;
+export const APPOINTMENT_SMS = smsWith(appointment);
+export const APPOINTMENT_EMAIL = mailWith("Appointment request", appointment);

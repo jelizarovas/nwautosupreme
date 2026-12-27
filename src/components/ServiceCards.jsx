@@ -3,6 +3,7 @@ import { Button } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
 import { Link } from "../lib/router.jsx";
 import { catalogue, itemById } from "../lib/catalogue.js";
+import { STYLING_ADDONS } from "../lib/pricing.js";
 import { useQuote } from "../lib/quote.jsx";
 import { linePrice, quoteDetails, serviceOptions } from "../lib/quote-details.js";
 import { QuoteBreakdown } from "./QuoteBreakdown.jsx";
@@ -17,9 +18,9 @@ import light from "./service-art/light.svg";
 import "./ServiceCards.css";
 
 const previews = {
-  "seats-upholstery": { art: seat, rates: [["Front heat", "item-05"], ["Factory match", "item-02"]] },
-  "window-tint": { art: glass, rates: [["Sedan", "item-10"], ["SUV", "item-11"]] },
-  "paint-protection-styling": { art: film, rates: [["XPEL partial front", "item-16"]] },
+  "seats-upholstery": { art: seat, target: "leather-preview", rates: [["Front heat", "item-05"], ["Factory match", "item-02"]] },
+  "window-tint": { art: glass, target: "tint-preview", rates: [["Sedan", "item-10"], ["SUV", "item-11"]] },
+  "paint-protection-styling": { art: film, target: "ppf-preview", rates: [["XPEL partial front", "item-16"]] },
   electronics: { art: radio, rates: [["Radio", "item-19"], ["Alarm & start", "item-21"]] },
   "convertible-tops": { art: roof, rates: [["Replacement", "item-09"]] },
   accessories: { art: light, rates: [["", "item-22"]] },
@@ -30,18 +31,25 @@ const services = catalogue.categories.map(category => ({
   options: serviceOptions(category),
 }));
 
-function ServiceOptions({ category, details, toggle, close, viewEstimate, onPreview }) {
+function ServiceOptions({ category, details, toggle, close, getQuote, onPreview }) {
   const { lines: selected, total, from, totalLabel } = details;
   const groupId = React.useId();
+  const [lastChoiceId, setLastChoiceId] = React.useState(null);
   const exclusive = category.options.filter(option => option.group);
   const active = exclusive.find(option => selected.some(line => line.id === option.id));
+  // Changing coverage replaces an estimate line in place, even if wheels were added later.
+  const latest = selected.find(line => line.id === lastChoiceId) ?? selected.findLast(line => line.category === category.id);
+  const target = STYLING_ADDONS.some(addon => addon.item === latest?.item) ? "wheels-preview" : previews[category.id]?.target;
   const control = option => (
     <label key={option.id} className="service-option">
       <input
         type={option.group ? "radio" : "checkbox"}
         name={option.group ? groupId : undefined}
         checked={selected.some(line => line.id === option.id)}
-        onChange={() => toggle(option)}
+        onChange={() => {
+          setLastChoiceId(option.id);
+          toggle(option);
+        }}
       />
       <span>{option.label}
         {option.variant && !option.label.toLowerCase().includes(option.variant.toLowerCase()) && <small>{option.variant}</small>}
@@ -73,33 +81,30 @@ function ServiceOptions({ category, details, toggle, close, viewEstimate, onPrev
           {category.route === "/contact" ? "Contact" : "Details"}
           <ChevronRightIcon size={16} aria-hidden="true" />
         </Link>
-        {["window-tint", "seats-upholstery", "paint-protection-styling"].includes(category.id) && (
-          <Link to="/#preview-title" className="inline-flex min-h-11 items-center font-semibold text-accent-ink"
-            onClick={() => { onPreview(category.id); close(); }}>Preview</Link>
+        {target && (
+          <Link to={`/#${target}`} className="inline-flex min-h-11 items-center font-semibold text-accent-ink"
+            onClick={() => onPreview(target)}>Preview</Link>
         )}
-        <Button label={selected.length ? "View estimate" : "Done"} emphasis="solid" size="lg" className="rounded-full" onPress={selected.length ? viewEstimate : close} />
+        <Button label={selected.length ? "Get a quote" : "Done"} emphasis="solid" size="lg" className="rounded-full" onPress={selected.length ? getQuote : close} />
       </div>
     </>
   );
 }
 
-export function ServiceCards({ onPreview }) {
+export function ServiceCards() {
   const { openQuote, lines: selected, add, remove, clear } = useQuote();
   const [current, setCurrent] = React.useState(null);
-  const estimate = React.useRef(null);
-  const review = React.useRef(false);
+  const returnFocus = React.useRef(null);
   const toggle = option => selected.some(line => line.id === option.id) ? remove(option.id) : add([option]);
   const close = () => setCurrent(null);
   const details = quoteDetails({ lines: selected });
-  function viewEstimate() {
-    review.current = true;
+  function showPreview(target) {
+    returnFocus.current = document.getElementById(target);
     close();
   }
-  function returnFocus() {
-    if (!review.current) return;
-    review.current = false;
-    estimate.current?.scrollIntoView({ block: "nearest" });
-    return estimate.current;
+  function getQuote() {
+    close();
+    openQuote({ returnFocus });
   }
 
   return (
@@ -115,7 +120,10 @@ export function ServiceCards({ onPreview }) {
               type="button"
               aria-haspopup="dialog"
               data-selected={count > 0 || undefined}
-              onClick={() => setCurrent(category)}
+              onClick={event => {
+                returnFocus.current = event.currentTarget;
+                setCurrent(category);
+              }}
             >
               {art && <ServiceArt className="service-art" src={art} />}
               <strong>{category.label}</strong>
@@ -137,7 +145,7 @@ export function ServiceCards({ onPreview }) {
         })}
       </div>
       {selected.length > 0 && (
-        <aside ref={estimate} tabIndex={-1} className="service-estimate tile" aria-label="Your estimate">
+        <aside className="service-estimate tile" aria-label="Your estimate">
           <QuoteBreakdown details={details} rolling onRemove={remove} />
           <div className="flex flex-wrap items-center justify-end gap-4">
             <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={clear}>Clear all</button>
@@ -148,8 +156,9 @@ export function ServiceCards({ onPreview }) {
           </div>
         </aside>
       )}
-      <OverlayDialog open={Boolean(current)} onOpenChange={open => { if (!open) close(); }} title={current?.label || "Services"} contentProps={{ style: { "--ov-width": "31rem" } }} toolbar bodyClassName="service-dialog-body" returnFocus={returnFocus}>
-        {current && <ServiceOptions onPreview={onPreview} category={current} details={details} toggle={toggle} close={close} viewEstimate={viewEstimate} />}
+      <OverlayDialog open={Boolean(current)} onOpenChange={open => { if (!open) close(); }} returnFocus={returnFocus}
+        title={current?.label || "Services"} contentProps={{ style: { "--ov-width": "31rem" } }} toolbar bodyClassName="service-dialog-body">
+        {current && <ServiceOptions onPreview={showPreview} category={current} details={details} toggle={toggle} close={close} getQuote={getQuote} />}
       </OverlayDialog>
     </div>
   );

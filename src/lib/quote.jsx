@@ -1,8 +1,8 @@
 import * as React from "react";
 import { catalogue } from "./catalogue.js";
 import { makeEstimate } from "./estimate.js";
-import { quoteSummary } from "./quote-details.js";
-import { SMS, smsWith } from "./contact.js";
+import { isBuildingFilmOnly, photoMessage } from "./quote-details.js";
+import { smsWith } from "./contact.js";
 
 const QuoteContext = React.createContext(null);
 const estimate = makeEstimate(catalogue);
@@ -13,7 +13,7 @@ function initialLines() {
   catch { return []; }
 }
 
-const emptyDraft = { channel: "text", vehicle: "", name: "", phone: "", notes: "" };
+const emptyDraft = { channel: "text", vehicle: "", name: "", phone: "", notes: "", windowNotes: "", requestAppointment: false };
 
 export function QuoteProvider({ children }) {
   const [request, setRequest] = React.useState(null);
@@ -34,9 +34,9 @@ export function QuoteProvider({ children }) {
     setLines([]);
     setDraft(emptyDraft);
   }
-  function openQuote({ category, picks, replace } = {}) {
+  function openQuote({ category, picks, replace, returnFocus } = {}) {
     if (picks) add(picks, replace);
-    setRequest({ category });
+    setRequest({ category, returnFocus });
   }
   return (
     <QuoteContext.Provider value={{
@@ -50,19 +50,16 @@ export function QuoteProvider({ children }) {
 
 export const useQuote = () => React.useContext(QuoteContext);
 
-// Both service-page actions should prepare the same estimate. Only a single-service
-// category has an unambiguous item. For other categories, let the customer choose.
+// Only preselect an item when the category offers a single service.
 export function useServiceRequest(category) {
   const { lines, draft, openQuote } = useQuote();
   const picks = category?.items.length === 1 ? category.items : [];
   const proposed = picks.length ? estimate.merge(lines, picks) : lines;
-  const vehicle = draft.vehicle.trim();
-  const message = proposed.length
-    ? quoteSummary({ lines: proposed, vehicle }, catalogue)
-    : `Hi Carlos, I'd like a quote${category ? " for " + category.label.toLowerCase() : ""}.${vehicle ? " I drive a " + vehicle + "." : ""}`;
+  const message = photoMessage({ lines: proposed, vehicle: draft.vehicle, category }, catalogue);
   return {
     startRequest: () => openQuote({ category: category?.id, picks: picks.length ? picks : undefined }),
     adding: proposed.length > lines.length,
-    photoLink: proposed.length || category || vehicle ? smsWith(message) : SMS,
+    building: isBuildingFilmOnly(proposed) && (!category || category.id === "window-tint"),
+    photoLink: smsWith(message),
   };
 }

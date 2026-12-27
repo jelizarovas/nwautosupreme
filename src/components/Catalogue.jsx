@@ -429,16 +429,18 @@ const galleryImages = import.meta.glob("../assets/studio/work/**/*.webp", { eage
 const photos = [
   { id: "item-01", title: "Diamond stitch", caption: "White diamond stitching on black Alea leather in a truck cab.", focus: "center 39%" },
   { id: "item-16", title: "Paint protection", caption: "Clear XPEL film going on the front end of an orange muscle car.", focus: "center 85%" },
+  { id: "item-12", title: "Front side tint", caption: "Tint on the driver and passenger windows of a dark SUV.", focus: "center 15%" },
   { id: "item-17", title: "Smoked tail lights", caption: "Gloss smoke film on the tail lights of a blue car.", focus: "center top" },
   { id: "item-08", title: "Contrast piping", caption: "Red piping follows the edges of the quilted navy seats.", focus: "center 80%" },
   { id: "item-07", title: "Custom bench", caption: "Diamond-quilted inserts and red piping on a navy bench seat." },
   { id: "item-18", title: "Wheel paint", caption: "Gloss black paint covers the spokes and the outer rims.", focus: "right center" },
-  { id: "item-12", title: "Front side tint", caption: "Tint on the driver and passenger windows of a dark SUV.", focus: "center 15%" },
   { id: "item-10", title: "Full window tint", caption: "Tinted side and rear windows on a black four-door coupe.", focus: "64% center" },
   { id: "item-11", title: "SUV tint", caption: "Dark side windows contrast with the white bodywork.", focus: "32% center" },
 ].map(photo => ({ ...photo, image: itemById(photo.id)?.image })).filter(photo => photo.image?.src);
 
-function WorkImage({ photo, thumbnail = false }) {
+export { photos as workPhotos };
+
+export function WorkImage({ photo, thumbnail = false }) {
   const { image, focus } = photo;
   const useSquare = thumbnail && image.width <= 2 * image.height;
   const filename = image.file.split("/").pop();
@@ -465,7 +467,7 @@ function GalleryCaption({ index, id, showTitle = false }) {
   );
 }
 
-export function WorkBento() {
+export function WorkBento({ ref }) {
   const [selected, setSelected] = React.useState(0);
   const captionId = React.useId();
   const viewer = React.useRef(null);
@@ -475,6 +477,14 @@ export function WorkBento() {
   const count = photos.length;
   const index = selected < count ? selected : 0;
   const active = photos[index];
+
+  // The homepage highlights open the same full-size viewer and photo sequence.
+  React.useImperativeHandle(ref, () => ({
+    openPhoto(number) {
+      setSelected(number);
+      viewer.current.showModal();
+    },
+  }), []);
 
   React.useEffect(() => {
     const row = strip.current;
