@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Button } from "@jel/ui";
 import { Link } from "../lib/router.jsx";
-import { useQuote } from "../lib/quote.jsx";
+import { useQuote, useServiceRequest } from "../lib/quote.jsx";
 import { categoryById } from "../lib/catalogue.js";
 import { serviceOptions } from "../lib/quote-details.js";
 import { PAIRS } from "../lib/before-after-pairs.js";
@@ -11,25 +11,17 @@ import { LeatherBuilder } from "../components/LeatherBuilder.jsx";
 import { BeforeAfterSlider } from "../components/BeforeAfter.jsx";
 import { ServiceCards } from "../components/ServiceCards.jsx";
 import { WorkBento } from "../components/Catalogue.jsx";
-import { BrandStrip, CallBand, Faq } from "../components/Blocks.jsx";
-import { DashVents, FenderFlare, FritDivider, SeamSection, StitchSeam, WeatherStrip } from "../components/Dividers.jsx";
-import { ChevronRightIcon } from "../icons/automotive-icons.jsx";
+import { BrandStrip, CallBand, Faq, Promises } from "../components/Blocks.jsx";
+import { BUSINESS } from "../lib/contact.js";
+import { ChevronRightIcon, MapPinIcon, MessageIcon } from "../icons/automotive-icons.jsx";
 import heroAfter from "../assets/studio/hero-after.webp";
 import heroAfterMobile from "../assets/studio/hero-after-mobile.webp";
 import heroBefore from "../assets/studio/hero-before.webp";
 import heroBeforeMobile from "../assets/studio/hero-before-mobile.webp";
-import dashboardDark from "../assets/textures/dashboard-dark.webp";
-import dashboardLight from "../assets/textures/dashboard-light.webp";
-import { useTheme } from "../lib/theme.jsx";
 import { PpfEstimator } from "../components/PpfEstimator.jsx";
-
-function DashboardTexture({ dark = false }) {
-  const { mode } = useTheme();
-  return (
-    <img className="dashboard-texture" src={dark || mode === "dark" ? dashboardDark : dashboardLight}
-      width={896} height={504} alt="" loading="lazy" decoding="async" />
-  );
-}
+import seatDetail from "../assets/studio/work/thumbs/alea-leather-custom-diamond-stitch-seats.webp";
+import tintedSUV from "../assets/studio/work/thumbs/window-tint-full-suv.webp";
+import tailLight from "../assets/studio/work/thumbs/xpel-smoked-tail-lights.webp";
 
 function PriceBookLink() {
   return (
@@ -51,6 +43,7 @@ function HeroComparison() {
         <source media="(max-width: 600px)" srcSet={heroBeforeMobile} />
         <img src={heroBefore} width={1248} height={832} fetchPriority="low" decoding="async" alt="" />
       </picture>
+      <span className="preview-note">Simulated preview</span>
       <fieldset className="hero-switch">
         <legend className="sr-only">Preview seat, tint and wheel upgrades</legend>
         <input className="sr-only" type="radio" name="hero-view" id="hero-before" />
@@ -73,12 +66,12 @@ const finishes = [
 }));
 
 function StylingStudio() {
-  const { openQuote } = useQuote();
+  const { openQuote, lines } = useQuote();
   const [active, setActive] = React.useState(finishes[0]);
   const { pair, line, scope } = active;
   return (
     <section aria-labelledby="wheels-title" className="surface-bodywork">
-      <div className="wrap relative z-[1] grid items-center gap-5 pb-12 pt-16 lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.35fr)] lg:gap-x-14 lg:gap-y-7 lg:py-20">
+      <div className="wrap relative z-[1] grid items-center gap-5 py-8 lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.35fr)] lg:gap-x-14 lg:gap-y-7 lg:py-12">
         <div className="flex flex-col gap-5 lg:self-end lg:gap-7">
           <SectionHead id="wheels-title" title="Wheels & tail lights" />
           <fieldset className="finish-picker">
@@ -99,22 +92,77 @@ function StylingStudio() {
             <Price amount={line.price} from={line.from} className="text-3xl sm:text-4xl" live />
             <span className="text-sm text-ink-soft">{scope}</span>
           </div>
-          <Button label="Get a quote" emphasis="solid" size="lg" className="rounded-full" onPress={() => openQuote({
-            service: line.label, lines: [{ ...line, label: `${active.finish} ${pair.label.toLowerCase()}: ${scope}` }],
-          })} />
+          <Button label={lines.some(entry => entry.id === line.id) ? "View estimate" : "Add to estimate"}
+              emphasis="solid" size="lg" className="rounded-full" onPress={() => openQuote({ picks: [line] })} />
         </div>
       </div>
     </section>
   );
 }
 
+const previews = [
+  ["window-tint", "Window tint"],
+  ["seats-upholstery", "Leather & heat"],
+  ["paint-protection-styling", "Paint protection"],
+  ["styling", "Wheels & lights"],
+];
+
+function UpgradePreviews({ current, onChange }) {
+  return (
+    <section className="preview-shop" aria-labelledby="preview-title">
+      <div className="wrap preview-nav">
+        <SectionHead id="preview-title" title="Preview an upgrade" />
+        <fieldset>
+          <legend className="sr-only">Choose an upgrade to preview</legend>
+          {previews.map(([id, name]) => (
+            <label key={id}>
+              <input type="radio" className="sr-only" name="studio" checked={current === id} onChange={() => onChange(id)} />
+              {name}
+            </label>
+          ))}
+        </fieldset>
+      </div>
+      <div hidden={current !== "window-tint"}>
+        <section aria-labelledby="tint-sim-title" className="studio-dark surface-glass">
+          <div className="wrap relative z-[1] pb-9 pt-7 md:pt-32">
+            <TintSimulator headingId="tint-sim-title" heading="Window tint" />
+          </div>
+        </section>
+      </div>
+      <div hidden={current !== "seats-upholstery"}>
+        <section aria-labelledby="leather-title" className="studio-dark surface-dash relative overflow-x-clip py-10">
+          <div className="wrap">
+            <SectionHead id="leather-title" title="Leather & heated seats" className="mb-6" />
+            <LeatherBuilder />
+          </div>
+        </section>
+      </div>
+      <div hidden={current !== "paint-protection-styling"}>
+        <section aria-labelledby="ppf-title" className="wrap py-8">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <SectionHead id="ppf-title" title="XPEL paint protection" />
+            <Link to="/services/paint-protection" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent-ink hover:underline">
+              Service details <ChevronRightIcon size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <PpfEstimator home />
+        </section>
+      </div>
+      <div hidden={current !== "styling"}><StylingStudio /></div>
+    </section>
+  );
+}
+
 export function Home() {
-  const { openQuote } = useQuote();
+  const [preview, setPreview] = React.useState("window-tint");
+  const { lines } = useQuote();
+  const { photoLink, startRequest } = useServiceRequest();
   return (
     <>
       <section id="hero" aria-labelledby="hero-title" className="studio-dark relative overflow-hidden">
         <div className="hero-layout wrap">
           <div className="hero-copy relative flex flex-col items-start">
+            <Link to="/contact" className="hero-location"><MapPinIcon size={17} aria-hidden="true" /> {BUSINESS.city}, {BUSINESS.region}</Link>
             <h1 id="hero-title" className="m-0 text-white">
               The options <br />you wish came <br /><span>standard.</span>
             </h1>
@@ -122,68 +170,47 @@ export function Home() {
               Keep your car. Trade the cloth for heated leather, tint the glass or add remote start.
             </p>
             <div className="hero-actions mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 sm:gap-x-7">
-              <Button label="Get a quote" emphasis="solid" size="lg" className="rounded-full" onPress={() => openQuote()} />
-              <Link to="/#services-title" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-white no-underline hover:underline sm:text-base">
-                See prices <ChevronRightIcon size={16} aria-hidden="true" />
-              </Link>
+              {lines.length ? (
+                <Button label="Get a quote" onPress={startRequest} emphasis="solid" size="lg" className="rounded-full" />
+              ) : (
+                <Button as={Link} to="/#services-title" label="See prices" emphasis="solid" size="lg" className="rounded-full" />
+              )}
+              <a href={photoLink} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white hover:underline sm:text-base">
+                <MessageIcon size={18} aria-hidden="true" /> Text Carlos
+              </a>
             </div>
           </div>
           <HeroComparison />
         </div>
       </section>
 
-      <BrandStrip />
-
+      <div className="shop-intro">
+        <div className="wrap">
+          <p><strong>Installed in {BUSINESS.city}</strong>Talk with {BUSINESS.owner} about fit, pricing and scheduling.</p>
+          <Link to="/#featured-title">
+            <span className="work-samples" aria-hidden="true">
+              {[seatDetail, tailLight, tintedSUV].map(src => <img key={src} alt="" src={src} width="58" height="48" />)}
+            </span>
+            See our work <ChevronRightIcon size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
       <section aria-labelledby="services-title">
-        <div className="wrap pb-20 pt-12 lg:pb-28 lg:pt-20">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <div className="wrap py-10 lg:py-14">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <SectionHead id="services-title" title="What we install" />
             <PriceBookLink />
           </div>
-          <ServiceCards />
+          <p className="mb-6 text-ink-soft">Choose services to build one itemized estimate.</p>
+          <ServiceCards onPreview={setPreview} />
         </div>
       </section>
-      {/* 1. Window tint: smoked-glass studio, rearview mirror mounted in front of the ceramic frit dots */}
-      <section aria-labelledby="tint-sim-title" className="studio-dark surface-glass">
-        <FritDivider flip className="divider-frit-inset" />
-        <div className="wrap relative z-[1] pb-16 pt-24 md:pb-24 md:pt-36 lg:pt-44">
-          <TintSimulator headingId="tint-sim-title" heading="Window tint" />
-        </div>
+      <UpgradePreviews current={preview} onChange={setPreview} />
+      <section aria-labelledby="featured-title" className="wrap py-12 lg:py-16">
+        <WorkBento />
       </section>
-      <WeatherStrip from={null} to="base" />
-
-      <StylingStudio />
-      <section aria-labelledby="ppf-title" className="wrap pb-20 lg:pb-28">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-12 lg:pt-16">
-          <SectionHead id="ppf-title" title="XPEL paint protection" />
-          <Link to="/services/paint-protection" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent-ink no-underline hover:underline">
-            Service details <ChevronRightIcon size={16} aria-hidden="true" />
-          </Link>
-        </div>
-        <PpfEstimator home />
-      </section>
-      <FenderFlare from="base" to="dash" />
-      <StitchSeam straight rows="bottom" overlap="bottom" />
-
-      {/* 3. Interior: dark soft-touch dashboard section after the light wheels section */}
-      <section aria-labelledby="leather-title" className="studio-dark surface-dash relative overflow-x-clip pb-24 pt-14 lg:pb-28 lg:pt-20">
-        <DashboardTexture dark />
-        <DashVents />
-        <div className="wrap">
-          <SectionHead id="leather-title" title="Leather & heated seats" className="mb-6" />
-          <LeatherBuilder />
-        </div>
-      </section>
-      <StitchSeam flip rows="bottom" overlap="top" />
-
-      {/* Selected work: light dash pebble grain clipped directly to the wavy stitch seam */}
-      <SeamSection flip aria-labelledby="featured-title" className="surface-dash-light pb-12 pt-28 lg:pb-20 lg:pt-32">
-        <DashboardTexture />
-        <div className="wrap">
-          <WorkBento />
-        </div>
-      </SeamSection>
-
+      <BrandStrip />
+      <section aria-label="Warranties" className="wrap pt-10"><Promises /></section>
       <Faq topic="home" />
       <CallBand />
     </>

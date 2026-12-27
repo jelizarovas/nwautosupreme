@@ -13,10 +13,15 @@ const ADDON_ICONS = { tails: GaugeSparkIcon, wheels: WheelRimIcon };
 const PACKAGES = PPF_COVERAGE.map(entry => ppfQuote(catalogue, { coverage: entry.id }));
 
 export function PpfEstimator({ home = false }) {
-  const { openQuote } = useQuote();
+  const { openQuote, lines } = useQuote();
+  const saved = lines.find(line => line.item === "item-16");
+  const savedAddons = STYLING_ADDONS.filter(option => lines.some(line => line.item === option.item)).map(option => option.id).join(",");
   const group = React.useId();
-  const [coverage, setCoverage] = React.useState("partial");
-  const [addons, setAddons] = React.useState([]);
+  const initial = saved?.id === "item-16-1" ? "full" : "partial";
+  const [coverage, setCoverage] = React.useState(initial);
+  const [addons, setAddons] = React.useState(savedAddons.split(",").filter(Boolean));
+  React.useEffect(() => setCoverage(initial), [initial, saved?.id]);
+  React.useEffect(() => setAddons(savedAddons.split(",").filter(Boolean)), [savedAddons]);
   const quote = ppfQuote(catalogue, { coverage, addons: home ? [] : addons });
   const toggle = id => setAddons(list => (list.includes(id) ? list.filter(entry => entry !== id) : [...list, id]));
 
@@ -70,11 +75,14 @@ export function PpfEstimator({ home = false }) {
               <span className="text-sm text-muted-foreground">{quote.lines.map(line => line.label).join(" + ")}</span>
             </div>
             <Button
-              label="Get a quote"
+              label={saved ? "Update estimate" : "Add to estimate"}
               emphasis="solid"
               size="lg"
               className="rounded-full"
-              onPress={() => openQuote({ service: quote.service, notes: "", lines: quote.lines, total: quote.total, from: quote.from })}
+              onPress={() => openQuote({
+                picks: quote.lines.map(entry => ({ id: entry.item === "item-16" ? `item-16-${entry.option ?? 0}` : entry.item })),
+                replace: home ? [] : STYLING_ADDONS.map(option => option.item),
+              })}
             />
           </div>
         </div>

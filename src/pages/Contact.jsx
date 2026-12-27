@@ -17,15 +17,19 @@ export function Contact() {
   const { openQuote } = useQuote();
   return (
     <>
-      <section aria-labelledby="contact-title" className="wrap pb-16 pt-8 lg:pb-24 lg:pt-14">
+      <section aria-labelledby="contact-title" className="wrap pb-16 pt-8 lg:pb-16 lg:pt-14">
         <div className="flex flex-col gap-6">
-          <SectionHead as="h1" id="contact-title" title="Contact our Renton shop" lede="Tell us what you drive and what you’d like to change." />
+          <SectionHead as="h1" id="contact-title" title={`Contact our ${BUSINESS.city} shop`} lede={`Tell ${BUSINESS.owner} what you’d like to change. Include your vehicle’s year, make and model so he can check the fit.`} />
+          <div className="visit-info">
+            <h2>Planning a visit to {BUSINESS.city}, {BUSINESS.region}?</h2>
+            <p><a href={TEL} className="underline">Call</a> or <a href={SMS} className="underline">text Carlos</a> for directions, current hours and a drop-off time. Ask when your vehicle will be ready.</p>
+          </div>
           <div className="flex flex-col gap-2">
-            <Button label="Get a quote" emphasis="solid" size="lg" className="w-fit rounded-full" onPress={() => openQuote()} />
+            <Button label="Build my estimate" emphasis="solid" size="lg" className="w-fit rounded-full" onPress={() => openQuote()} />
             <p className="m-0 text-sm text-muted-foreground">Prepare a request to send by text or email.</p>
           </div>
         </div>
-        <div className="mt-12 grid gap-5 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 lg:grid-cols-3">
           {WAYS.map(way => (
             <div key={way.title} className="tile-tonal flex flex-col gap-3 p-6">
               <IconBubble icon={way.icon} />

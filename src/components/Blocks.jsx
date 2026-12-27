@@ -1,10 +1,9 @@
 import * as React from "react";
 import { Button } from "@jel/ui";
-import { SMS, smsWith } from "../lib/contact.js";
-import { useQuote } from "../lib/quote.jsx";
+import { useQuote, useServiceRequest } from "../lib/quote.jsx";
 import { faqFor } from "../data/faq.js";
 import { SectionHead } from "./ui.jsx";
-import { ChevronRightIcon, MessageIcon, PauseIcon, PlayIcon } from "../icons/automotive-icons.jsx";
+import { ChevronRightIcon, MessageIcon } from "../icons/automotive-icons.jsx";
 import "./CallBand.css";
 
 export function Faq({ topic, title = "Common questions", className }) {
@@ -32,21 +31,28 @@ export function Faq({ topic, title = "Common questions", className }) {
   );
 }
 
-export function CallBand() {
-  const { openQuote } = useQuote();
+const PHOTO_TIPS = {
+  "convertible-tops": "Show the whole top with the roof up, then add a close-up of the area you want replaced.",
+  electronics: "For a radio upgrade, include a photo of your dashboard. For remote start, tell Carlos your trim level.",
+  "seats-upholstery": "Include a photo of your seats and a close-up of any worn stitching or torn upholstery.",
+  "window-tint": "Tell Carlos which windows you want tinted and whether the glass already has film.",
+  "paint-protection-styling": "Show the panels, wheels or lights you want to change.",
+};
+
+export function CallBand({ category }) {
+  const { draft, setDraft } = useQuote();
+  const { startRequest, photoLink } = useServiceRequest(category);
+  const { vehicle } = draft;
   const vehicleId = React.useId();
-  const [vehicle, setVehicle] = React.useState("");
-  const photoLink = vehicle.trim() ? smsWith(`Hi Carlos, I'd like a quote for my ${vehicle.trim()}.`) : SMS;
   const startQuote = event => {
     event.preventDefault();
-    openQuote({ vehicle: vehicle.trim() });
-    setVehicle("");
+    startRequest();
   };
 
   return (
     <section aria-labelledby="call-band-title" className="studio-dark">
       <div className="wrap call-band py-10 lg:py-16">
-        <SectionHead id="call-band-title" title="What do you drive?" lede="A photo of your seats, glass or paint helps us see the details." />
+        <SectionHead id="call-band-title" title="What do you drive?" lede={PHOTO_TIPS[category?.id] ?? "A photo of your seats, glass or paint helps us see the details."} />
         <form aria-labelledby="call-band-title" onSubmit={startQuote}>
           <label htmlFor={vehicleId} className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
             Year, make and model <span className="font-normal text-muted-foreground">Optional for now</span>
@@ -57,7 +63,7 @@ export function CallBand() {
                 <path d="m5 12 2.4-5A2 2 0 0 1 9.2 6h9.6a2 2 0 0 1 1.8 1L23 12m-18 0h18l2 3v5H3v-5l2-3Zm0 0-2-1m20 1 2-1M6 16l3 .5m13-.5-3 .5M5 20v2h3v-2m12 0v2h3v-2" />
               </svg>
               <input id={vehicleId} name="vehicle" type="text" autoComplete="off" enterKeyHint="next" placeholder="2021 Toyota Tacoma"
-                value={vehicle} onChange={event => setVehicle(event.target.value)} />
+                value={vehicle} onChange={event => setDraft({ ...draft, vehicle: event.target.value })} />
             </div>
             <div className="call-band-actions">
               <Button type="submit" label="Get a quote" emphasis="solid" size="lg" className="rounded-full" />
@@ -87,40 +93,11 @@ export function Promises() {
 
 const BRANDS = ["Alea Leather", "Global Window Films", "XPEL", "Kenwood", "JVC", "Boss", "AudioControl", "Soundstream"];
 
-// Full-bleed dark brand ticker with thick bold scrolling letters. Pauses on hover and offscreen; static under reduced motion.
 export function BrandStrip() {
-  const ref = React.useRef(null);
-  const [offscreen, setOffscreen] = React.useState(false);
-  const [paused, setPaused] = React.useState(false);
-
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof window === "undefined" || !("IntersectionObserver" in window)) return undefined;
-    const io = new IntersectionObserver(
-      entries => setOffscreen(!entries[0]?.isIntersecting),
-      { rootMargin: "100px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <section ref={ref} aria-label="Brands we install" className="brand-ribbon" data-paused={paused || offscreen ? "" : undefined}>
-      <div className="brand-control">
-        <Button label={paused ? "Resume scrolling brands" : "Pause scrolling brands"} icon={paused ? PlayIcon : PauseIcon} hitArea="touch" onPress={() => setPaused(value => !value)} />
-      </div>
-      <div className="brand-ribbon-track">
-        {[0, 1].map(copy => (
-          <ul key={copy} aria-hidden={copy === 1 || undefined} className="brand-ribbon-list">
-            {BRANDS.map(brand => (
-              <li key={`${copy}-${brand}`} className="brand-ribbon-item">
-                <span>{brand}</span>
-                <span className="brand-ribbon-dot" aria-hidden="true" />
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
+    <section className="wrap brand-list" aria-label="Brands we install">
+      <span>Brands we install</span>
+      <ul>{BRANDS.map(brand => <li key={brand}>{brand}</li>)}</ul>
     </section>
   );
 }

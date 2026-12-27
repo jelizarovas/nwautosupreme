@@ -59,9 +59,16 @@ function SeatElement() {
 }
 
 export function LeatherBuilder() {
-  const { openQuote } = useQuote();
-  const [tier, setTier] = React.useState("diamond");
-  const [addons, setAddons] = React.useState(["front"]);
+  const { openQuote, lines } = useQuote();
+  const cover = LEATHER_TIERS.find(option => lines.some(line => line.item === option.item));
+  const heat = HEAT_ADDONS.filter(option => lines.some(line => line.item === option.item)).map(option => option.id).join(",");
+  const initial = cover?.id ?? (heat ? "existing" : "factory");
+  const [tier, setTier] = React.useState(initial);
+  const [addons, setAddons] = React.useState(heat.split(",").filter(Boolean));
+  React.useEffect(() => {
+    setTier(initial);
+    setAddons(heat.split(",").filter(Boolean));
+  }, [initial, cover?.id, heat]);
   const finishName = React.useId();
   const finish = LEATHER_FINISH_SLIDES.find(slide => slide.id === tier);
   const quote = leatherQuote(catalogue, { tier, addons });
@@ -70,13 +77,18 @@ export function LeatherBuilder() {
   const screenChin = (
     <span className="dash-status">
       <LeatherStitchIcon size={18} />
-      {finish.label}
+      {finish?.label}
     </span>
   );
 
   return (
     <div className="grid items-center gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10">
-      <BeforeAfterSlider
+      {!finish ? (
+        <figure className="dash-screen-frame heat-only">
+          <img src={LEATHER_PAIR.before.src} alt="A cloth interior with the original upholstery" loading="lazy" width="1344" height="756" />
+          <figcaption>Heat goes under your existing upholstery.</figcaption>
+        </figure>
+      ) : <BeforeAfterSlider
         pair={LEATHER_PAIR}
         afterSlides={LEATHER_FINISH_SLIDES}
         afterId={tier}
@@ -84,7 +96,7 @@ export function LeatherBuilder() {
         hideCaption
         chin={screenChin}
         className="dash-screen-frame"
-      />
+      />}
 
       <div className="dash-controls flex min-w-0 flex-col gap-4 lg:gap-5">
         <fieldset className="min-w-0">
@@ -107,7 +119,14 @@ export function LeatherBuilder() {
               );
             })}
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">{finish.scope}</p>
+          <label className="heat-choice">
+            <input type="radio" name={finishName} value="existing" checked={!finish} onChange={() => {
+              setTier("existing");
+              if (!addons.length) setAddons(["front"]);
+            }} />
+            Keep my upholstery (heat only)
+          </label>
+          {finish && <p className="mt-1 text-sm text-muted-foreground">{finish.scope}</p>}
         </fieldset>
 
         <fieldset className="min-w-0">
@@ -141,15 +160,19 @@ export function LeatherBuilder() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <div className="flex flex-[1_1_12rem] flex-col gap-1">
-            <Price amount={quote.total} from={quote.from} reserveFrom className="text-4xl sm:text-5xl" live />
+            {quote.lines.length ? <Price amount={quote.total} from={quote.from} className="text-4xl sm:text-5xl" live /> : <strong>Choose front or rear heat</strong>}
             <span className="text-sm text-muted-foreground">{quote.lines.map(line => line.label).join(" + ")}</span>
           </div>
           <Button
-            label="Get a quote"
+            label={cover || heat ? "Update estimate" : "Add to estimate"}
+            disabled={!quote.lines.length}
             emphasis="solid"
             size="lg"
             className="rounded-full"
-            onPress={() => openQuote({ service: quote.service, notes: "", lines: quote.lines, total: quote.total, from: quote.from })}
+            onPress={() => openQuote({
+              picks: quote.lines.map(line => ({ id: line.item })),
+              replace: [...LEATHER_TIERS, ...HEAT_ADDONS].map(option => option.item),
+            })}
           />
         </div>
       </div>

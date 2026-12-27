@@ -2,12 +2,14 @@ import * as React from "react";
 import { linePrice } from "../lib/quote-details.js";
 import { Price } from "./ui.jsx";
 
-export function QuoteBreakdown({ details, rolling = false }) {
+export function QuoteBreakdown({ details, rolling = false, onRemove }) {
   const { priced, custom, total, from, totalLabel } = details;
   const row = line => (
     <div key={line.id || line.label}>
       <dt>{line.label}</dt>
-      <dd>{linePrice(line)}</dd>
+      <dd>{linePrice(line)}
+        {onRemove && <button type="button" className="remove-line" aria-label={`Remove ${line.label}`} onClick={() => onRemove(line.id)}>Remove</button>}
+      </dd>
     </div>
   );
   return (

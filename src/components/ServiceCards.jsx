@@ -4,8 +4,9 @@ import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
 import { Link } from "../lib/router.jsx";
 import { catalogue, itemById } from "../lib/catalogue.js";
 import { useQuote } from "../lib/quote.jsx";
-import { linePrice, quoteDetails, serviceOptions, toggleOption } from "../lib/quote-details.js";
+import { linePrice, quoteDetails, serviceOptions } from "../lib/quote-details.js";
 import { QuoteBreakdown } from "./QuoteBreakdown.jsx";
+import { ServiceArt } from "./ui.jsx";
 import { CheckIcon, ChevronRightIcon } from "../icons/automotive-icons.jsx";
 import seat from "./service-art/seat.svg";
 import glass from "./service-art/glass.svg";
@@ -24,22 +25,27 @@ const previews = {
   accessories: { art: light, rates: [["", "item-22"]] },
 };
 
-const services = catalogue.categories.map(category => ({ ...category, options: serviceOptions(category) }));
+const services = catalogue.categories.map(category => ({
+  ...category,
+  options: serviceOptions(category),
+}));
 
-function ServiceOptions({ category, details, toggle, close, viewEstimate }) {
+function ServiceOptions({ category, details, toggle, close, viewEstimate, onPreview }) {
   const { lines: selected, total, from, totalLabel } = details;
   const groupId = React.useId();
   const exclusive = category.options.filter(option => option.group);
-  const active = exclusive.find(option => selected.includes(option));
+  const active = exclusive.find(option => selected.some(line => line.id === option.id));
   const control = option => (
     <label key={option.id} className="service-option">
       <input
         type={option.group ? "radio" : "checkbox"}
         name={option.group ? groupId : undefined}
-        checked={selected.includes(option)}
+        checked={selected.some(line => line.id === option.id)}
         onChange={() => toggle(option)}
       />
-      <span>{option.label}</span>
+      <span>{option.label}
+        {option.variant && !option.label.toLowerCase().includes(option.variant.toLowerCase()) && <small>{option.variant}</small>}
+      </span>
       <strong>{linePrice(option)}</strong>
     </label>
   );
@@ -67,19 +73,22 @@ function ServiceOptions({ category, details, toggle, close, viewEstimate }) {
           {category.route === "/contact" ? "Contact" : "Details"}
           <ChevronRightIcon size={16} aria-hidden="true" />
         </Link>
+        {["window-tint", "seats-upholstery", "paint-protection-styling"].includes(category.id) && (
+          <Link to="/#preview-title" className="inline-flex min-h-11 items-center font-semibold text-accent-ink"
+            onClick={() => { onPreview(category.id); close(); }}>Preview</Link>
+        )}
         <Button label={selected.length ? "View estimate" : "Done"} emphasis="solid" size="lg" className="rounded-full" onPress={selected.length ? viewEstimate : close} />
       </div>
     </>
   );
 }
 
-export function ServiceCards() {
-  const { openQuote } = useQuote();
-  const [selected, setSelected] = React.useState([]);
+export function ServiceCards({ onPreview }) {
+  const { openQuote, lines: selected, add, remove, clear } = useQuote();
   const [current, setCurrent] = React.useState(null);
   const estimate = React.useRef(null);
   const review = React.useRef(false);
-  const toggle = option => setSelected(previous => toggleOption(previous, option));
+  const toggle = option => selected.some(line => line.id === option.id) ? remove(option.id) : add([option]);
   const close = () => setCurrent(null);
   const details = quoteDetails({ lines: selected });
   function viewEstimate() {
@@ -98,7 +107,7 @@ export function ServiceCards() {
       <div className="service-cards">
         {services.map(category => {
           const { art, rates } = previews[category.id] ?? {};
-          const count = category.options.filter(option => selected.includes(option)).length;
+          const count = category.options.filter(option => selected.some(line => line.id === option.id)).length;
           return (
             <button
               key={category.id}
@@ -108,7 +117,7 @@ export function ServiceCards() {
               data-selected={count > 0 || undefined}
               onClick={() => setCurrent(category)}
             >
-              {art && <img className="service-art" src={art} width="160" height="124" alt="" />}
+              {art && <ServiceArt className="service-art" src={art} />}
               <strong>{category.label}</strong>
               <span className="text-ink-soft">{category.blurb}</span>
               <span className="service-rate">
@@ -129,18 +138,18 @@ export function ServiceCards() {
       </div>
       {selected.length > 0 && (
         <aside ref={estimate} tabIndex={-1} className="service-estimate tile" aria-label="Your estimate">
-          <QuoteBreakdown details={details} rolling />
+          <QuoteBreakdown details={details} rolling onRemove={remove} />
           <div className="flex flex-wrap items-center justify-end gap-4">
-            <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={() => setSelected([])}>Clear all</button>
+            <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={clear}>Clear all</button>
             <Button
               label="Get a quote" emphasis="solid" size="lg" className="rounded-full"
-              onPress={() => openQuote({ service: "Selected services", lines: selected, total: details.total, from: details.from })}
+              onPress={() => openQuote()}
             />
           </div>
         </aside>
       )}
-      <OverlayDialog open={Boolean(current)} onOpenChange={open => { if (!open) close(); }} title={current?.label || "Services"} toolbar bodyClassName="service-dialog-body" returnFocus={returnFocus}>
-        {current && <ServiceOptions category={current} details={details} toggle={toggle} close={close} viewEstimate={viewEstimate} />}
+      <OverlayDialog open={Boolean(current)} onOpenChange={open => { if (!open) close(); }} title={current?.label || "Services"} contentProps={{ style: { "--ov-width": "31rem" } }} toolbar bodyClassName="service-dialog-body" returnFocus={returnFocus}>
+        {current && <ServiceOptions onPreview={onPreview} category={current} details={details} toggle={toggle} close={close} viewEstimate={viewEstimate} />}
       </OverlayDialog>
     </div>
   );

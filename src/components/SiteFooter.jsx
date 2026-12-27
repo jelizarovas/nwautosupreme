@@ -14,6 +14,7 @@ export function SiteFooter() {
         <div className="col-span-full flex flex-col gap-3 md:col-span-1">
           <Link to="/" className="w-fit" aria-label="NW Auto Supreme home"><Logo compact className="h-16" /></Link>
           <p className="flex items-center gap-2 font-semibold"><MapPinIcon size={18} aria-hidden="true" />{BUSINESS.city}, {BUSINESS.region}</p>
+          <p className="max-w-xs text-sm text-ink-soft">Call or text Carlos for directions and to arrange a drop-off time before you visit.</p>
           <nav aria-label="Contact" className="flex flex-col">
             <div className="flex items-center gap-3">
               <a href={TEL} className={LINK}>{BUSINESS.phone}</a>
@@ -29,6 +30,7 @@ export function SiteFooter() {
         <nav aria-label="Footer" className="flex flex-col">
           <h2 className="eyebrow m-0 mb-1">Shop</h2>
           <Link to="/price-book" className={LINK}>Price book</Link>
+          <Link to="/#featured-title" className={LINK}>Selected work</Link>
           <Link to="/contact" className={LINK}>Contact</Link>
         </nav>
       </div>

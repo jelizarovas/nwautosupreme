@@ -1,26 +1,40 @@
 import * as React from "react";
-import "@fontsource/permanent-marker/latin-400.css";
 import "./WorkGallery.css";
+import "./PriceBook.css";
 import { Badge, Button, cn } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
 import { useQuote } from "../lib/quote.jsx";
 import { itemById } from "../lib/catalogue.js";
-import { SectionHead } from "./ui.jsx";
+import { SectionHead, ServiceArt } from "./ui.jsx";
 import {
-  AccessoriesIcon, CarAudioIcon, ChevronRightIcon, CloseIcon, ConvertibleTopIcon, ExpandIcon, LeatherStitchIcon, PhoneIcon, ShieldPpfIcon, SlidersIcon,
+  AccessoriesIcon, CarAudioIcon, ChevronRightIcon, CloseIcon, ConvertibleTopIcon, ExpandIcon, HeatedSeatIcon,
+  LeatherStitchIcon, PhoneIcon, RemoteStartIcon, ShieldPpfIcon, SlidersIcon, SunUvIcon,
   WarrantyRibbonIcon, WindowTintIcon,
 } from "../icons/automotive-icons.jsx";
 import { TEL } from "../lib/contact.js";
+import workCustomLeather from "../assets/studio/work/alea-leather-custom-diamond-stitch-seats.webp";
+import workOldSchoolBench from "../assets/studio/work/custom-upholstery-old-school-bench-seat.webp";
+import workSedanTint from "../assets/studio/work/window-tint-full-sedan.webp";
+import workSuvTint from "../assets/studio/work/window-tint-full-suv.webp";
+import workFrontSideTint from "../assets/studio/work/window-tint-front-side-windows.webp";
+import workXpelFront from "../assets/studio/work/xpel-paint-protection-front-end.webp";
+import workSmokedTails from "../assets/studio/work/xpel-smoked-tail-lights.webp";
+import workPaintedWheels from "../assets/studio/work/painted-black-wheels.webp";
+import studioFactoryLeather from "../assets/studio/leather-factory-after.webp";
+import studioOemLeather from "../assets/studio/leather-oem-after.webp";
+import studioSedanTint from "../assets/studio/tint-after.webp";
+import studioSuvBase from "../assets/studio/tint-suv-before.webp";
+import studioSuvMask from "../assets/studio/tint-suv-window-mask.png";
+import studioSmokedTails from "../assets/studio/taillight-after.webp";
+import studioBlackWheels from "../assets/studio/wheel-after.webp";
+import seatArt from "./service-art/seat.svg";
+import glassArt from "./service-art/glass.svg";
+import filmArt from "./service-art/film.svg";
+import radioArt from "./service-art/radio.svg";
+import roofArt from "./service-art/roof.svg";
+import lightArt from "./service-art/light.svg";
 
-function Photo({ image, className }) {
-  return (
-    <div className={cn("photo-frame", className)} data-fit={image.fit} style={{ "--photo": `url("${image.src}")` }}>
-      <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" style={{ objectPosition: image.focus }} />
-    </div>
-  );
-}
-
-// Category icons for cards and tabs without a photo.
+// Category icons for tabs and compact price-list rows.
 export const CATEGORY_ICONS = {
   "seats-upholstery": LeatherStitchIcon,
   "window-tint": WindowTintIcon,
@@ -30,98 +44,351 @@ export const CATEGORY_ICONS = {
   accessories: AccessoriesIcon,
 };
 
-// The whole card opens the details: the title's button stretches over it. Quote sits above that layer.
+const CATEGORY_ART = {
+  "seats-upholstery": seatArt,
+  "window-tint": glassArt,
+  "paint-protection-styling": filmArt,
+  electronics: radioArt,
+  "convertible-tops": roofArt,
+  accessories: lightArt,
+};
+
+// Cards use restored shop photos or labelled studio previews. In details, use
+// the uncropped shop photo if one was selected for this particular service.
+const preview = (src, alt) => ({ kind: "preview", src, alt, width: 1344, height: 756 });
+const ITEM_MEDIA = {
+  "item-01": { shop: workCustomLeather, focus: "center 36%" },
+  "item-02": { shop: itemById("item-02").image?.src, preview: preview(studioFactoryLeather, "Factory-match leather front seats") },
+  "item-03": { preview: preview(studioOemLeather, "OEM replacement covers on both front seats"), detail: true },
+  "item-04": { art: seatArt },
+  "item-05": { icon: HeatedSeatIcon },
+  "item-06": { icon: HeatedSeatIcon },
+  "item-07": { shop: workOldSchoolBench, focus: "center 58%" },
+  "item-08": { icon: LeatherStitchIcon },
+  "item-09": { art: roofArt },
+  "item-10": { shop: workSedanTint, preview: preview(studioSedanTint, "Silver sedan with tinted windows") },
+  "item-11": { shop: workSuvTint, preview: { ...preview(studioSuvBase, "Silver SUV with tinted windows"), tintMask: studioSuvMask } },
+  "item-12": { shop: workFrontSideTint, focus: "center 40%" },
+  "item-13": { art: glassArt },
+  "item-14": { icon: WindowTintIcon },
+  "item-15": { icon: SunUvIcon },
+  "item-16": { shop: workXpelFront, focus: "center 60%" },
+  "item-17": { shop: workSmokedTails, preview: preview(studioSmokedTails, "Gloss smoked tail light film on a white coupe") },
+  "item-18": { shop: workPaintedWheels, preview: preview(studioBlackWheels, "Gloss black multi-spoke wheel") },
+  "item-19": { art: radioArt },
+  "item-20": { icon: CarAudioIcon },
+  "item-21": { icon: RemoteStartIcon },
+  "item-22": { art: lightArt },
+};
+
+function resolveItemMedia(item) {
+  const { shop, preview, focus, detail, art, icon } = ITEM_MEDIA[item.id] ?? {};
+  const shopPhoto = shop && item.image ? { ...item.image, src: shop, kind: "shop", focus } : null;
+  const card = preview ?? shopPhoto;
+  const emblem = icon ? { kind: "icon", icon } : { kind: "art", src: art ?? CATEGORY_ART[item.category] };
+  return { card, shopPhoto, emblem, detail };
+}
+
+function EmblemBox({ emblem, category }) {
+  if (emblem?.kind === "art") {
+    return (
+      <div className="pb-row-emblem" data-kind="art" aria-hidden="true">
+        <ServiceArt src={emblem.src} loading="lazy" decoding="async" />
+      </div>
+    );
+  }
+  const Icon = emblem?.icon || CATEGORY_ICONS[category] || SlidersIcon;
+  return (
+    <div className="pb-row-emblem" data-kind="icon" aria-hidden="true">
+      <Icon size={24} />
+    </div>
+  );
+}
+
+// The whole card or row opens details via the stretched title button. Quote sits above that layer.
 export function ItemCard({ item, onOpen, compact = false, showCategory = true }) {
   const { openQuote } = useQuote();
-  const Icon = CATEGORY_ICONS[item.category] || SlidersIcon;
-  return (
-    <article className="tile lift group relative flex cursor-pointer flex-col overflow-hidden">
-      {item.image ? (
-        <div className="relative">
-          <Photo image={item.image} className={compact ? "aspect-[16/10]" : "aspect-[3/2]"} />
-          <span aria-hidden="true" className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
-            <ExpandIcon size={16} />
-          </span>
+  const media = resolveItemMedia(item);
+  // When one listing contains multiple packages, choose coverage before adding a price.
+  const requestQuote = () => item.options.length ? onOpen(item) : openQuote({ picks: [item] });
+  const badges = (showCategory || item.warranty) && (
+    <div className="pb-badges">
+      {showCategory && <Badge size="sm">{item.categoryLabel}</Badge>}
+      {item.warranty && <Badge size="sm" tone="success" icon={WarrantyRibbonIcon}>{item.warranty}</Badge>}
+    </div>
+  );
+
+  if (!media.card || compact) {
+    const { emblem } = media;
+    return (
+      <article className="pb-row">
+        <EmblemBox emblem={emblem} category={item.category} />
+        <div className="pb-row-main">
+          {badges}
+          <h3 className="pb-item-title">
+            <button
+              type="button"
+              onClick={() => onOpen(item)}
+              className="pb-item-trigger"
+              aria-label={`${item.title}: view details`}
+            >
+              {item.title}
+            </button>
+          </h3>
+          <p className="pb-item-summary">{item.summary}</p>
         </div>
-      ) : (
-        <div aria-hidden="true" className={cn("grid place-items-center bg-surface-2 text-accent-ink", compact ? "aspect-[16/10]" : "aspect-[3/2]")}>
-          <Icon size={48} />
-        </div>
-      )}
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        {(showCategory || item.warranty) && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {showCategory && <Badge size="sm">{item.categoryLabel}</Badge>}
-            {item.warranty && <Badge size="sm" tone="success" icon={WarrantyRibbonIcon}>{item.warranty}</Badge>}
+        <div className="pb-row-foot">
+          <div className="pb-price-stack">
+            <span className="pb-price">{item.price.label}</span>
+            {item.unit && <span className="pb-unit">{item.unit}</span>}
           </div>
+          <div className="pb-card-actions">
+            <span className="pb-details-cue" aria-hidden="true">
+              Details <ChevronRightIcon size={15} />
+            </span>
+            <Button
+              label="Quote"
+              emphasis="soft"
+              tone="primary"
+              size="md"
+              className="pb-quote-btn"
+              onPress={requestQuote}
+            />
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  const { card } = media;
+  return (
+    <article className="pb-card">
+      <div className="pb-card-media" data-detail={media.detail || undefined}>
+        <img
+          src={card.src}
+          alt={card.alt}
+          width={card.width}
+          height={card.height}
+          loading="lazy"
+          decoding="async"
+          style={{ objectPosition: card.focus }}
+        />
+        {card.tintMask && (
+          <div
+            className="pb-tint-overlay"
+            aria-hidden="true"
+            style={{ "--pb-tint-mask": `url("${card.tintMask}")` }}
+          />
         )}
-        <h3 className="m-0 text-lg font-bold leading-snug">
+        <span className="pb-media-tag">
+          {card.kind === "shop" ? "Shop photo" : "Finish preview"}
+        </span>
+        <span className="pb-card-expand" aria-hidden="true">
+          <ExpandIcon size={15} />
+        </span>
+      </div>
+      <div className="pb-card-body">
+        {badges}
+        <h3 className="pb-item-title">
           <button
             type="button"
             onClick={() => onOpen(item)}
-            className="cursor-pointer border-0 bg-transparent p-0 text-left font-[inherit] text-inherit after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:shadow-[inset_0_0_0_3px_hsl(var(--ring))]"
+            className="pb-item-trigger"
             aria-label={`${item.title}: view details`}
           >
             {item.title}
           </button>
         </h3>
-        <p className="m-0 text-sm text-muted-foreground">{item.summary}</p>
-        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-          <div className="flex flex-col">
-            <span className="text-xl font-extrabold tabular-nums">{item.price.label}</span>
-            {item.unit && <span className="text-xs text-muted-foreground">{item.unit}</span>}
+        <p className="pb-item-summary">{item.summary}</p>
+        <div className="pb-item-foot">
+          <div className="pb-price-stack">
+            <span className="pb-price">{item.price.label}</span>
+            {item.unit && <span className="pb-unit">{item.unit}</span>}
           </div>
-          <Button label="Quote" emphasis="quiet" size="sm" className="relative z-10 rounded-full" onPress={() => openQuote({ service: item.quoteLabel })} />
+          <Button
+            label={item.options.length ? "Choose coverage" : "Quote"}
+            emphasis="soft"
+            tone="primary"
+            size="md"
+            className="pb-quote-btn"
+            onPress={requestQuote}
+          />
         </div>
       </div>
     </article>
   );
 }
 
-export function ItemLightbox({ item, onClose }) {
+export function ItemLightbox({ item: currentItem, onClose }) {
   const { openQuote } = useQuote();
+  function requestQuote(id) {
+    onClose();
+    openQuote({ picks: [{ id }] });
+  }
+  const [view, setView] = React.useState("primary");
+  const lastItem = React.useRef(currentItem);
+  if (currentItem) lastItem.current = currentItem;
+  const item = currentItem ?? lastItem.current;
+
+  React.useEffect(() => {
+    setView("primary");
+  }, [currentItem?.id]);
+
+  const media = item ? resolveItemMedia(item) : null;
+  const hasPreview = media?.card?.kind === "preview";
+  const hasShopPhoto = Boolean(media?.shopPhoto?.src);
+  const hasMediaStage = Boolean(hasPreview || hasShopPhoto);
+  const canSwitch = Boolean(hasPreview && hasShopPhoto);
+  const showingShop = hasShopPhoto && (!hasPreview || view === "shop");
+
+  const activePhoto = showingShop ? media?.shopPhoto : media?.card;
+  const caption = showingShop
+    ? "Uncropped shop photo from our printed price book."
+    : "Simulated preview of the finish.";
+
   return (
     <OverlayDialog
-      open={Boolean(item)}
+      open={Boolean(currentItem)}
       onOpenChange={open => { if (!open) onClose(); }}
-      title={item?.title || "Photo"}
+      title={item?.title || "Service details"}
       toolbar
-      contentProps={{ style: { "--ov-width": "64rem", "--ov-radius": "1.75rem", "--ov-pad": "1.25rem" } }}
+      contentProps={{
+        style: {
+          "--ov-width": hasMediaStage ? "62rem" : "38rem",
+          "--ov-radius": "1.5rem",
+          "--ov-pad": "clamp(1rem, 3vw, 1.5rem)",
+        },
+      }}
     >
       {item && (
-        <div className={cn("grid gap-6", item.image && "md:grid-cols-[minmax(0,1.4fr)_minmax(16rem,1fr)]")}>
-          {item.image ? (
-            <div className="grid place-items-center overflow-hidden rounded-card bg-surface-2">
-              {/* Uncropped: the whole scan, as printed in the price book. */}
-              <img src={item.image.src} alt={item.image.alt} width={item.image.width} height={item.image.height} className="max-h-[70dvh] w-auto object-contain" style={{ filter: "contrast(1.05) saturate(1.05)" }} />
+        <div className="pb-dialog-layout" data-has-media={hasMediaStage ? "true" : "false"}>
+          {hasMediaStage && activePhoto && (
+            <div className="pb-dialog-media-col">
+              <div className={cn("pb-dialog-stage", !activePhoto.tintMask && "pb-dialog-stage-photo")}>
+                {activePhoto.tintMask ? (
+                  <div className="pb-dialog-suv-frame">
+                    <img
+                      src={activePhoto.src}
+                      alt={activePhoto.alt}
+                      width={activePhoto.width}
+                      height={activePhoto.height}
+                    />
+                    <div
+                      className="pb-tint-overlay"
+                      aria-hidden="true"
+                      style={{ "--pb-tint-mask": `url("${activePhoto.tintMask}")` }}
+                    />
+                  </div>
+                ) : (
+                  <img
+                    src={activePhoto.src}
+                    alt={activePhoto.alt}
+                    width={activePhoto.width}
+                    height={activePhoto.height}
+                  />
+                )}
+              </div>
+              <div className="pb-media-switcher">
+                <p className="pb-media-caption">{caption}</p>
+                {canSwitch && (
+                  <div className="pb-media-toggle" role="group" aria-label="Choose image view">
+                    <button
+                      type="button"
+                      aria-pressed={!showingShop}
+                      onClick={() => setView("primary")}
+                    >
+                      Finish preview
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={showingShop}
+                      onClick={() => setView("shop")}
+                    >
+                      Shop photo
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          ) : null}
-          <div className="flex flex-col gap-4">
-            <p className="eyebrow m-0">{item.categoryLabel}</p>
-            <p className="m-0 text-3xl font-extrabold tabular-nums">{item.price.label}</p>
-            <p className="m-0 text-ink-soft">{item.description}</p>
-            <div className="flex flex-wrap gap-1.5">
+          )}
+
+          <div className="pb-dialog-details">
+            {!hasMediaStage && media?.emblem && (
+              <div className="pb-dialog-head-art">
+                <EmblemBox emblem={media.emblem} category={item.category} />
+                <div>
+                  <p className="eyebrow m-0">{item.categoryLabel}</p>
+                  {item.variant && <p className="pb-dialog-variant">{item.variant}</p>}
+                </div>
+              </div>
+            )}
+
+            {hasMediaStage && (
+              <div>
+                <p className="eyebrow m-0">{item.categoryLabel}</p>
+                {item.variant && <p className="pb-dialog-variant">{item.variant}</p>}
+              </div>
+            )}
+
+            <div className="pb-dialog-price-row">
+              <p className="pb-dialog-price">{item.price.label}</p>
               {item.unit && <Badge size="md">{item.unit}</Badge>}
-              {item.warranty && <Badge size="md" tone="success" icon={WarrantyRibbonIcon}>{item.warranty}</Badge>}
-              {item.brands.map(brand => <Badge key={brand} size="md" tone="accent">{brand}</Badge>)}
             </div>
+
+            <p className="m-0 text-ink-soft">{item.description}</p>
+
+            {(item.warranty || item.brands.length > 0) && (
+              <div className="pb-badges">
+                {item.warranty && <Badge size="md" tone="success" icon={WarrantyRibbonIcon}>{item.warranty}</Badge>}
+                {item.brands.map(brand => <Badge key={brand} size="md" tone="accent">{brand}</Badge>)}
+              </div>
+            )}
+
             {item.specs.length > 0 && (
-              <dl className="m-0 grid gap-2 text-sm">
+              <dl className="pb-dialog-specs">
                 {item.specs.map(spec => (
-                  <div key={spec.label} className="flex gap-3"><dt className="w-28 shrink-0 text-muted-foreground">{spec.label}</dt><dd className="m-0">{spec.value}</dd></div>
+                  <div key={spec.label}>
+                    <dt>{spec.label}</dt>
+                    <dd>{spec.value}</dd>
+                  </div>
                 ))}
               </dl>
             )}
+
             {item.options.length > 0 && (
-              <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
-                {item.options.map(option => (
-                  <li key={option.name} className="rounded-chip bg-surface-2 p-3"><strong>{option.name}</strong> {option.price && <span className="tabular-nums">· {option.price}</span>}{option.covers && <span className="block text-muted-foreground">{option.covers}</span>}</li>
+              <ul className="pb-dialog-options">
+                {item.options.map((option, index) => (
+                  <li key={option.name}>
+                    <div>
+                      <strong>{option.name}</strong>
+                      <span className="block tabular-nums">{option.price}</span>
+                      {option.covers && <span className="mt-1 block text-muted-foreground">{option.covers}</span>}
+                    </div>
+                    <Button label="Quote" aria-label={`Quote ${option.name}`} emphasis="soft" size="lg"
+                      className="rounded-full" onPress={() => requestQuote(`${item.id}-${index}`)} />
+                  </li>
                 ))}
               </ul>
             )}
-            <div className="mt-auto flex flex-wrap gap-2 pt-2">
-              <Button label="Quote this" emphasis="solid" size="lg" className="rounded-full" onPress={() => { onClose(); openQuote({ service: item.quoteLabel }); }} />
-              <Button as="a" href={TEL} label="Call" emphasis="soft" tone="neutral" size="lg" icon={PhoneIcon} className="rounded-full" />
+
+            <div className="pb-dialog-actions">
+              {!item.options.length && <Button
+                label="Quote this"
+                emphasis="solid"
+                size="lg"
+                className="rounded-full"
+                onPress={() => requestQuote(item.id)}
+              />}
+              <Button
+                as="a"
+                href={TEL}
+                label="Call"
+                emphasis="soft"
+                tone="neutral"
+                size="lg"
+                icon={PhoneIcon}
+                className="rounded-full"
+              />
             </div>
           </div>
         </div>
@@ -132,10 +399,26 @@ export function ItemLightbox({ item, onClose }) {
 
 export function ItemGrid({ items, compact = false, showCategory = true, className }) {
   const [open, setOpen] = React.useState(null);
+  const visualItems = compact ? [] : items.filter(item => Boolean(resolveItemMedia(item).card));
+  const listItems = compact ? items : items.filter(item => !resolveItemMedia(item).card);
+
   return (
     <>
-      <div className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4", className)}>
-        {items.map(item => <ItemCard key={item.id} item={item} onOpen={setOpen} compact={compact} showCategory={showCategory} />)}
+      <div className={cn("pb-grid-stack", className)}>
+        {visualItems.length > 0 && (
+          <div className="pb-visual-grid" data-count={visualItems.length}>
+            {visualItems.map(item => (
+              <ItemCard key={item.id} item={item} onOpen={setOpen} showCategory={showCategory} />
+            ))}
+          </div>
+        )}
+        {listItems.length > 0 && (
+          <div className="pb-list-grid" data-count={listItems.length}>
+            {listItems.map(item => (
+              <ItemCard key={item.id} item={item} onOpen={setOpen} compact={compact} showCategory={showCategory} />
+            ))}
+          </div>
+        )}
       </div>
       <ItemLightbox item={open} onClose={() => setOpen(null)} />
     </>
@@ -144,14 +427,14 @@ export function ItemGrid({ items, compact = false, showCategory = true, classNam
 
 const galleryImages = import.meta.glob("../assets/studio/work/**/*.webp", { eager: true, query: "?url", import: "default" });
 const photos = [
-  { id: "item-01", title: "Diamond stitch", caption: "White thread outlines the diamonds on black Alea leather.", focus: "center 47%" },
-  { id: "item-16", title: "Paint protection", caption: "Hood up for a clear XPEL film install on the front end.", focus: "center 85%" },
-  { id: "item-17", title: "Smoked tail lights", caption: "Gloss smoke film darkens the lenses against bright blue paint.", focus: "center top" },
+  { id: "item-01", title: "Diamond stitch", caption: "White diamond stitching on black Alea leather in a truck cab.", focus: "center 39%" },
+  { id: "item-16", title: "Paint protection", caption: "Clear XPEL film going on the front end of an orange muscle car.", focus: "center 85%" },
+  { id: "item-17", title: "Smoked tail lights", caption: "Gloss smoke film on the tail lights of a blue car.", focus: "center top" },
   { id: "item-08", title: "Contrast piping", caption: "Red piping follows the edges of the quilted navy seats.", focus: "center 80%" },
-  { id: "item-07", title: "Custom bench", caption: "Two quilted inserts frame the smooth center of the bench." },
+  { id: "item-07", title: "Custom bench", caption: "Diamond-quilted inserts and red piping on a navy bench seat." },
   { id: "item-18", title: "Wheel paint", caption: "Gloss black paint covers the spokes and the outer rims.", focus: "right center" },
-  { id: "item-12", title: "Front side tint", caption: "Bright trim traces the top edge of the tinted side glass.", focus: "center 15%" },
-  { id: "item-10", title: "Sedan tint", caption: "The tinted windows follow the slope of the roofline.", focus: "64% center" },
+  { id: "item-12", title: "Front side tint", caption: "Tint on the driver and passenger windows of a dark SUV.", focus: "center 15%" },
+  { id: "item-10", title: "Full window tint", caption: "Tinted side and rear windows on a black four-door coupe.", focus: "64% center" },
   { id: "item-11", title: "SUV tint", caption: "Dark side windows contrast with the white bodywork.", focus: "32% center" },
 ].map(photo => ({ ...photo, image: itemById(photo.id)?.image })).filter(photo => photo.image?.src);
 

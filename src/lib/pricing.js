@@ -49,10 +49,10 @@ export const HEAT_ADDONS = [
   { id: "rear", label: "Rear heated seats", item: "item-06", from: true },
 ];
 
-export function leatherQuote(catalogue, { tier = "diamond", addons = [] } = {}) {
-  const selectedTier = LEATHER_TIERS.find(entry => entry.id === tier) || LEATHER_TIERS[0];
+export function leatherQuote(catalogue, { tier = "factory", addons = [] } = {}) {
+  const selectedTier = tier === "existing" ? null : LEATHER_TIERS.find(entry => entry.id === tier) ?? LEATHER_TIERS.find(entry => entry.id === "factory");
   const picked = HEAT_ADDONS.filter(entry => addons.includes(entry.id));
-  const lines = [selectedTier, ...picked].map(entry => ({ ...entry, price: amountFor(entry.item, catalogue) }));
+  const lines = [selectedTier, ...picked].filter(Boolean).map(entry => ({ ...entry, price: amountFor(entry.item, catalogue) }));
   const total = lines.reduce((sum, line) => sum + line.price, 0);
   const from = lines.some(line => line.from);
   return {
@@ -61,7 +61,7 @@ export function leatherQuote(catalogue, { tier = "diamond", addons = [] } = {}) 
     total,
     from,
     heated: picked.length > 0,
-    service: resolveService(selectedTier.item, catalogue),
+    service: resolveService(lines[0]?.item, catalogue),
     notes: lines.map(line => `${line.label}: ${line.from ? "from " : ""}${money(line.price)}`).join(". ") + `. Estimate: ${from ? "from " : ""}${money(total)}.`,
   };
 }

@@ -1,8 +1,8 @@
 import { Button, cn } from "@jel/ui";
-import { useQuote } from "../lib/quote.jsx";
-import { categoryById, itemById } from "../lib/catalogue.js";
-import { BUSINESS, SMS, TEL } from "../lib/contact.js";
-import { SectionHead } from "../components/ui.jsx";
+import { useQuote, useServiceRequest } from "../lib/quote.jsx";
+import { categoryById } from "../lib/catalogue.js";
+import { BUSINESS, TEL } from "../lib/contact.js";
+import { SectionHead, ServiceArt } from "../components/ui.jsx";
 import { ItemGrid } from "../components/Catalogue.jsx";
 import { BeforeAfterStudio } from "../components/BeforeAfter.jsx";
 import { TintSimulator } from "../components/TintSimulator.jsx";
@@ -14,7 +14,10 @@ import {
   CarAudioIcon, CheckIcon, ConvertibleTopIcon, GaugeSparkIcon, HeatedSeatIcon, LeatherStitchIcon,
   MessageIcon, PhoneIcon, ShieldPpfIcon, WarrantyRibbonIcon, WheelRimIcon, WindowTintIcon,
 } from "../icons/automotive-icons.jsx";
-import leatherAfter from "../assets/studio/leather-after.webp";
+import leatherAfter from "../assets/studio/leather-factory-after.webp";
+import audio from "../components/service-art/radio.svg";
+import convertible from "../components/service-art/roof.svg";
+import ppf from "../components/service-art/film.svg";
 import tintAfter from "../assets/studio/tint-after.webp";
 
 // The tool band's material, and the divider that opens and closes it.
@@ -30,8 +33,7 @@ const PAGES = {
   "leather-seats": {
     title: "Factory-match leather for $1,499.",
     lede: "Keep your original seat pattern in Alea Italian leather, or choose a custom stitch. Add heat to both front seats for $699.",
-    hero: { src: leatherAfter, alt: "Black leather front seats with diamond stitching" },
-    quote: "item-02",
+    hero: { src: leatherAfter, alt: "Factory-style leather seats with perforated inserts" },
     points: [
       { icon: LeatherStitchIcon, text: "Custom designs like diamond stitch from $2,199" },
       { icon: HeatedSeatIcon, text: "Rear heated seats from $999" },
@@ -45,7 +47,6 @@ const PAGES = {
     title: "Full window tint from $399.",
     lede: "Side and rear windows in Global Express film. $399 for a sedan or $499 for an SUV.",
     hero: { src: tintAfter, alt: "Silver sedan with dark tinted side and rear windows" },
-    quote: "item-10",
     points: [
       { icon: WarrantyRibbonIcon, text: "Lifetime warranty" },
       { icon: CheckIcon, text: "Five shades from 5% to 50%" },
@@ -58,7 +59,7 @@ const PAGES = {
   "paint-protection": {
     title: "XPEL paint protection from $799.",
     lede: "Partial front film covers the leading edge of the hood and fenders, mirrors, door edges and door cups. Compare coverage on the car below.",
-    quote: "item-16",
+    hero: { src: ppf, alt: "A sheet of paint protection film being fitted to a car hood", art: true },
     points: [
       { icon: ShieldPpfIcon, text: "Full hood and fenders from $1,295" },
       { icon: GaugeSparkIcon, text: "Smoked tail lights from $399" },
@@ -68,19 +69,18 @@ const PAGES = {
     pair: "wheels",
   },
   electronics: {
-    title: "New radio from $699. Remote start $699.",
-    lede: "Head units, headrest screens, alarms, and remote start, installed in Renton.",
-    quote: "item-19",
+    title: "Radios, screens and remote start.",
+    lede: "Radio upgrades start at $699. An alarm with remote start costs $699. We install both in Renton.",
+    hero: { src: audio, alt: "In-dash stereo with a graphic equalizer and rotary controls", art: true },
     points: [
       { icon: CarAudioIcon, text: "Kenwood, JVC, Boss, AudioControl" },
-      { icon: GaugeSparkIcon, text: "Soundstream 9\" headrest screens from $899" },
-      { icon: CheckIcon, text: "Universal-fit screens" },
+      { icon: GaugeSparkIcon, text: "Two 9\" Soundstream headrest screens from $899" },
     ],
   },
   "convertible-tops": {
     title: "A new convertible top from $3,499.",
-    lede: "We use factory patterns to match your original top. Send a photo and the year, make and model for a quote.",
-    quote: "item-09",
+    lede: "We use the original factory pattern to match your top. Send Carlos a photo to check the fit for your convertible.",
+    hero: { src: convertible, alt: "A fabric convertible top aligned above a two-seat roadster", art: true },
     points: [
       { icon: CheckIcon, text: "All makes, models and years" },
       { icon: ConvertibleTopIcon, text: "Tops and accessories" },
@@ -89,16 +89,18 @@ const PAGES = {
 };
 
 export function ServicePage({ route }) {
-  const { openQuote } = useQuote();
+  const { lines } = useQuote();
   const page = PAGES[route.id];
   const category = categoryById(route.category);
-  const quoteItem = itemById(page.quote);
+  const single = category.items.length === 1;
+  const { startRequest, photoLink, adding } = useServiceRequest(category);
+  const quoteLabel = !lines.length ? "Get a quote" : adding ? "Add to estimate" : "My estimate";
   const Tool = page.tool?.Component;
   const surface = page.tool ? TOOL_SURFACES[page.tool.surface] : null;
 
   return (
     <>
-      <section aria-labelledby="service-title" className={cn("wrap pt-8 lg:pt-14", surface?.roomy ? "pb-24 lg:pb-28" : "pb-16 lg:pb-24")}>
+      <section aria-labelledby="service-title" className={cn("wrap pt-8 lg:pt-14", Tool ? "pb-12 lg:pb-16" : "pb-4 lg:pb-6")}>
         <div className={page.hero ? "grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14" : "grid gap-10"}>
           <div className="flex flex-col gap-6">
             <SectionHead as="h1" id="service-title" eyebrow={route.label} title={page.title} lede={page.lede} />
@@ -110,16 +112,21 @@ export function ServicePage({ route }) {
               ))}
             </ul>
             <div className="flex flex-wrap gap-3">
-              <Button label="Get a quote" emphasis="solid" size="lg" className="rounded-full" onPress={() => openQuote({ service: quoteItem.quoteLabel })} />
+              <Button label={quoteLabel} emphasis="solid" size="lg" className="rounded-full" onPress={startRequest} />
               <Button as="a" href={TEL} label={`Call ${BUSINESS.phone}`} emphasis="soft" tone="neutral" size="lg" icon={PhoneIcon} className="rounded-full" />
-              <Button as="a" href={SMS} label="Text a photo" emphasis="quiet" showLabel size="lg" icon={MessageIcon} className="rounded-full" />
+              <Button as="a" href={photoLink} label="Text a photo" emphasis="quiet" showLabel size="lg" icon={MessageIcon} className="rounded-full" />
             </div>
           </div>
-          {page.hero && (
-            <div className="overflow-hidden rounded-media">
-              <img src={page.hero.src} alt={page.hero.alt} width={1344} height={756} fetchPriority="high" decoding="async" className="aspect-[16/10] w-full object-cover" />
-            </div>
-          )}
+          <figure className={page.hero.art ? "service-illustration" : "service-photo"}>
+            {page.hero.art ? (
+              <ServiceArt src={page.hero.src} alt={page.hero.alt} fetchPriority="high" decoding="async" />
+            ) : (
+              <>
+                <img src={page.hero.src} alt={page.hero.alt} width={1344} height={756} fetchPriority="high" decoding="async" />
+                <figcaption>Simulated preview</figcaption>
+              </>
+            )}
+          </figure>
         </div>
       </section>
 
@@ -128,7 +135,7 @@ export function ServicePage({ route }) {
           {surface.before}
           <section aria-labelledby="tool-title" className={surface.className}>
             {surface.insetBefore}
-            <div className={cn("wrap relative z-[1]", surface.roomy ? "pb-16 pt-24 md:pb-24 md:pt-36 lg:pt-44" : "py-14 lg:py-20")}>
+            <div className={cn("wrap relative z-[1]", surface.roomy ? "pb-10 pt-9 md:pb-16 md:pt-36" : "py-14 lg:py-20")}>
               {surface.roomy ? (
                 <Tool headingId="tool-title" heading={page.tool.title} />
               ) : (
@@ -143,10 +150,10 @@ export function ServicePage({ route }) {
         </>
       )}
 
-      <section aria-labelledby="prices-title" className={cn("wrap pb-20 lg:pb-28", surface?.roomy ? "pt-28 lg:pt-32" : "pt-20 lg:pt-28")}>
+      {single ? <CallBand category={category} /> : <section aria-labelledby="prices-title" className={cn("wrap", Tool ? "pt-16 pb-20 lg:pt-20 lg:pb-28" : "pt-8 pb-4 lg:pt-10")}>
         <SectionHead id="prices-title" title="Prices" className="mb-8" />
         <ItemGrid items={category.items} showCategory={false} />
-      </section>
+      </section>}
 
       {page.pair && (
         <section aria-labelledby="pair-title" className="wrap pb-20 lg:pb-28">
@@ -158,7 +165,7 @@ export function ServicePage({ route }) {
       )}
 
       <Faq topic={route.id} />
-      <CallBand />
+      {!single && <CallBand category={category} />}
     </>
   );
 }

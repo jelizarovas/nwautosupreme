@@ -5,10 +5,11 @@ import { UiRouterProvider } from "@jel/ui";
 import { normalizePath, withBase } from "./routes.js";
 
 const BASE = import.meta.env.BASE_URL || "/";
-const RouterContext = React.createContext({ path: "/", hash: "", navigate: () => {} });
+const RouterContext = React.createContext({ path: "/", search: "", navigate: () => {} });
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const readPath = () => normalizePath(window.location.pathname, BASE);
+const readLocation = () => ({ path: readPath(), search: window.location.search });
 
 export const hrefFor = to => {
   const [path, hash] = String(to).split("#");
@@ -27,9 +28,9 @@ function scrollToTarget(hash) {
 }
 
 export function RouterProvider({ children }) {
-  const [path, setPath] = React.useState(readPath);
+  const [{ path, search }, setLocation] = React.useState(readLocation);
   React.useEffect(() => {
-    const onPop = () => setPath(readPath());
+    const onPop = () => setLocation(readLocation());
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -44,10 +45,18 @@ export function RouterProvider({ children }) {
     const url = withBase(next, BASE) + (hash ? "#" + hash : "");
     const samePage = next === readPath();
     window.history[replace ? "replaceState" : "pushState"](null, "", url);
-    setPath(next);
+    setLocation(readLocation());
     requestAnimationFrame(() => (samePage && !hash ? window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }) : scrollToTarget(hash)));
   }, []);
-  const value = React.useMemo(() => ({ path, navigate }), [path, navigate]);
+  // Filters should be shareable and participate in history without moving focus or scrolling.
+  const setSearch = React.useCallback(search => {
+    const url = new URL(window.location.href);
+    url.search = search;
+    if (url.href === window.location.href) return;
+    window.history.pushState(null, "", url);
+    setLocation(readLocation());
+  }, []);
+  const value = React.useMemo(() => ({ path, search, setSearch, navigate }), [path, search, setSearch, navigate]);
   return (
     <RouterContext.Provider value={value}>
       <UiRouterProvider link={Link} usePathname={usePathname}>{children}</UiRouterProvider>

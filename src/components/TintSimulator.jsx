@@ -115,25 +115,35 @@ function adjustAim(origin, horizontal, vertical) {
 }
 
 export function TintSimulator({ headingId, heading }) {
-  const { openQuote } = useQuote();
+  const { openQuote, lines } = useQuote();
+  const saved = lines.find(line => line.group === "Tint coverage");
+  const savedVehicle = TINT_VEHICLES.find(entry => entry.item === saved?.item)?.id ?? "sedan";
   const clipId = `mirror-clip-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const rootRef = React.useRef(null);
   const dragRef = React.useRef(null);
-  const [frontShade, setFrontShade] = React.useState(TINT_UNDECIDED.id);
-  const [rearShade, setRearShade] = React.useState(TINT_UNDECIDED.id);
-  const [separate, setSeparate] = React.useState(false);
+  const [frontShade, setFrontShade] = React.useState(saved?.frontShade);
+  const [rearShade, setRearShade] = React.useState(saved?.rearShade);
+  const [separate, setSeparate] = React.useState(saved?.frontShade !== saved?.rearShade);
   const mixed = frontShade !== rearShade;
   function setBoth(shade) {
     setFrontShade(shade);
     setRearShade(shade);
   }
-  const [vehicle, setVehicle] = React.useState("sedan");
+  const [vehicle, setVehicle] = React.useState(savedVehicle);
+  React.useEffect(() => {
+    setVehicle(savedVehicle);
+    setFrontShade(saved?.frontShade);
+    setRearShade(saved?.rearShade);
+    setSeparate(saved?.frontShade !== saved?.rearShade);
+  }, [savedVehicle, saved?.id, saved?.frontShade, saved?.rearShade]);
   const [aim, setAim] = React.useState(DEFAULT_AIM);
   const [dragging, setDragging] = React.useState(false);
   const quote = tintQuote(catalogue, { frontShade, rearShade, vehicle });
   const { clipPathD, bezelPathD } = React.useMemo(() => mirrorQuadPaths(aim.yaw, aim.pitch), [aim]);
   const aimChanged = aim.yaw !== DEFAULT_AIM.yaw || aim.pitch !== DEFAULT_AIM.pitch;
-  const darkness = ((quote.front.darkness || 0.59) + (quote.rear.darkness || 0.59)) / 2;
+  const example = !frontShade && !rearShade;
+  const preview = example ? tintQuote(catalogue, { vehicle, shade: "35" }) : quote;
+  const darkness = (preview.front.darkness + preview.rear.darkness) / 2;
 
   function onMirrorDown(event) {
     if (event.pointerType !== "mouse" || event.button !== 0 || event.target !== event.currentTarget) return;
@@ -213,8 +223,8 @@ export function TintSimulator({ headingId, heading }) {
           <div
             className="mirror-glass"
             style={{
-              "--front-darkness": quote.front.darkness,
-              "--rear-darkness": quote.rear.darkness,
+              "--front-darkness": preview.front.darkness,
+              "--rear-darkness": preview.rear.darkness,
               "--mirror-clip": `url(#${clipId})`,
             }}
           >
@@ -229,7 +239,7 @@ export function TintSimulator({ headingId, heading }) {
                   >
                     <img
                       src={VEHICLE_PHOTOS[option.id].photo}
-                      alt={`Silver ${option.label}. Front side windows: ${quote.front.label}. Rear windows: ${quote.rear.label}.`}
+                      alt={`Silver ${option.label}. Front side windows: ${preview.front.label}. Rear windows: ${preview.rear.label}.`}
                       width={1344}
                       height={756}
                       loading="lazy"
@@ -297,18 +307,17 @@ export function TintSimulator({ headingId, heading }) {
       <div className="mirror-heading flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div>
           <p className="font-semibold">{quote.service}</p>
-          <p className="text-sm">{mixed && !separate ? `Front: ${quote.front.label} · Rear: ${quote.rear.label}` : "Lower percentages mean darker film. Actual shade depends on your glass."}</p>
+          <p className="text-sm">{example ? "35% preview only. Choose a shade or ask Carlos." : mixed && !separate ? `Front: ${quote.front.label} · Rear: ${quote.rear.label}` : "Lower percentages mean darker film. Actual shade depends on your glass."}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <Price amount={quote.price} className="text-3xl sm:text-4xl" live />
           <Button
-            label="Get a quote"
+            label={saved ? "Update estimate" : "Add to estimate"}
             emphasis="solid"
             size="lg"
             className="rounded-full"
             onPress={() => openQuote({
-              service: quote.service,
-              lines: [{ item: quote.item, label: `Front sides: ${quote.front.label}. Rear: ${quote.rear.label}.`, price: quote.price }],
+              picks: [{ id: quote.item, frontShade: quote.front.id, rearShade: quote.rear.id }],
             })}
           />
         </div>

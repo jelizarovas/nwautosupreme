@@ -2,6 +2,7 @@
 import * as React from "react";
 import { RollingCount, cn } from "@jel/ui";
 import { money } from "../lib/catalogue-format.js";
+import { useTheme } from "../lib/theme.jsx";
 import logoLight from "../assets/logo/logo-page-2.svg";
 import logoDark from "../assets/logo/logo-reverse-white.svg";
 import headerLogoLight from "../assets/logo/logo-header-color.svg";
@@ -19,6 +20,12 @@ export function Logo({ className, eager = false, compact = false, reversed = fal
       <img {...common} src={dark} loading={eager && reversed ? "eager" : "lazy"} className="logo-dark h-full w-auto" />
     </span>
   );
+}
+
+// The SVG's :target selects the palette. WebKit needs a fresh image for fragment changes.
+export function ServiceArt({ src, alt = "", ...props }) {
+  const { mode } = useTheme();
+  return <img key={mode} src={mode === "dark" ? `${src}#night` : src} alt={alt} width={160} height={124} {...props} />;
 }
 
 // Type scale: display for page h1s, a calmer headline for section h2s.

@@ -22,6 +22,8 @@ export function serviceOptions(category) {
     const line = {
       id: item.id,
       item: item.id,
+      category: category.id,
+      variant: item.variant,
       group: choices[item.id],
       label: serviceLabels[item.id] || item.quoteLabel,
       price: item.price.amount,
@@ -32,6 +34,7 @@ export function serviceOptions(category) {
       ...line,
       id: `${item.id}-${index}`,
       label: `XPEL film, ${option.name}`,
+      variant: option.covers,
       price: option.amount,
       from: option.price.startsWith("From "),
     }));
@@ -39,7 +42,7 @@ export function serviceOptions(category) {
 }
 
 export function toggleOption(selected, option) {
-  if (selected.includes(option)) return selected.filter(line => line !== option);
+  if (selected.some(line => line.id === option.id)) return selected.filter(line => line.id !== option.id);
   const retained = option.group ? selected.filter(line => line.group !== option.group) : selected;
   return [...retained, option];
 }
@@ -92,9 +95,9 @@ export function quoteSummary(form, catalogue) {
   const item = catalogue.items.find(entry => entry.quoteLabel === service);
   const { priced, custom, total, from, totalLabel } = quoteDetails(form);
   return [
-    `Name: ${form.name.trim()}`,
-    `Phone: ${form.phone.trim()}`,
-    `Vehicle: ${form.vehicle.trim()}`,
+    form.name?.trim() && `Name: ${form.name.trim()}`,
+    form.phone?.trim() && `Phone: ${form.phone.trim()}`,
+    form.vehicle?.trim() && `Vehicle: ${form.vehicle.trim()}`,
     ...(!lines.length ? [
       `Service: ${service || "Not sure yet"}`,
       item && `Price book: ${item.price.label}`,

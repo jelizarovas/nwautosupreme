@@ -6,7 +6,7 @@ import { useTheme } from "../lib/theme.jsx";
 import { useQuote } from "../lib/quote.jsx";
 import { BUSINESS, SMS, TEL } from "../lib/contact.js";
 import { NAV_ROUTES, ROUTES } from "../lib/routes.js";
-import { Logo } from "./ui.jsx";
+import carMark from "../assets/logo/logo-icon-car.svg";
 import {
   CarAudioIcon, ConvertibleTopIcon, LeatherStitchIcon, MenuIcon, MessageIcon, MoonIcon, PhoneIcon,
   ShieldPpfIcon, SlidersIcon, SunIcon, WindowTintIcon, MapPinIcon,
@@ -21,7 +21,7 @@ const ICONS = {
   "/services/convertible-tops": ConvertibleTopIcon,
   "/contact": MapPinIcon,
 };
-const SHORT = { "/services/leather-seats": "Leather", "/services/window-tint": "Tint", "/services/paint-protection": "XPEL" };
+const SHORT = { "/services/leather-seats": "Leather", "/services/window-tint": "Tint", "/services/paint-protection": "Paint protection" };
 const NAV = NAV_ROUTES.map(path => ROUTES.find(route => route.path === path));
 const DRAWER = ROUTES.filter(route => route.path !== "/");
 
@@ -45,18 +45,18 @@ function useOverHero(path) {
 
 export function SiteHeader() {
   const { path } = useRouter();
-  const { openQuote } = useQuote();
+  const { openQuote, lines } = useQuote();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const overHero = useOverHero(path);
-  const { mode } = useTheme();
   React.useEffect(() => setMenuOpen(false), [path]);
 
   return (
     <header className={`site-header${overHero ? " studio-dark" : ""}`} data-over-hero={overHero ? "" : undefined}>
       <div className="wrap">
         <div className="site-nav flex items-center justify-between gap-1">
-          <Link to="/" aria-label="NW Auto Supreme home" className="flex h-12 min-w-0 items-center sm:h-16">
-            <Logo compact className="h-12 min-w-0 sm:h-16" eager reversed={overHero || mode === "dark"} />
+          <Link to="/" aria-label="NW Auto Supreme home" className="shop-mark">
+            <img src={carMark} alt="" width="90" height="40" />
+            <span>NW Auto<br />Supreme</span>
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-1 justify-self-center xl:flex">
@@ -80,6 +80,9 @@ export function SiteHeader() {
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <ThemeToggle />
+            <button type="button" className="estimate-link" aria-haspopup="dialog" onClick={() => openQuote()}>
+              My estimate{lines.length > 0 && <span>{lines.length}</span>}
+            </button>
             <a href={TEL} aria-label={`Call ${BUSINESS.phone}`} className="inline-flex size-11 items-center justify-center gap-2 rounded-full border border-foreground/40 text-sm font-semibold text-foreground no-underline hover:bg-foreground/10 md:w-auto md:px-4">
               <PhoneIcon size={19} aria-hidden="true" />
               <span className="hidden md:inline">{BUSINESS.phone}</span>
@@ -93,6 +96,7 @@ export function SiteHeader() {
               trigger={<Button icon={MenuIcon} label="Open menu" className="xl:hidden" hitArea="touch" />}
               contentProps={{ style: { "--ov-sheet-width": "22rem" } }}
             >
+              <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><MapPinIcon size={17} />{BUSINESS.city}, {BUSINESS.region}</p>
               <nav aria-label="Mobile" className="flex flex-col gap-1">
                 {DRAWER.map(route => (
                   <Button
@@ -113,7 +117,7 @@ export function SiteHeader() {
               </nav>
               <div className="mt-6 flex flex-col gap-2">
                 <ThemeToggle inMenu />
-                <Button label="Get a quote" emphasis="solid" size="lg" className="rounded-full" onPress={() => { setMenuOpen(false); openQuote(); }} />
+                <Button label="My estimate" emphasis="solid" size="lg" className="rounded-full" onPress={() => { setMenuOpen(false); openQuote(); }} />
                 <Button as="a" href={TEL} icon={PhoneIcon} label={`Call ${BUSINESS.phone}`} emphasis="soft" tone="neutral" size="lg" className="rounded-full" />
                 <Button as="a" href={SMS} icon={MessageIcon} label="Text a photo" emphasis="quiet" showLabel size="lg" className="rounded-full" />
               </div>
