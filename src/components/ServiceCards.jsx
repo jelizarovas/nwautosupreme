@@ -26,11 +26,6 @@ const previews = {
   accessories: { art: light, rates: [["", "item-22"]] },
 };
 
-const services = catalogue.categories.map(category => ({
-  ...category,
-  options: serviceOptions(category),
-}));
-
 function ServiceOptions({ category, details, toggle, close, getQuote, onPreview }) {
   const { lines: selected, total, from, totalLabel } = details;
   const groupId = React.useId();
@@ -93,7 +88,9 @@ function ServiceOptions({ category, details, toggle, close, getQuote, onPreview 
 
 export function ServiceCards() {
   const { openQuote, lines: selected, add, remove, clear } = useQuote();
-  const [current, setCurrent] = React.useState(null);
+  const services = catalogue.categories.map(category => ({ ...category, options: serviceOptions(category) }));
+  const [currentId, setCurrent] = React.useState(null);
+  const current = services.find(category => category.id === currentId);
   const returnFocus = React.useRef(null);
   const toggle = option => selected.some(line => line.id === option.id) ? remove(option.id) : add([option]);
   const close = () => setCurrent(null);
@@ -122,7 +119,7 @@ export function ServiceCards() {
               data-selected={count > 0 || undefined}
               onClick={event => {
                 returnFocus.current = event.currentTarget;
-                setCurrent(category);
+                setCurrent(category.id);
               }}
             >
               {art && <ServiceArt className="service-art" src={art} />}

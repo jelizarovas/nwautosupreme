@@ -10,9 +10,9 @@ import { CoverageMap } from "./CoverageMap.jsx";
 import "./PpfEstimator.css";
 
 const ADDON_ICONS = { tails: GaugeSparkIcon, wheels: WheelRimIcon };
-const PACKAGES = PPF_COVERAGE.map(entry => ppfQuote(catalogue, { coverage: entry.id }));
 
 export function PpfEstimator({ home = false }) {
+  const packages = PPF_COVERAGE.map(entry => ppfQuote(catalogue, { coverage: entry.id }));
   const { openQuote, lines } = useQuote();
   const saved = lines.find(line => line.item === "item-16");
   const savedAddons = STYLING_ADDONS.filter(option => lines.some(line => line.item === option.item)).map(option => option.id).join(",");
@@ -32,7 +32,7 @@ export function PpfEstimator({ home = false }) {
         <div className="flex min-w-0 flex-col gap-5">
           <fieldset className="grid min-w-0 gap-2">
             <legend className="sr-only">XPEL coverage</legend>
-            {PACKAGES.map(({ coverage: entry, total, from }) => (
+            {packages.map(({ coverage: entry, total, from }) => (
               <label className="ppf-option" key={entry.id}>
                 <input type="radio" name={group} value={entry.id} checked={coverage === entry.id} onChange={() => setCoverage(entry.id)} />
                 <span className="ppf-option-title">

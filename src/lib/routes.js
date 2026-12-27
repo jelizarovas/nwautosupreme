@@ -1,3 +1,4 @@
+import { priceFor } from "./site-book.js";
 // The site's routes with their per-page title and description. Pure, so the Vite build
 // (static route pages, sitemap checks) and the browser router share one table.
 
@@ -17,7 +18,7 @@ export const ROUTES = [
     id: "price-book",
     label: "Price book",
     title: "Price book: 22 services, published prices | NW Auto Supreme",
-    description: "Every NW Auto Supreme service with its price: leather from $1,195, heated seats $699, tint from $129, XPEL from $799, radios from $699, convertible tops from $3,499.",
+    get description() { return `Every NW Auto Supreme service with its price: leather from ${priceFor(3)}, heated seats ${priceFor(5)}, tint from ${priceFor(13)}, XPEL from ${priceFor(16)}, radios from ${priceFor(19)}, convertible tops from ${priceFor(9)}.`; },
   },
   {
     path: "/services/leather-seats",
@@ -25,15 +26,15 @@ export const ROUTES = [
     label: "Leather seats",
     category: "seats-upholstery",
     title: "Alea leather seats and heated seats in Renton, WA | NW Auto Supreme",
-    description: "Alea Italian leather: factory match $1,499, custom diamond stitch from $2,199. Front heated seats $699 with a 3-year / 36,000-mile warranty. Seat repair from $399.",
+    get description() { return `Alea Italian leather: factory match ${priceFor(2)}, custom diamond stitch from ${priceFor(1)}. Front heated seats ${priceFor(5)} with a 3-year / 36,000-mile warranty. Seat repair from ${priceFor(4)}.`; },
   },
   {
     path: "/services/window-tint",
     id: "window-tint",
     label: "Window tint",
     category: "window-tint",
-    title: "Window tint in Renton, WA: $399 sedan, lifetime warranty | NW Auto Supreme",
-    description: "Compare Global Express film shades from 5% to 50%. Full tint: $399 sedan or $499 SUV. Front side windows from $179. Lifetime warranty.",
+    get title() { return `Window tint in Renton, WA: ${priceFor(10)} sedan, lifetime warranty | NW Auto Supreme`; },
+    get description() { return `Compare Global Express film shades from 5% to 50%. Full tint: ${priceFor(10)} sedan or ${priceFor(11)} SUV. Front side windows from ${priceFor(12)}. Lifetime warranty.`; },
   },
   {
     path: "/services/paint-protection",
@@ -41,7 +42,7 @@ export const ROUTES = [
     label: "Paint protection",
     category: "paint-protection-styling",
     title: "XPEL paint protection film in Renton, WA | NW Auto Supreme",
-    description: "XPEL PPF: partial front from $799, full hood and fenders from $1,295. Smoked tail lights from $399. Gloss black wheel paint $899.",
+    get description() { return `XPEL PPF: partial front from ${priceFor(16)}, full hood and fenders from ${priceFor("full")}. Smoked tail lights from ${priceFor(17)}. Gloss black wheel paint ${priceFor(18)}.`; },
   },
   {
     path: "/services/electronics",
@@ -49,7 +50,7 @@ export const ROUTES = [
     label: "Electronics",
     category: "electronics",
     title: "Car radios, headrest screens and remote start in Renton, WA | NW Auto Supreme",
-    description: "Radio replacement from $699 with Kenwood, JVC, Boss and AudioControl. Soundstream 9\" headrest screens from $899. Alarm and remote start $699.",
+    get description() { return `Radio replacement from ${priceFor(19)} with Kenwood, JVC, Boss and AudioControl. Soundstream 9" headrest screens from ${priceFor(20)}. Alarm and remote start ${priceFor(21)}.`; },
   },
   {
     path: "/services/convertible-tops",
@@ -57,7 +58,7 @@ export const ROUTES = [
     label: "Convertible tops",
     category: "convertible-tops",
     title: "Convertible top replacement in Renton, WA | NW Auto Supreme",
-    description: "Convertible tops for all makes, models and years, cut from factory-original patterns. From $3,499. Call or text (425) 919-9472.",
+    get description() { return `Convertible tops for all makes, models and years, cut from factory-original patterns. From ${priceFor(9)}. Call or text (425) 919-9472.`; },
   },
   {
     path: "/contact",

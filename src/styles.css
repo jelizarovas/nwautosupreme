@@ -239,12 +239,7 @@ label[for] {
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
-.shop-mark {
-  display: inline-flex; align-items: center; gap: .45rem;
-  min-block-size: 44px; color: inherit; text-decoration: none;
-  font-weight: 850; letter-spacing: -.035em; font-style: italic; line-height: 1;
-}
-.shop-mark img { width: clamp(3.25rem, 7vw, 5.5rem); height: auto; }
+.site-nav .logo-light, .site-nav .logo-dark { object-fit: contain; }
 .estimate-link {
   display: flex; align-items: center; gap: .375rem; min-height: 44px;
   padding-inline: 1rem; border-radius: 999px; background: hsl(var(--primary)); color: white;
@@ -253,10 +248,8 @@ label[for] {
 .estimate-link span { background: #0002; border-radius: 1rem; padding-inline: .375rem; }
 .estimate-link:hover { filter: brightness(.93); }
 @media (width < 40rem) {
-  .shop-mark { font-size: .8rem; gap: .25rem; }
   .estimate-link { padding-inline: .75rem; font-size: .8125rem; }
 }
-@media (width < 370px) { .shop-mark img { display: none; } }
 @media (width < 340px) {
   .estimate-link { padding-inline: .55rem; gap: .25rem; font-size: .75rem; }
   .site-nav > div { gap: 0; }

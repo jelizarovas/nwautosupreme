@@ -44,7 +44,7 @@ export function SectionHead({ eyebrow, title, lede, id, align = "start", classNa
   );
 }
 
-const PRICE_FMT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const PRICE_FMT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const DIGIT_RE = /\d/;
 
 // Directional mechanical odometer: rolls EVERY digit up on price increase or down on price decrease,

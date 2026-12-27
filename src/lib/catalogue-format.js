@@ -62,7 +62,7 @@ export function cleanText(value) {
   return text.replace(EM_DASH, ", ").replace(/\s+/g, " ").replace(/\.{2,}/g, ".").trim();
 }
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 });
 export const money = amount => usd.format(amount);
 
 export function formatPrice(price) {
@@ -132,7 +132,8 @@ export function normalizeItem(item) {
     title,
     variant: display.variant || cleanText(item.variant || ""),
     summary: display.summary || cleanText(item.description),
-    description: display.description || cleanText(item.description),
+    description: item.id === "item-16" ? display.description.replace("$1,295", () => money(item.options[1].price.amount))
+      : display.description || cleanText(item.description),
     price: formatPrice(item.price),
     unit: item.id === "item-16" ? "Partial front" : unitLabel(item.quantity, item.id),
     warranty: item.warranty ? (/lifetime/i.test(item.warranty) ? "Lifetime warranty" : "3-yr / 36,000-mi warranty") : "",

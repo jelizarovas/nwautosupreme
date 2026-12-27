@@ -1,3 +1,4 @@
+import { priceFor } from "../lib/site-book.js";
 import { Button, cn } from "@jel/ui";
 import { useQuote, useServiceRequest } from "../lib/quote.jsx";
 import { buildingFilmId } from "../lib/quote-details.js";
@@ -31,54 +32,54 @@ const TOOL_SURFACES = {
 // Each service page: a headline offer, the facts not already in it, the interactive tool, the real price list.
 const PAGES = {
   "leather-seats": {
-    title: "Factory-match leather for $1,499.",
-    lede: "Keep your original seat pattern in Alea Italian leather, or choose a custom stitch. Add heat to both front seats for $699.",
+    get title() { return `Factory-match leather for ${priceFor(2)}.`; },
+    get lede() { return `Keep your original seat pattern in Alea Italian leather, or choose a custom stitch. Add heat to both front seats for ${priceFor(5)}.`; },
     hero: { src: leatherAfter, alt: "Factory-style leather seats with perforated inserts" },
     points: [
-      { icon: LeatherStitchIcon, text: "Custom designs like diamond stitch from $2,199" },
-      { icon: HeatedSeatIcon, text: "Rear heated seats from $999" },
+      { icon: LeatherStitchIcon, get text() { return `Custom designs like diamond stitch from ${priceFor(1)}`; } },
+      { icon: HeatedSeatIcon, get text() { return `Rear heated seats from ${priceFor(6)}`; } },
       { icon: WarrantyRibbonIcon, text: "Front heat warranty: 3 years or 36,000 miles" },
-      { icon: CheckIcon, text: "Seat repair from $399, free estimate" },
+      { icon: CheckIcon, get text() { return `Seat repair from ${priceFor(4)}, free estimate`; } },
     ],
     tool: { title: "Build your interior", Component: LeatherBuilder, surface: "leather" },
     pair: "leather",
   },
   "window-tint": {
-    title: "Full window tint from $399.",
-    lede: "Side and rear windows in Global Express film. $399 for a sedan or $499 for an SUV.",
+    get title() { return `Full window tint from ${priceFor(10)}.`; },
+    get lede() { return `Side and rear windows in Global Express film. ${priceFor(10)} for a sedan or ${priceFor(11)} for an SUV.`; },
     hero: { src: tintAfter, alt: "Silver sedan with dark tinted side and rear windows" },
     points: [
       { icon: WarrantyRibbonIcon, text: "Lifetime warranty" },
       { icon: CheckIcon, text: "Five shades from 5% to 50%" },
-      { icon: WindowTintIcon, text: "Front sides from $179" },
-      { icon: WindowTintIcon, text: "Visor strip $129" },
+      { icon: WindowTintIcon, get text() { return `Front sides from ${priceFor(12)}`; } },
+      { icon: WindowTintIcon, get text() { return `Visor strip ${priceFor(13)}`; } },
     ],
     tool: { title: "Preview window tint", Component: TintSimulator, surface: "glass" },
     pair: "tint",
   },
   "paint-protection": {
-    title: "XPEL paint protection from $799.",
+    get title() { return `XPEL paint protection from ${priceFor(16)}.`; },
     lede: "Partial front film covers the leading edge of the hood and fenders, mirrors, door edges and door cups. Compare coverage on the car below.",
     hero: { src: ppf, alt: "A sheet of paint protection film being fitted to a car hood", art: true },
     points: [
-      { icon: ShieldPpfIcon, text: "Full hood and fenders from $1,295" },
-      { icon: GaugeSparkIcon, text: "Smoked tail lights from $399" },
-      { icon: WheelRimIcon, text: "Gloss black wheels $899" },
+      { icon: ShieldPpfIcon, get text() { return `Full hood and fenders from ${priceFor("full")}`; } },
+      { icon: GaugeSparkIcon, get text() { return `Smoked tail lights from ${priceFor(17)}`; } },
+      { icon: WheelRimIcon, get text() { return `Gloss black wheels ${priceFor(18)}`; } },
     ],
     tool: { title: "Compare coverage", Component: PpfEstimator, surface: "bodywork" },
     pair: "wheels",
   },
   electronics: {
     title: "Radios, screens and remote start.",
-    lede: "Radio upgrades start at $699. An alarm with remote start costs $699. We install both in Renton.",
+    get lede() { return `Radio upgrades start at ${priceFor(19)}. An alarm with remote start costs ${priceFor(21)}. We install both in Renton.`; },
     hero: { src: audio, alt: "In-dash stereo with a graphic equalizer and rotary controls", art: true },
     points: [
       { icon: CarAudioIcon, text: "Kenwood, JVC, Boss, AudioControl" },
-      { icon: GaugeSparkIcon, text: "Two 9\" Soundstream headrest screens from $899" },
+      { icon: GaugeSparkIcon, get text() { return `Two 9" Soundstream headrest screens from ${priceFor(20)}`; } },
     ],
   },
   "convertible-tops": {
-    title: "A new convertible top from $3,499.",
+    get title() { return `A new convertible top from ${priceFor(9)}.`; },
     lede: "We use the original factory pattern to match your top. Send Carlos a photo to check the fit for your convertible.",
     hero: { src: convertible, alt: "A fabric convertible top aligned above a two-seat roadster", art: true },
     points: [

@@ -1,3 +1,4 @@
+import { priceFor } from "../lib/site-book.js";
 import { BUSINESS } from "../lib/contact.js";
 
 // Questions customers ask, answered with the Price Book's numbers. Shared by the page and
@@ -10,7 +11,7 @@ export const FAQ = [
   },
   {
     q: "What does a full tint include?",
-    a: "We tint the side and rear windows with Global Express film. The price is $399 for a sedan or $499 for an SUV, with a lifetime warranty. A windshield visor strip is separate.",
+    get a() { return `We tint the side and rear windows with Global Express film. The price is ${priceFor(10)} for a sedan or ${priceFor(11)} for an SUV, with a lifetime warranty. A windshield visor strip is separate.`; },
     topics: ["home", "window-tint"],
   },
   {
@@ -25,32 +26,32 @@ export const FAQ = [
   },
   {
     q: "Can you add heat to my seats?",
-    a: "We fit Alea carbon-fiber heating elements under the upholstery. Both front seats cost $699 with a 3-year or 36,000-mile warranty. Rear seat heating starts at $999.",
+    get a() { return `We fit Alea carbon-fiber heating elements under the upholstery. Both front seats cost ${priceFor(5)} with a 3-year or 36,000-mile warranty. Rear seat heating starts at ${priceFor(6)}.`; },
     topics: ["home", "leather-seats"],
   },
   {
     q: "How does custom leather differ from factory match?",
-    a: "Factory-match Alea leather follows the original seat pattern for $1,499. Custom designs, such as diamond stitching, start at $2,199. For just the two front seats, OEM replacement covers start at $1,195.",
+    get a() { return `Factory-match Alea leather follows the original seat pattern for ${priceFor(2)}. Custom designs, such as diamond stitching, start at ${priceFor(1)}. For just the two front seats, OEM replacement covers start at ${priceFor(3)}.`; },
     topics: ["home", "leather-seats"],
   },
   {
     q: "Can you fix a torn seat?",
-    a: "Yes. Vinyl and leather repair, including foam, starts at $399. Text a photo for a free estimate.",
+    get a() { return `Yes. Vinyl and leather repair, including foam, starts at ${priceFor(4)}. Text a photo for a free estimate.`; },
     topics: ["leather-seats"],
   },
   {
     q: "What does XPEL paint protection film cover?",
-    a: "Partial coverage starts at $799 and includes the front half of the hood and fenders, mirrors, door edges and door cups. Coverage for the full hood and full fenders starts at $1,295.",
+    get a() { return `Partial coverage starts at ${priceFor(16)} and includes the front half of the hood and fenders, mirrors, door edges and door cups. Coverage for the full hood and full fenders starts at ${priceFor("full")}.`; },
     topics: ["home", "paint-protection"],
   },
   {
     q: "Which radio brands do you install?",
-    a: "Kenwood, JVC, Boss, AudioControl and more. Radio replacement starts at $699.",
+    get a() { return `Kenwood, JVC, Boss, AudioControl and more. Radio replacement starts at ${priceFor(19)}.`; },
     topics: ["home", "electronics"],
   },
   {
     q: "Do you replace convertible tops?",
-    a: "Yes. Replacement tops start at $3,499 and follow the original factory pattern. Send your year, make and model so we can check fit.",
+    get a() { return `Yes. Replacement tops start at ${priceFor(9)} and follow the original factory pattern. Send your year, make and model so we can check fit.`; },
     topics: ["convertible-tops"],
   },
   {

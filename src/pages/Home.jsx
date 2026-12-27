@@ -65,14 +65,12 @@ function HeroComparison() {
   );
 }
 
-const stylingOptions = serviceOptions(categoryById("paint-protection-styling"));
 const finishes = [
   { id: "wheels", item: "item-18", finish: "Gloss black", scope: "Paint for all four wheels" },
   { id: "taillights", item: "item-17", finish: "Smoked", scope: "XPEL gloss smoke film" },
 ].map(option => ({
   ...option,
   pair: PAIRS.find(pair => pair.id === option.id),
-  line: stylingOptions.find(line => line.item === option.item),
 }));
 
 function StylingStudio() {
@@ -83,7 +81,8 @@ function StylingStudio() {
   React.useEffect(() => {
     if (saved) setActive(saved);
   }, [saved]);
-  const { pair, line, scope } = active;
+  const { pair, scope } = active;
+  const line = serviceOptions(categoryById("paint-protection-styling")).find(option => option.item === active.item);
   return (
     <section id="wheels-preview" tabIndex={-1} aria-labelledby="wheels-title" className="surface-bodywork">
       <div className="wrap relative z-[1] grid items-center gap-5 pb-12 pt-16 lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.35fr)] lg:gap-x-14 lg:gap-y-7 lg:py-20">

@@ -1,3 +1,4 @@
+import { priceFor } from "./site-book.js";
 import { LeatherStitchIcon, ShieldPpfIcon, WheelRimIcon, WindowTintIcon } from "../icons/automotive-icons.jsx";
 import tintBefore from "../assets/studio/tint-before.webp";
 import tintAfter from "../assets/studio/tint-after.webp";
@@ -16,7 +17,7 @@ export const PAIRS = [
     icon: WindowTintIcon,
     before: { src: tintBefore, alt: "Silver sedan in a white studio with clear, untinted side windows" },
     after: { src: tintAfter, alt: "The same silver sedan with dark tinted side and rear windows" },
-    caption: "Full sedan in Global Express film. $399, lifetime warranty.",
+    get caption() { return `Full sedan in Global Express film. ${priceFor(10)}, lifetime warranty.`; },
   },
   {
     id: "leather",
@@ -24,7 +25,7 @@ export const PAIRS = [
     icon: LeatherStitchIcon,
     before: { src: leatherBefore, alt: "Pickup front seats in worn gray cloth" },
     after: { src: leatherAfter, alt: "The same seats in black Alea leather with diamond stitching" },
-    caption: "Gray cloth to black Alea diamond stitch. From $2,199.",
+    get caption() { return `Gray cloth to black Alea diamond stitch. From ${priceFor(1)}.`; },
     shortCaption: "Custom diamond example.",
   },
   {
@@ -33,7 +34,7 @@ export const PAIRS = [
     icon: WheelRimIcon,
     before: { src: wheelBefore, alt: "White coupe front wheel in factory silver" },
     after: { src: wheelAfter, alt: "The same wheel refinished in gloss black" },
-    caption: "Factory silver to gloss black. $899 for the set.",
+    get caption() { return `Factory silver to gloss black. ${priceFor(18)} for the set.`; },
     shortCaption: "Factory silver to gloss black.",
   },
   {
@@ -42,7 +43,7 @@ export const PAIRS = [
     icon: ShieldPpfIcon,
     before: { src: taillightBefore, alt: "White coupe rear quarter with stock red tail light" },
     after: { src: taillightAfter, alt: "The same tail light wrapped in glossy XPEL smoked film" },
-    caption: "Stock red to XPEL smoked film. $399.",
+    get caption() { return `Stock red to XPEL smoked film. ${priceFor(17)}.`; },
     shortCaption: "Stock red to XPEL smoked film.",
   },
 ];

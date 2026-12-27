@@ -1,6 +1,7 @@
 // Structured data and per-route <head> text. Pure: used by vite.config.js at build time
 // (index.html JSON-LD, one static HTML file per route) and by the tests.
 import { BUSINESS } from "./contact.js";
+import { money } from "./catalogue-format.js";
 import { faqFor } from "../data/faq.js";
 import { canonicalUrl, DEFAULT_SITE_URL, ROUTES, withBase } from "./routes.js";
 
@@ -19,6 +20,7 @@ const SERVICE_CITIES = [
 export function structuredData(catalogue, siteUrl = DEFAULT_SITE_URL, route = ROUTES[0]) {
   const site = siteUrl.replace(/\/$/, "");
   const questions = faqFor(route.id);
+  const prices = catalogue.items.flatMap(item => [item.price.amount, ...item.options.map(option => option.amount)]).filter(Number.isFinite);
   const offerFor = item => {
     const offer = {
       "@type": "Offer",
@@ -58,7 +60,7 @@ export function structuredData(catalogue, siteUrl = DEFAULT_SITE_URL, route = RO
         email: BUSINESS.email,
         logo: site + "/logo-page-2.png",
         image: site + "/og-image.jpg",
-        priceRange: "$129 - $6,999",
+        ...(prices.length ? { priceRange: money(Math.min(...prices)) + " - " + money(Math.max(...prices)) } : {}),
         address: { "@type": "PostalAddress", addressLocality: BUSINESS.city, addressRegion: BUSINESS.region, addressCountry: "US" },
         areaServed: [
           ...SERVICE_CITIES.map(name => ({ "@type": "City", name })),

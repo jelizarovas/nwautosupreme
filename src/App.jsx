@@ -41,7 +41,7 @@ function setMeta(selector, attribute, value) {
 }
 
 // Keeps <title>, description, canonical and Open Graph in step with the route.
-function useHead(route) {
+function useHead(route, catalogue) {
   React.useEffect(() => {
     const url = canonicalUrl(route.path || "/", __SITE_URL__);
     document.title = route.title;
@@ -64,14 +64,14 @@ function useHead(route) {
       if (!robots) { robots = document.createElement("meta"); robots.name = "robots"; document.head.append(robots); }
       robots.content = "noindex";
     } else robots?.remove();
-  }, [route]);
+  }, [route, catalogue]);
 }
 
 function Shell() {
   const { path, search } = useRouter();
   const route = findRoute(path) || NOT_FOUND;
   const category = categoryById(route.id === "price-book" ? new URLSearchParams(search).get("category") : route.category);
-  useHead(route);
+  useHead(route, catalogue);
   const Page = route.category ? ServicePage : PAGES[route.id];
   return (
     <>
@@ -90,7 +90,7 @@ export function App() {
   return (
     <ThemeProvider>
       <RouterProvider>
-        <QuoteProvider>
+        <QuoteProvider catalogue={catalogue}>
           <Shell />
         </QuoteProvider>
       </RouterProvider>

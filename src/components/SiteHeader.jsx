@@ -6,7 +6,7 @@ import { useTheme } from "../lib/theme.jsx";
 import { useQuote, useServiceRequest } from "../lib/quote.jsx";
 import { BUSINESS, TEL } from "../lib/contact.js";
 import { NAV_ROUTES, ROUTES } from "../lib/routes.js";
-import carMark from "../assets/logo/logo-icon-car.svg";
+import { Logo } from "./ui.jsx";
 import {
   CarAudioIcon, ConvertibleTopIcon, LeatherStitchIcon, MenuIcon, MessageIcon, MoonIcon, PhoneIcon,
   ShieldPpfIcon, SlidersIcon, SunIcon, WindowTintIcon, MapPinIcon,
@@ -45,6 +45,7 @@ function useOverHero(path) {
 
 export function SiteHeader({ category }) {
   const { path } = useRouter();
+  const { mode } = useTheme();
   const { openQuote, lines } = useQuote();
   const { photoLink } = useServiceRequest(category);
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -55,9 +56,8 @@ export function SiteHeader({ category }) {
     <header className={`site-header${overHero ? " studio-dark" : ""}`} data-over-hero={overHero ? "" : undefined}>
       <div className="wrap">
         <div className="site-nav flex items-center justify-between gap-1">
-          <Link to="/" aria-label="NW Auto Supreme home" className="shop-mark">
-            <img src={carMark} alt="" width="90" height="40" />
-            <span>NW Auto<br />Supreme</span>
+          <Link to="/" aria-label="NW Auto Supreme home" className="flex min-w-0 items-center">
+            <Logo eager reversed={overHero || mode === "dark"} className="h-14 min-w-0 sm:h-[4.25rem]" />
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-1 justify-self-center xl:flex">
