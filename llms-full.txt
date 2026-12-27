@@ -98,11 +98,11 @@ Rear heated seats for your vehicle. Price depends on the seat layout.
 
 Custom interiors for GM, Ford and Mopar classics. Door panels, headliners, carpet and more.
 
-### Custom upholstery seats
+### Golf cart, motorcycle and jet ski seats
 
 - Price: From $899
 - Unit: Full kit
-- Fit: Golf carts, motorcycles, jet skis
+- Fit: Specialty upholstery
 - Made for: Golf carts · Motorcycle seat · Jet ski seat
 - Page: https://jelizarovas.github.io/nwautosupreme/services/leather-seats
 
@@ -190,7 +190,7 @@ XPEL film, smoked tail lights and gloss black wheels.
 ### XPEL paint protection film
 
 - Price: From $799
-- Unit: Full kit
+- Unit: Partial front
 - Fit: Front-end protection
 - Brands: XPEL
 - Option, Partial front: From $799 (covers Half hood, Fenders, Mirrors, Door edges, Door cups)

@@ -1,0 +1,42 @@
+<svg id="night" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 124" fill="none" stroke="var(--ink)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    :root { --ink:#1c3354; --paper:#f8fbff; --shade:#cedbea; --rule:#6b86a6; --blue:#285fca; --wash:#98bbfa }
+    :root:target { --ink:#deeaff; --paper:#151e2c; --shade:#2b3b53; --rule:#819ab9; --blue:#81adff; --wash:#244b88 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path d="M1 0V4" stroke="var(--rule)" stroke-width="1.1" stroke-linecap="butt"/>
+    </pattern>
+    <g id="corner" fill="var(--shade)">
+      <path d="M24 58 9 52q-5-1-4-8 5-3 12-1 3 1 3 6l10 3Z"/>
+      <path d="M14 87h20v15q0 5-4 5H18q-4 0-4-4Z"/>
+      <path d="M14 87h20v15q0 5-4 5H18q-4 0-4-4Z" fill="url(#hatch)" stroke="none"/>
+    </g>
+    <g id="fascia">
+      <path d="M19 66q14 2 29 8l-5 5q-15 0-21-4-3-3-3-9Z" fill="var(--shade)"/>
+      <path d="m24 72 14 4" stroke-width="1.45"/>
+      <path d="M20 83h21l5 10-26-2Z" fill="var(--shade)"/>
+      <path d="m25 87 13 1" stroke-width="1.35"/>
+    </g>
+  </defs>
+  <!-- Front elevation, with a film pattern laid across the leading edge -->
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(160) scale(-1 1)"/>
+  <path fill="var(--paper)" stroke-width="2.2" d="M25 53 36 29q3-7 12-8 32-4 64 0 9 1 12 8l11 24 10 11q4 6 3 21l-1 12-17 4-50 2-50-2-17-4-1-12q-1-15 3-21Z"/>
+  <path fill="var(--shade)" d="M30 50 41 30q2-3 8-4 31-4 62 0 6 1 8 4l11 20Q80 44 30 50Z"/>
+  <path fill="url(#hatch)" stroke="none" d="m32 49 10-17 11-4-9 20Zm84-2-9-20 11 4 10 18Z"/>
+  <path d="m51 43 10-14m-4 13 8-11m15-6v6" stroke="var(--rule)" stroke-width="1.3"/>
+  <path d="M73 27h14l-1 4H74Z" fill="var(--paper)" stroke-width="1.35"/>
+  <use href="#fascia"/>
+  <use href="#fascia" transform="translate(160) scale(-1 1)"/>
+  <path d="M47 79q33 3 66 0l-10 15q-22 3-46 0Z" fill="var(--shade)"/>
+  <path d="M55 84q25 2 50 0m-47 5q22 2 44 0" stroke-width="1.45"/>
+  <path d="M19 96q61 8 122 0" stroke="var(--rule)" stroke-width="1.2"/>
+
+  <!-- A loose edge of clear film above the right half of the hood -->
+  <path d="M79 47q26-1 51 3l10 12-35 11" stroke="var(--rule)" stroke-width="1.3" stroke-dasharray="3 3"/>
+  <path d="M40 54q12 3 22 14m58-14q-12 3-22 14" stroke="var(--rule)" stroke-width="1.4"/>
+  <path fill="var(--wash)" fill-opacity=".79" stroke="var(--blue)" stroke-width="2.1" d="M30 50q22-4 50-3c14-2 16-21 20-34q16-5 33 0l13 12c-12 18-12 40-41 47-17 3-33 3-50 0L20 62Z"/>
+  <path fill="var(--paper)" fill-opacity=".48" stroke="var(--blue)" stroke-width="1.6" d="M80 47c21 0 29 7 25 25 21-4 27-16 34-34-13 9-29-3-59 9Z"/>
+  <path d="M31 61l13-7m-6 9 8-4m56-25 12-16m-6 17 8-11M75 69q12 0 21-2" stroke="var(--blue)" stroke-width="1.35"/>
+</svg>

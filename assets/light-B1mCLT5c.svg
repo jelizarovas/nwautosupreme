@@ -1,0 +1,43 @@
+<svg id="night" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 124" fill="none" stroke="var(--ink)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    :root { --ink:#1c3354; --paper:#f8fbff; --shade:#cedbea; --rule:#6b86a6; --blue:#285fca; --wash:#98bbfa }
+    :root:target { --ink:#deeaff; --paper:#151e2c; --shade:#2b3b53; --rule:#819ab9; --blue:#81adff; --wash:#244b88 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path d="M1 0V4" stroke="var(--rule)" stroke-width="1.1" stroke-linecap="butt"/>
+    </pattern>
+  </defs>
+  <!-- Insulated lead and two-pin plug -->
+  <path d="M108 64c21-1 7 35 22 35q9 0 9-18" stroke-width="5.8"/>
+  <path d="M108 64c21-1 7 35 22 35q9 0 9-18" stroke="var(--paper)" stroke-width="2"/>
+  <path d="M132 78V62h14v16l-3 4h-8Zm2-16v-6h10v6" fill="var(--shade)"/>
+  <path d="M132 67h14m-10 4h6v5h-6Z" stroke-width="1.4"/>
+
+  <!-- Swivel bracket and the rear cooling fins -->
+  <path fill="var(--shade)" d="m60 84 1 20 29 6 23-10-3-38Z"/>
+  <path fill="var(--paper)" d="m55 102 35 6 20-10 7 3-26 13-37-7Z"/>
+  <path fill="var(--shade)" d="m59 11 21 1q20 2 30 16 10 14 4 36-5 18-19 23l-26 11Z"/>
+  <path fill="url(#hatch)" stroke="none" d="M82 16q31 1 34 34l-10 18-21 11Z"/>
+  <path d="M75 12q23 9 26 47m-17-45q22 12 24 42m-15-38q19 12 21 35" stroke-width="1.5"/>
+  <path d="M94 103V65l4-6 11-3 5 4v39l-4 4-18 8" fill="var(--paper)"/>
+  <path d="M99 102V68q0-5 7-6l7-2" stroke="var(--rule)" stroke-width="1.4"/>
+  <path fill="var(--shade)" d="m102 71 6-3 4 3v7l-5 3-5-3Z"/>
+  <path d="M106 75l2-2M77 109l5 1" stroke-width="1.3"/>
+
+  <!-- Ribbed driving-light lens and retaining bezel -->
+  <g transform="translate(58 54) rotate(-8) scale(.88 1)">
+    <circle r="44" fill="var(--paper)" stroke-width="2.5"/>
+    <circle r="39.5" fill="var(--shade)" stroke-width="1.4"/>
+    <circle r="34" fill="var(--wash)"/>
+    <path fill="var(--paper)" d="M-32 10A34 34 0 0 0 32 10Z" stroke="none"/>
+    <g stroke="var(--blue)">
+      <path d="M-32 10h64M-19-27v36m38-36v36M-30-12h60" stroke-width="1.9"/>
+      <path d="M-26-7V7m-7-8v7m20-33v12m6-15v15m7-16v16m7-15v15m6-13v13m13 8V7m6-9v8M-23 15v7m6-7v11m6-11v14m6-14v16M1 15v16m6-16v15m6-15v13m6-13v10m6-10v6" stroke-width="1.35"/>
+      <ellipse cy="-1" rx="12" ry="6.5" fill="var(--paper)"/>
+      <circle cy="-1" r="3.3" fill="var(--blue)" stroke="none"/>
+    </g>
+    <circle r="34" stroke-width="1.6"/>
+    <path d="M-1-37h2m-2 74h2m-38-38v2m74-2v2" stroke-width="2.4"/>
+  </g>
+</svg>
