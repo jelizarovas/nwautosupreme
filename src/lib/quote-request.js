@@ -13,7 +13,7 @@ export function phoneDigits(value) {
 }
 
 export function isValidPhone(value) {
-  const phone = String(value ?? "").trim();
+  const phone = String(value ?? "").trim().replace(/\s/g, " ");
   const main = phone.replace(/ *(?:ext\.?|x) *\d{1,6}$/i, "");
   const digits = phoneDigits(main);
   return phone.length <= 40 && /^[+\d(). -]+$/.test(main) && digits.length >= 10 && digits.length <= 15;
@@ -29,7 +29,7 @@ export function isValidEmail(value) {
 export function normalizeContact({ name = "", phone = "", email = "", preferred = "phone" } = {}) {
   return {
     name: String(name ?? "").trim(),
-    phone: String(phone ?? "").trim(),
+    phone: String(phone ?? "").trim().replace(/\s/g, " "),
     email: String(email ?? "").trim(),
     preferred: preferred === "email" ? "email" : "phone",
   };
@@ -48,6 +48,16 @@ export function validateOnlineRequest({ draft = {}, lines = [], contact: rawCont
 
   const errors = {};
   if (!building && !vehicle) errors.vehicle = "Add the year, make and model";
+  for (const [field, value, limit] of [
+    ["vehicle", vehicle, 150], ["name", contact.name, 100],
+    ["notes", building ? "" : draft.notes, lines.length ? 1500 : 1400],
+    ["windowNotes", hasWindows ? draft.windowNotes : "", 1000],
+  ]) {
+    if (value?.length > limit) errors[field] = `Use up to ${limit} characters.`;
+    if (value && /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)) {
+      errors[field] = "Remove unsupported characters.";
+    }
+  }
 
   if (contact.preferred === "phone") {
     if (!contact.phone) errors.phone = "Add a 10-digit phone number";
@@ -77,9 +87,10 @@ export function requestFingerprint({ lines = [], draft = {}, category, contact =
   });
 
   return JSON.stringify({
-    category: category?.id ?? "",
+    category: lines.length ? "" : category?.id ?? "",
     lines: lines.map(line => ({
       id: line.id ?? "",
+      version: line.version ?? "",
       item: line.item ?? "",
       category: line.category ?? "",
       label: line.label ?? "",

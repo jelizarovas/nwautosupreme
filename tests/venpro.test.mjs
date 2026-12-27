@@ -6,6 +6,7 @@ import { buildCatalogue } from "../src/lib/catalogue-format.js";
 import { makeEstimate } from "../src/lib/estimate.js";
 import { resolveRequestId } from "../src/lib/quote-request.js";
 import { linkBook, websiteEnabled, websitePayload } from "../src/lib/venpro.js";
+import { storefrontClient } from "../src/lib/venpro-client.js";
 
 const { services } = exportCatalogue();
 const published = services.map((row, i) => ({ ...row, id: "service_" + i, version: "v" + i }));
@@ -61,4 +62,39 @@ test("building film omits unrelated automotive details", () => {
   assert.equal(payload.windowNotes, "4 windows");
   assert.equal(payload.vehicle, "");
   assert.equal(payload.notes, "");
+});
+
+test("public client omits credentials, gets a fresh ticket per attempt and isolates contact details", async t => {
+  const url = "https://example.test/api/website/v1";
+  const calls = [];
+  const payload = { requestId: crypto.randomUUID(), contact: { email: "demo@example.test" } };
+  const tickets = ["a".repeat(64), "b".repeat(64)];
+  const replies = [{ services: published }, { ticket: tickets[0] }, {}, { ticket: tickets[1] }, { reference: "WEB-0123456789AB" }];
+  t.mock.method(globalThis, "fetch", async (target, options) => {
+    assert.equal(target, url);
+    assert.equal(options.credentials, "omit");
+    assert.equal(options.redirect, "error");
+    assert.equal(options.method, "POST");
+    assert.deepEqual(options.headers, { "Content-Type": "application/json" });
+    calls.push(JSON.parse(options.body));
+    return Response.json(replies.shift());
+  });
+  const client = storefrontClient("c".repeat(48), url);
+  assert.deepEqual((await client.catalogue()).services, published);
+  await assert.rejects(client.submit(payload), /Unconfirmed/);
+  assert.deepEqual(await client.submit(payload), { reference: "WEB-0123456789AB" });
+  assert.deepEqual(calls.map(call => call.action), ["catalogue", "ticket", "request", "ticket", "request"]);
+  assert.deepEqual(calls.filter(call => call.action === "request").map(call => call.ticket), tickets);
+  for (const call of calls) {
+    assert.equal(call.embedOrigin, undefined);
+    if (call.action === "request") assert.deepEqual(call.payload, payload);
+    else assert.ok(!JSON.stringify(call).includes("demo@example.test"));
+  }
+});
+
+test("a denied or malformed ticket never sends personal details", async t => {
+  const client = storefrontClient("a".repeat(48), "https://example.test/api/website/v1");
+  const reply = t.mock.method(globalThis, "fetch", async () => Response.json({ ticket: "bad" }));
+  await assert.rejects(client.submit({ requestId: crypto.randomUUID() }), /Invalid ticket/);
+  assert.equal(reply.mock.callCount(), 1);
 });

@@ -1,31 +1,17 @@
-// The public VenPro frame owns App Check. No staff identity, Firebase keys or
-// customer data are passed through URLs. Each reply uses a private MessagePort.
+import { storefrontClient } from "./venpro-client.js";
+
+const siteKey = import.meta.env?.VITE_VENPRO_SITE_KEY;
+const endpoint = (import.meta.env?.DEV && import.meta.env.VITE_VENPRO_LOCAL_ENDPOINT)
+  || "https://venpro.app/api/website/v1";
 let connection;
 const unavailable = "Couldn’t confirm delivery. Retry this request or use text or email.";
-
-function call(frame, target, action, payload, timeout = 24000) {
-  return new Promise((resolve, reject) => {
-    const { port1, port2 } = new MessageChannel();
-    const timer = setTimeout(() => {
-      port1.close();
-      reject(new Error(unavailable));
-    }, timeout);
-    port1.onmessage = ({ data }) => {
-      clearTimeout(timer);
-      port1.close();
-      if (data?.result) resolve(data.result);
-      else reject(new Error(data?.error || unavailable));
-    };
-    frame.contentWindow.postMessage({ type: "venpro.website.v1", action, payload }, target, [port2]);
-  });
-}
 
 // Preserve the custom storefront's service identities, imagery and variant rules.
 // Never guess by name, mix two price sources, or send an unpublished selection.
 export function linkBook(raw, published) {
   const records = new Map(published.map(row => [row.code, row]));
   if (records.size !== published.length) throw new Error("Duplicate service code.");
-  const book = structuredClone(raw);
+  const book = JSON.parse(JSON.stringify(raw));
   function apply(code, price) {
     const record = records.get(code);
     if (!record?.id || !record.version || record.kind !== price.type ||
@@ -44,31 +30,18 @@ export function linkBook(raw, published) {
   return { book, records };
 }
 
-export async function connectWebsite(raw, key) {
-  if (!/^[a-f0-9]{48}$/.test(key)) return raw;
-  const target = import.meta.env.DEV && import.meta.env.VITE_VENPRO_LOCAL_ORIGIN || "https://venpro.app";
-  const frame = document.createElement("iframe");
-  frame.hidden = true;
-  frame.title = "Quote service";
-  frame.src = target + "/website.html?bridge=1&site=" + key;
-  try {
-    const send = (action, payload, timeout) => call(frame, target, action, payload, timeout);
-    const catalogue = await new Promise((resolve, reject) => {
-      const timer = setTimeout(reject, 6500);
-      frame.onload = () => send("catalogue", undefined, 6000).then(resolve, reject).finally(() => clearTimeout(timer));
-      frame.onerror = reject;
-      document.body.append(frame);
-    });
-    const { book, records } = linkBook(raw, catalogue.services);
-    connection = { records, send };
-    return book;
-  } catch {
-    frame.remove();
-    return raw;
-  }
+export async function connectWebsite(raw) {
+  connection = null;
+  const client = storefrontClient(siteKey, endpoint);
+  const published = await client.catalogue();
+  const { book, records } = linkBook(raw, published.services);
+  connection = { records, client };
+  return book;
 }
 
-export const websiteEnabled = () => Boolean(connection);
+// Customers can fill in a draft while the price check is still in progress.
+export const websiteEnabled = () => /^[a-f0-9]{48}$/.test(siteKey);
+export const serviceVersion = id => connection?.records.get(id)?.version;
 
 export function websitePayload({ requestId, lines, draft, category, contact, photos }, records) {
   const building = lines.length > 0 && lines.every(line => line.item === "item-15");
@@ -91,7 +64,15 @@ export function websitePayload({ requestId, lines, draft, category, contact, pho
 
 export async function submitWebsiteRequest(input) {
   if (!connection) throw new Error(unavailable);
-  const result = await connection.send("request", websitePayload(input, connection.records));
-  if (!/^WEB-[A-F0-9]{12}$/.test(result.reference)) throw new Error(unavailable);
-  return { reference: result.reference };
+  const payload = websitePayload(input, connection.records);
+  try {
+    return await connection.client.submit(payload);
+  } catch (error) {
+    if (error?.code === "failed-precondition") {
+      throw Object.assign(new Error("Prices or services changed. Review your estimate before sending again."), { code: error.code });
+    }
+    if (error?.code === "resource-exhausted") throw new Error("Please wait a few minutes before trying again, or use text or email.");
+    if (error?.code === "invalid-argument") throw new Error("Check your contact details and photos, then try again.");
+    throw new Error(unavailable);
+  }
 }

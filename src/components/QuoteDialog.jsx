@@ -2,10 +2,10 @@ import * as React from "react";
 import { Button, ButtonGroup, Checkbox, CopyableText, Field, FileList, FilePicker, Input, InputGroup, Select } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
 import { useQuote } from "../lib/quote.jsx";
-import { catalogue, categoryById } from "../lib/catalogue.js";
+import { catalogue, catalogueStatus, categoryById, refreshCatalogue } from "../lib/catalogue.js";
 import { linePrice, prepareRequest, quoteDetails } from "../lib/quote-details.js";
 import { BUSINESS } from "../lib/contact.js";
-import { submitWebsiteRequest, websiteEnabled } from "../lib/venpro.js";
+import { serviceVersion, submitWebsiteRequest, websiteEnabled } from "../lib/venpro.js";
 import { MAX_INPUT_PHOTO_BYTES, MAX_PHOTOS, preparePhotoFile } from "../lib/quote-photos.js";
 import {
   onlineReviewRows,
@@ -37,9 +37,9 @@ function openMessage(href) {
   window.location.assign(href);
 }
 
-function NotesField({ label, name, placeholder, value, onChange, maxLength, disabled = false }) {
+function NotesField({ label, name, placeholder, value, onChange, maxLength, error, disabled = false }) {
   return (
-    <Field label={label} maxWidth="full">
+    <Field id={`quote-${name}`} label={label} error={error} helperWrap maxWidth="full">
       {control => (
         <InputGroup size="md" multiline disabled={disabled}>
           <textarea {...control} name={name} className="w-full" rows={2} value={value} maxLength={maxLength} disabled={disabled}
@@ -129,7 +129,8 @@ function SuccessView({ submitted, headingRef, onDone, onNewRequest }) {
 
 export function QuoteDialog() {
   const { request, closeQuote, draft, setDraft, lines, options, add, remove, clear } = useQuote();
-  const connected = Boolean(websiteEnabled());
+  const connected = websiteEnabled();
+  const status = catalogueStatus();
 
   const [sendMode, setSendMode] = React.useState(() => connected ? "online" : draft.channel);
   const [emailAddress, setEmailAddress] = React.useState("");
@@ -142,7 +143,7 @@ export function QuoteDialog() {
   const [copied, setCopied] = React.useState("");
   const [previewMode, setPreviewMode] = React.useState(null);
   const [submitting, setSubmitting] = React.useState(false);
-  const [submitError, setSubmitError] = React.useState("");
+  const [submitError, setSubmitError] = React.useState(null);
   const [submitted, setSubmitted] = React.useState(null);
 
   const preview = React.useRef(null);
@@ -159,6 +160,10 @@ export function QuoteDialog() {
     return () => { mountedRef.current = false; };
   }, []);
 
+  React.useEffect(() => {
+    if (request && catalogueStatus() === "unavailable") void refreshCatalogue();
+  }, [request]);
+
   // Keep the original card and category available during the dialog's exit.
   const [source, setSource] = React.useState(request);
   if (request && request !== source) {
@@ -166,7 +171,7 @@ export function QuoteDialog() {
     setAttempted(false);
     setCopied("");
     setPreviewMode(null);
-    setSubmitError("");
+    setSubmitError(null);
     setPhotoError("");
     setSubmitted(null);
     if (connected) setSendMode("online");
@@ -182,7 +187,7 @@ export function QuoteDialog() {
     if (!submitError || !errorRef.current) return;
     errorRef.current.focus();
     errorRef.current.scrollIntoView({ block: "nearest" });
-  }, [submitError]);
+  }, [submitError, status]);
 
   React.useEffect(() => {
     if (!submitted || !successRef.current) return;
@@ -229,7 +234,7 @@ export function QuoteDialog() {
   const switchMode = next => {
     if (submittingRef.current) return;
     setAttempted(false);
-    setSubmitError("");
+    setSubmitError(null);
     setCopied("");
     setPreviewMode(null);
     setSendMode(next);
@@ -289,16 +294,16 @@ export function QuoteDialog() {
   };
 
   const submitOnline = async () => {
-    if (submittingRef.current || processingPhotosRef.current) return;
+    if (submittingRef.current || processingPhotosRef.current || catalogueStatus() !== "ready") return;
     if (!validate()) return;
 
     submittingRef.current = true;
     setSubmitting(true);
-    setSubmitError("");
+    setSubmitError(null);
 
     const photoPayloads = photos.map(photo => photo.base64);
     const payload = {
-      lines,
+      lines: lines.map(line => ({ ...line, version: serviceVersion(line.id) })),
       draft,
       category,
       contact: online.contact,
@@ -351,11 +356,13 @@ export function QuoteDialog() {
       setAttempted(false);
       setCopied("");
       setPreviewMode(null);
-      setSubmitError("");
+      setSubmitError(null);
       setSubmitted(snapshot);
     } catch (error) {
       if (!mountedRef.current) return;
-      setSubmitError(safeErrorMessage(error));
+      const reviewPrices = error?.code === "failed-precondition";
+      if (reviewPrices) void refreshCatalogue();
+      setSubmitError({ message: safeErrorMessage(error), reviewPrices });
     } finally {
       submittingRef.current = false;
       if (mountedRef.current) setSubmitting(false);
@@ -397,7 +404,7 @@ export function QuoteDialog() {
     setAttempted(false);
     setCopied("");
     setPreviewMode(null);
-    setSubmitError("");
+    setSubmitError(null);
     setSubmitted(null);
   };
 
@@ -508,6 +515,22 @@ export function QuoteDialog() {
               />
             </div>
 
+            {isOnline && status === "checking" && (
+              <p role="status" className="quote-photos-status">Checking current prices. You can keep filling out your request.</p>
+            )}
+            {isOnline && status === "unavailable" && (
+              <div className="quote-alert" role="alert" ref={errorRef} tabIndex={-1}>
+                <p className="quote-alert-message">We couldn’t check current prices. Your details are still here. Retry or send by text or email.</p>
+                <Button type="button" label="Refresh prices" emphasis="outline" showLabel size="sm"
+                  className="rounded-full" onPress={() => void refreshCatalogue()} />
+              </div>
+            )}
+            {isOnline && status === "ready" && submitError?.reviewPrices && (
+              <div className="quote-alert quote-price-review" role="alert" ref={errorRef} tabIndex={-1}>
+                <p className="quote-alert-message">{submitError.message}</p>
+              </div>
+            )}
+
             {lines.length > 0 && (
               <section className="quote-selection" aria-label="Selected services">
                 <QuoteBreakdown details={quoteDetails({ lines })} onRemove={submitting ? undefined : remove} />
@@ -566,7 +589,7 @@ export function QuoteDialog() {
                     collapse="segments"
                   />
                 </div>
-                <Field label="Your name (optional)" maxWidth="full">
+                <Field label="Your name (optional)" error={attempted ? errors.name : undefined} helperWrap maxWidth="full">
                   <Input
                     className="w-full"
                     id="quote-name"
@@ -609,6 +632,7 @@ export function QuoteDialog() {
               <NotesField
                 label={hasWindows ? "Vehicle details (optional)" : "Project details (optional)"}
                 name="notes"
+                error={isOnline && attempted ? errors.notes : undefined}
                 maxLength={isOnline ? (lines.length ? 1500 : 1400) : undefined}
                 value={draft.notes}
                 disabled={submitting}
@@ -620,6 +644,7 @@ export function QuoteDialog() {
               <NotesField
                 label="Window details (optional)"
                 name="windowNotes"
+                error={isOnline && attempted ? errors.windowNotes : undefined}
                 maxLength={isOnline ? 1000 : undefined}
                 value={draft.windowNotes}
                 disabled={submitting}
@@ -703,9 +728,9 @@ export function QuoteDialog() {
               </div>
             </div>
 
-            {isOnline && submitError && (
+            {isOnline && submitError && !submitError.reviewPrices && status === "ready" && (
               <div className="quote-alert" role="alert" ref={errorRef} tabIndex={-1}>
-                <p className="quote-alert-message">{submitError}</p>
+                <p className="quote-alert-message">{submitError.message}</p>
                 <div className="quote-alert-actions">
                   <Button
                     type="button"
@@ -761,12 +786,12 @@ export function QuoteDialog() {
                 <div className="quote-actions">
                   <Button
                     type="submit"
-                    label={submitting ? "Sending request..." : processingPhotos ? "Preparing photos..." : "Send request"}
+                    label={submitting ? "Sending request..." : processingPhotos ? "Preparing photos..." : status === "checking" ? "Checking prices..." : "Send request"}
                     emphasis="solid"
                     showLabel
                     size="lg"
                     icon={ArrowRightIcon}
-                    disabled={submitting || processingPhotos}
+                    disabled={submitting || processingPhotos || status !== "ready"}
                     className="rounded-full"
                   />
                   <Button

@@ -172,7 +172,18 @@ test("requestId stays stable across unchanged retries and rotates when any paylo
   // Real createRequestId generates RFC 4122 UUID strings.
   const realId = createRequestId();
   assert.match(realId, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
-  assert.notEqual(requestFingerprint(basePayload), requestFingerprint({ ...basePayload, category: catalogue.categories[1] }));
+  assert.equal(requestFingerprint(basePayload), requestFingerprint({ ...basePayload, category: catalogue.categories[1] }));
+  assert.notEqual(requestFingerprint({ ...basePayload, lines: [] }), requestFingerprint({ ...basePayload, lines: [], category: catalogue.categories[1] }));
+  assert.notEqual(requestFingerprint(basePayload), requestFingerprint({ ...basePayload, lines: basePayload.lines.map(line => ({ ...line, version: "changed" })) }));
+});
+
+test("online validation covers pasted phone spacing and oversized drafts from other channels", () => {
+  const draft = { name: "X".repeat(101), vehicle: "X".repeat(151), notes: "X".repeat(1401), phone: "425\u00a0555\u202f0123" };
+  const { contact, errors } = validateOnlineRequest({ draft });
+  assert.equal(contact.phone, "425 555 0123");
+  assert.deepEqual(Object.keys(errors).sort(), ["name", "notes", "vehicle"]);
+  const film = validateOnlineRequest({ draft: { ...draft, windowNotes: "X".repeat(1001) }, lines: select("item-15") });
+  assert.deepEqual(Object.keys(film.errors).sort(), ["name", "windowNotes"]);
 });
 
 test("review rows and fallback links accurately retain personal details, estimates, appointment status and photo count", () => {

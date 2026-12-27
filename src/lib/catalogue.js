@@ -1,6 +1,6 @@
 // The Price Book, bundled at build time with Vite-hashed photo URLs.
 import { bundledBook, setPriceBook } from "./site-book.js";
-import { connectWebsite } from "./venpro.js";
+import { connectWebsite, websiteEnabled } from "./venpro.js";
 import { buildCatalogue } from "./catalogue-format.js";
 
 const photos = import.meta.glob("../assets/catalogue/images/*.webp", { eager: true, query: "?url", import: "default" });
@@ -12,13 +12,31 @@ export const categoryById = id => catalogue.categories.find(category => category
 
 // No network dependency on first paint. Apply a complete published snapshot in
 // one turn, then let React reconcile the existing page, estimate and open form.
-export async function refreshCatalogue() {
-  const key = import.meta.env.VITE_VENPRO_SITE_KEY;
-  if (!key) return false;
-  const book = await connectWebsite(bundledBook, key);
-  if (book === bundledBook) return false;
-  const next = build(book);
-  setPriceBook(book);
-  catalogue = next;
-  return true;
+let pending;
+let status = websiteEnabled() ? "checking" : "disabled";
+const listeners = new Set();
+export function subscribeCatalogue(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+export const catalogueStatus = () => status;
+
+export function refreshCatalogue() {
+  if (!websiteEnabled()) return Promise.resolve(false);
+  if (pending) return pending;
+  status = "checking";
+  pending = connectWebsite(bundledBook).then(book => {
+    catalogue = build(book);
+    setPriceBook(book);
+    status = "ready";
+    return true;
+  }).catch(() => {
+    status = "unavailable";
+    return false;
+  }).finally(() => {
+    pending = null;
+    listeners.forEach(listener => listener());
+  });
+  listeners.forEach(listener => listener());
+  return pending;
 }

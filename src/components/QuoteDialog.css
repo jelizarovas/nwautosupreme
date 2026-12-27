@@ -120,8 +120,17 @@
 }
 
 .quote-alert:focus {
-  outline: 2px solid hsl(var(--destructive));
-  outline-offset: 2px;
+  outline: none;
+  background: hsl(var(--destructive) / 0.13);
+}
+
+.quote-alert.quote-price-review {
+  border-color: hsl(var(--primary) / 0.25);
+  background: hsl(var(--primary) / 0.08);
+}
+
+.quote-alert.quote-price-review:focus {
+  background: hsl(var(--primary) / 0.14);
 }
 
 .quote-alert-message {
