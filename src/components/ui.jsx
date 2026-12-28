@@ -1,14 +1,12 @@
 // Small shared pieces: section headings, the directional rolling price readout, the logo.
 import * as React from "react";
-import { RollingCount, cn } from "@jel/ui";
+import { cn } from "@jel/ui";
 import { money } from "../lib/catalogue-format.js";
 import { useTheme } from "../lib/theme.jsx";
 import logoLight from "../assets/logo/logo-page-2.svg";
 import logoDark from "../assets/logo/logo-reverse-white.svg";
 import headerLogoLight from "../assets/logo/logo-header-color.svg";
 import headerLogoDark from "../assets/logo/logo-header-white.svg";
-
-void RollingCount;
 
 export function Logo({ className, eager = false, compact = false, reversed = false }) {
   const light = compact ? headerLogoLight : logoLight;

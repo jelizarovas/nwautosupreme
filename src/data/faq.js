@@ -11,17 +11,17 @@ export const FAQ = [
   },
   {
     q: "What does a full tint include?",
-    get a() { return `We tint the side and rear windows with Global Express film. The price is ${priceFor(10)} for a sedan or ${priceFor(11)} for an SUV, with a lifetime warranty. A windshield visor strip is separate.`; },
+    get a() { return `We tint the side and rear windows with Global Express film. The price is ${priceFor(10)} for a sedan or ${priceFor(11)} for an SUV, with a lifetime warranty. A windshield visor strip is separate (${priceFor(13)}).`; },
     topics: ["home", "window-tint"],
   },
   {
     q: "How do I choose a tint shade?",
-    a: "A lower percentage means a darker film. Your existing glass affects the result, too. Ask us to check your vehicle and the Washington requirements for each window before you choose.",
+    a: "Global Express film comes in 5%, 15%, 20%, 35% and 50%. A lower percentage means a darker film. Your existing glass affects the result, too. Ask us to check your vehicle and the Washington requirements for each window before you choose.",
     topics: ["home", "window-tint"],
   },
   {
     q: "Do you install window film in homes and businesses?",
-    a: "Yes. We offer mirror, frosted and security film by the square foot. For a quote, send a photo along with the number of windows and their approximate sizes.",
+    a: "Yes. We offer mirror, frosted and security film by the square foot as a custom quote. For an estimate, send a photo along with the number of windows and their approximate sizes.",
     topics: ["window-tint", "contact"],
   },
   {
@@ -53,6 +53,11 @@ export const FAQ = [
     q: "Do you replace convertible tops?",
     get a() { return `Yes. Replacement tops start at ${priceFor(9)} and follow the original factory pattern. Send your year, make and model so we can check fit.`; },
     topics: ["convertible-tops"],
+  },
+  {
+    q: "Which services require a custom quote?",
+    a: "Of our 22 services, 20 have published fixed or starting prices. Two services are quoted by project: commercial and residential window film (priced per square foot) and truck and car accessories ordered to fit your vehicle.",
+    topics: ["home", "contact"],
   },
   {
     q: "How long will installation take?",

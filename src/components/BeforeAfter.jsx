@@ -1,6 +1,7 @@
 import * as React from "react";
-import { ButtonGroup, cn } from "@jel/ui";
+import { cn } from "@jel/ui";
 import { PAIRS } from "../lib/before-after-pairs.js";
+import { useNearViewport } from "../lib/use-near-viewport.js";
 
 const DETAILS = { leather: "Seat detail", wheels: "Wheel lip", taillights: "Lens detail" };
 
@@ -8,6 +9,8 @@ export function BeforeAfterSlider({ pair, afterSlides, afterId, initialCut = 50,
   const [cut, setCut] = React.useState(initialCut);
   const [zoomed, setZoomed] = React.useState(false);
   const previewId = React.useId();
+  const figure = React.useRef(null);
+  const loadPhotos = useNearViewport(figure);
 
   React.useEffect(() => {
     setCut(initialCut);
@@ -40,13 +43,15 @@ export function BeforeAfterSlider({ pair, afterSlides, afterId, initialCut = 50,
   );
 
   return (
-    <figure className={cn("ba-figure m-0", className)}>
+    <figure ref={figure} className={cn("ba-figure m-0", className)}>
       <div className="ba-frame">
         <div id={previewId} className="ba" style={{ "--cut": `${cut}%` }} data-pair={pair.id} data-zoomed={zoomed || undefined}>
-          <img src={after.src} alt={after.alt} width={1344} height={756} loading="lazy" decoding="async" />
-          <div className="ba-before">
-            <img src={pair.before.src} alt={pair.before.alt} width={1344} height={756} loading="lazy" decoding="async" />
-          </div>
+          {loadPhotos && <>
+            <img src={after.src} alt={after.alt} width={1344} height={756} loading="lazy" decoding="async" />
+            <div className="ba-before">
+              <img src={pair.before.src} alt={pair.before.alt} width={1344} height={756} loading="lazy" decoding="async" />
+            </div>
+          </>}
           <div className="ba-labels" aria-hidden="true">
             <span><span className="ba-tag">Before</span></span>
             <span><span className="ba-tag">After</span></span>
@@ -83,26 +88,7 @@ export function BeforeAfterSlider({ pair, afterSlides, afterId, initialCut = 50,
   );
 }
 
-export function BeforeAfterStudio({ initial = "tint", value, onChange, only, showPicker = true, compactCaption = false, className }) {
-  const pairs = only ? PAIRS.filter(pair => only.includes(pair.id)) : PAIRS;
-  const [internal, setInternal] = React.useState(initial);
-  const active = value ?? internal;
-  const setActive = onChange ?? setInternal;
-  const pair = pairs.find(entry => entry.id === active) || pairs[0];
-  return (
-    <div className={cn("flex flex-col gap-5", className)}>
-      {showPicker && pairs.length > 1 && (
-        <ButtonGroup
-          label="Pick a before and after"
-          options={pairs.map(entry => ({ value: entry.id, label: entry.label, icon: entry.icon }))}
-          value={pair.id}
-          onChange={setActive}
-          collapse="fit"
-          shape="round"
-          className="w-fit max-w-full"
-        />
-      )}
-      <BeforeAfterSlider key={pair.id} pair={pair} initialCut={pair.id === "leather" ? 28 : 50} compactCaption={compactCaption} />
-    </div>
-  );
+export function BeforeAfterStudio({ id }) {
+  const pair = PAIRS.find(entry => entry.id === id);
+  return <BeforeAfterSlider key={id} pair={pair} initialCut={id === "leather" ? 28 : 50} />;
 }

@@ -64,7 +64,7 @@ async function exercise([name, engine, width]) {
     });
     await page.goto(new URL("services/window-tint/", base).href, { waitUntil: "domcontentloaded" });
     const button = label => page.getByRole("button", { name: label, exact: true }).first();
-    await button("Quote").click();
+    await button("Quote for Full window tint, sedan").click();
     const group = page.getByRole("radiogroup", { name: "Contact method" });
     const mode = label => group.getByRole("radio", { name: label });
     assert.ok(await mode("Online").isChecked());

@@ -60,6 +60,76 @@ export function isBuildingFilmOnly(lines) {
   return lines.length > 0 && lines.every(isBuildingFilm);
 }
 
+// A category the customer wants quoted without choosing one of its services. It travels with
+// the estimate as a custom-quote line, so totals, summaries and reviews never imply a price.
+const ASK = "ask-";
+export const isInquiry = line => Boolean(line?.inquiry);
+export const inquiryCategory = id => String(id).startsWith(ASK) ? String(id).slice(ASK.length) : null;
+export function inquiryLine(category) {
+  return { id: ASK + category.id, inquiry: true, category: category.id, label: category.label, price: null, from: false };
+}
+
+// A request opened from a service page the estimate does not cover yet. That page's work is
+// offered, never added, so a started estimate only changes when the customer says so.
+export function serviceOffer({ category, lines = [], options = [], declined } = {}) {
+  if (!category || !lines.length || declined === category.id) return null;
+  if (lines.some(line => line.category === category.id)) return null;
+  const choices = options.filter(option => option.category === category.id);
+  if (!choices.length) return null;
+  return { category, option: choices.length === 1 ? choices[0] : null };
+}
+
+// VenPro receives services by ID, so whatever else the customer asked about leads their notes.
+export function requestLead(lines = [], category) {
+  const asked = lines.filter(isInquiry).map(line => line.label).join(", ");
+  if (lines.some(line => !isInquiry(line))) return asked && `Also asking about: ${asked}`;
+  return asked || category?.label || "General quote request";
+}
+
+// Notes hold 1,500 characters in all. Leave room for that lead.
+export function notesLimit(lines = []) {
+  if (lines.some(isInquiry)) return 1350;
+  return lines.length ? 1500 : 1400;
+}
+
+export const emptyDraft = Object.freeze({
+  channel: "text", vehicle: "", name: "", phone: "", email: "", preferredReply: "phone",
+  notes: "", windowNotes: "", requestAppointment: false,
+});
+
+// Everything a customer builds before sending: chosen services, the categories they only asked
+// about, their details and their photos. Clearing replaces all of it at once, so nothing added
+// here later can be left behind by one of the "Clear all" controls.
+export function blankRequest({ picks = [], asked = [], cleared = 0 } = {}) {
+  return { picks, asked, draft: emptyDraft, photos: [], cleared };
+}
+
+const applied = (update, current) => typeof update === "function" ? update(current) : update;
+
+export function requestReducer(state, action) {
+  switch (action.type) {
+    case "services": {
+      const picks = applied(action.update, state.picks);
+      // A chosen service says more than a general question about its category.
+      return { ...state, picks, asked: state.asked.filter(id => !picks.some(line => line.category === id)) };
+    }
+    case "ask":
+      return state.asked.includes(action.category) || state.picks.some(line => line.category === action.category)
+        ? state
+        : { ...state, asked: [...state.asked, action.category] };
+    case "unask":
+      return { ...state, asked: state.asked.filter(id => id !== action.category) };
+    case "draft":
+      return { ...state, draft: applied(action.update, state.draft) };
+    case "photos":
+      return { ...state, photos: applied(action.update, state.photos) };
+    case "clear":
+      return blankRequest({ cleared: state.cleared + 1 });
+    default:
+      return state;
+  }
+}
+
 export function quoteDetails({ lines = [], from = false } = {}) {
   const priced = lines.filter(line => line.price != null);
   const custom = lines.filter(line => line.price == null);

@@ -405,10 +405,32 @@
 .pb-item-foot {
   margin-top: auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem;
   padding-top: 0.5rem;
+}
+
+.pb-tier-prices {
+  flex: 1 0 100%;
+  display: grid;
+  gap: .35rem;
+  font-size: .875rem;
+  color: var(--ui-ink-soft);
+}
+.pb-tier-prices div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .125rem .5rem;
+}
+.pb-tier-prices dd {
+  font-size: 1rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
 }
 
 .pb-price-stack {
@@ -518,6 +540,13 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0.65rem;
   }
+}
+@media (width < 20rem) {
+  .pb-category-list { grid-template-columns: minmax(0, 1fr); }
+  .pb-card-actions { flex-wrap: wrap; max-width: 100%; }
+  .pb-row, .pb-card-body { padding: .625rem; }
+  .pb-quote-btn { min-width: min(5.25rem, 100%); }
+  .pb-badges > * { max-width: 100%; white-space: normal; height: auto; }
 }
 
 /* ---------- Details dialog (ItemLightbox) ---------- */

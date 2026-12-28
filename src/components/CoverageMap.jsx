@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useNearViewport } from "../lib/use-near-viewport.js";
 import overhead from "../assets/studio/ppf-overhead.webp";
 
 const hood = "M165 336Q165 268 176 215Q199 185 215 176Q340 167 413 167Q451 167 470 178C424 199 412 258 412 336C412 414 424 473 470 494Q451 505 413 505Q340 505 215 496Q199 487 176 457Q165 404 165 336Z";
@@ -6,11 +7,13 @@ const fender = "M215 176Q225 168 255 155Q230 142 194 170Q209 147 249 137L475 137
 
 export function CoverageMap({ coverage }) {
   const uid = React.useId();
+  const map = React.useRef(null);
+  const loadPhoto = useNearViewport(map);
   const partial = coverage.id === "partial";
   return (
-    <figure className="ppf-map">
+    <figure className="ppf-map" ref={map}>
       <div className="ppf-vehicle" role="img" aria-label={`${coverage.label}: ${coverage.covers}`}>
-        <img src={overhead} width={1152} height={576} alt="" loading="lazy" decoding="async" />
+        {loadPhoto && <img src={overhead} width={1152} height={576} alt="" loading="lazy" decoding="async" />}
         <svg viewBox="96 48 1152 576" aria-hidden="true" strokeLinejoin="round">
           <defs>
             <linearGradient id={`${uid}-film`} x2="0" y2="1">

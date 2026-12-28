@@ -300,3 +300,61 @@
     overflow: visible;
   }
 }
+
+/* A service page's own work, offered beside an estimate that does not include it yet. */
+.quote-offer {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-chip);
+  border: 1px solid hsl(var(--primary) / 0.25);
+  background: hsl(var(--primary) / 0.08);
+}
+
+.quote-offer strong {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.quote-offer p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.quote-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Focus lands here after a question is answered or the estimate changes. */
+.quote-offer:focus,
+.quote-selection:focus {
+  outline: none;
+}
+
+.quote-offer:focus-visible,
+.quote-selection:focus-visible {
+  outline: 2px solid var(--ui-accent-ink);
+  outline-offset: 2px;
+}
+
+/* The reply choice and photos sit far down the form, so the send button says what goes with it. */
+.quote-footer .quote-attached {
+  margin: 0 0 0.5rem;
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+/* Sending waits for an answer, so an unanswered offer says why nothing was sent. */
+.quote-offer[data-unanswered] {
+  border-color: hsl(var(--destructive) / 0.6);
+}
+
+.quote-offer .quote-offer-prompt {
+  color: hsl(var(--destructive));
+  font-weight: 600;
+}

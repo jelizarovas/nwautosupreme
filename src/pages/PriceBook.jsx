@@ -15,6 +15,7 @@ export function PriceBook({ category }) {
   const { search, setSearch } = useRouter();
   const params = new URLSearchParams(search);
   const activeCategory = category?.id ?? "all";
+  const custom = catalogue.items.filter(item => item.price.amount == null).length;
   function selectCategory(id) {
     if (id === "all") params.delete("category");
     else params.set("category", id);
@@ -38,7 +39,7 @@ export function PriceBook({ category }) {
           as="h1"
           id="pb-title"
           title="Price book"
-          lede='Select a service for details. Prices marked "From" vary by vehicle.'
+          lede={`${catalogue.items.length - custom} services have published prices. ${custom} need a custom quote. Prices marked “From” vary by vehicle.`}
         />
       </section>
       <section aria-label="Services by category" className="wrap pb-20 lg:pb-28">

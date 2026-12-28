@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, ButtonGroup } from "@jel/ui";
+import { Button } from "@jel/ui";
 import { catalogue } from "../lib/catalogue.js";
 import { TINT_SHADES, TINT_UNDECIDED, TINT_VEHICLES, tintQuote } from "../lib/pricing.js";
 import { useQuote } from "../lib/quote.jsx";
+import { useNearViewport } from "../lib/use-near-viewport.js";
 import { Price, SectionHead } from "./ui.jsx";
 import { ChevronRightIcon } from "../icons/automotive-icons.jsx";
 import tintBefore from "../assets/studio/tint-before.webp";
@@ -114,12 +115,13 @@ function adjustAim(origin, horizontal, vertical) {
   };
 }
 
-export function TintSimulator({ headingId, heading }) {
+export function TintSimulator({ headingId, heading, renderInstall }) {
   const { openQuote, lines } = useQuote();
   const saved = lines.find(line => line.group === "Tint coverage");
   const savedVehicle = TINT_VEHICLES.find(entry => entry.item === saved?.item)?.id ?? "sedan";
   const clipId = `mirror-clip-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const rootRef = React.useRef(null);
+  const loadPhotos = useNearViewport(rootRef);
   const dragRef = React.useRef(null);
   const [frontShade, setFrontShade] = React.useState(saved?.frontShade);
   const [rearShade, setRearShade] = React.useState(saved?.rearShade);
@@ -182,16 +184,16 @@ export function TintSimulator({ headingId, heading }) {
     <div ref={rootRef} className="mirror-configurator mx-auto flex w-full max-w-[60rem] flex-col gap-5">
       <div className="mirror-top-title flex flex-wrap items-center justify-between gap-4">
         {heading && <SectionHead id={headingId} title={heading} />}
-        <ButtonGroup
-          label="Vehicle"
-          options={TINT_VEHICLES.map(entry => ({ value: entry.id, label: entry.label }))}
-          value={vehicle}
-          onChange={setVehicle}
-          size="lg"
-          collapse="segments"
-          shape="round"
-          className="mirror-vehicle-toggle"
-        />
+        <fieldset className="mirror-vehicle-toggle">
+          <legend className="sr-only">Vehicle</legend>
+          {TINT_VEHICLES.map(entry => (
+            <label key={entry.id}>
+              <input className="sr-only" type="radio" name={`${clipId}-vehicle`} value={entry.id}
+                checked={vehicle === entry.id} onChange={() => setVehicle(entry.id)} />
+              <span>{entry.label}</span>
+            </label>
+          ))}
+        </fieldset>
       </div>
       <div className="mirror-rig">
         <MirrorMount />
@@ -230,7 +232,7 @@ export function TintSimulator({ headingId, heading }) {
           >
             <div className="mirror-scene">
               <div className="mirror-track" data-vehicle={vehicle}>
-                {TINT_VEHICLES.map(option => (
+                {loadPhotos && TINT_VEHICLES.map(option => (
                   <div
                     key={option.id}
                     className={`mirror-slide mirror-slide-${option.id}`}
@@ -322,6 +324,7 @@ export function TintSimulator({ headingId, heading }) {
           />
         </div>
       </div>
+      {renderInstall?.(quote.item)}
     </div>
   );
 }

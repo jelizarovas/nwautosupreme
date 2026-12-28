@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Button } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
-import { Link } from "../lib/router.jsx";
+import { Link, useDialogHistory } from "../lib/router.jsx";
+import { servicePath } from "../lib/routes.js";
 import { catalogue, itemById } from "../lib/catalogue.js";
 import { STYLING_ADDONS } from "../lib/pricing.js";
 import { useQuote } from "../lib/quote.jsx";
@@ -72,8 +73,8 @@ function ServiceOptions({ category, details, toggle, close, getQuote, onPreview 
             <strong>{linePrice({ price: total, from })}</strong>
           </div>
         )}
-        <Link to={category.route} onClick={close} className="inline-flex min-h-11 items-center gap-1 font-semibold text-accent-ink">
-          {category.route === "/contact" ? "Contact" : "Details"}
+        <Link to={servicePath(category.items[0])} onClick={close} className="inline-flex min-h-11 items-center gap-1 font-semibold text-accent-ink">
+          Details
           <ChevronRightIcon size={16} aria-hidden="true" />
         </Link>
         {target && (
@@ -87,14 +88,27 @@ function ServiceOptions({ category, details, toggle, close, getQuote, onPreview 
 }
 
 export function ServiceCards() {
-  const { openQuote, lines: selected, add, remove, clear } = useQuote();
+  const { openQuote, lines: selected, inquiryLines, add, remove, clear } = useQuote();
   const services = catalogue.categories.map(category => ({ ...category, options: serviceOptions(category) }));
   const [currentId, setCurrent] = React.useState(null);
   const current = services.find(category => category.id === currentId);
   const returnFocus = React.useRef(null);
   const toggle = option => selected.some(line => line.id === option.id) ? remove(option.id) : add([option]);
   const close = () => setCurrent(null);
+  useDialogHistory(Boolean(current), close);
   const details = quoteDetails({ lines: selected });
+  // The estimate also lists what the customer only asked Carlos about, so it can be removed here too.
+  const requested = [...selected, ...inquiryLines];
+  const picker = React.useRef(null);
+  const [cleared, setCleared] = React.useState(false);
+  if (cleared && requested.length > 0) setCleared(false);
+  // This clears the whole request, including details and photos added in the estimate form.
+  function clearAll(event) {
+    clear();
+    setCleared(true);
+    // The estimate and this button are about to go. Keyboard users land back on the first service.
+    picker.current?.querySelector(".service-card")?.focus({ preventScroll: event.detail > 0 });
+  }
   function showPreview(target) {
     returnFocus.current = document.getElementById(target);
     close();
@@ -105,7 +119,7 @@ export function ServiceCards() {
   }
 
   return (
-    <div className="services-picker">
+    <div className="services-picker" ref={picker}>
       <div className="service-cards">
         {services.map(category => {
           const { art, rates } = previews[category.id] ?? {};
@@ -141,11 +155,11 @@ export function ServiceCards() {
           );
         })}
       </div>
-      {selected.length > 0 && (
+      {requested.length > 0 && (
         <aside className="service-estimate tile" aria-label="Your estimate">
-          <QuoteBreakdown details={details} rolling onRemove={remove} />
+          <QuoteBreakdown details={quoteDetails({ lines: requested })} rolling onRemove={remove} />
           <div className="flex flex-wrap items-center justify-end gap-4">
-            <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={clear}>Clear all</button>
+            <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={clearAll}>Clear all</button>
             <Button
               label="Get a quote" emphasis="solid" size="lg" className="rounded-full"
               onPress={() => openQuote()}
@@ -153,6 +167,7 @@ export function ServiceCards() {
           </div>
         </aside>
       )}
+      <p className="sr-only" role="status">{cleared ? "Estimate cleared." : ""}</p>
       <OverlayDialog open={Boolean(current)} onOpenChange={open => { if (!open) close(); }} returnFocus={returnFocus}
         title={current?.label || "Services"} contentProps={{ style: { "--ov-width": "31rem" } }} toolbar bodyClassName="service-dialog-body">
         {current && <ServiceOptions onPreview={showPreview} category={current} details={details} toggle={toggle} close={close} getQuote={getQuote} />}

@@ -9,7 +9,6 @@ export const BUSINESS = {
   city: "Renton",
   region: "WA",
   visitPolicy: "By appointment only",
-  area: "Renton and Greater Seattle",
 };
 
 export const TEL = "tel:" + BUSINESS.phoneE164;

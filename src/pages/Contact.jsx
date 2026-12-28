@@ -13,7 +13,7 @@ const WAYS = [
 ];
 
 export function Contact() {
-  const { openQuote, lines } = useQuote();
+  const { openQuote, lines, inquiryLines } = useQuote();
   const { photoLink, building } = useServiceRequest();
   const photo = {
     icon: MessageIcon, title: "Text a photo", href: photoLink, action: "Text Carlos",
@@ -26,7 +26,7 @@ export function Contact() {
           <div className="flex flex-col gap-5">
             <SectionHead as="h1" id="contact-title" title={`Contact our ${BUSINESS.city} shop`}
               lede={`Tell ${BUSINESS.owner} about your project. He can help you choose a finish, check pricing and plan the work.`} />
-            <Button label={lines.length ? "My estimate" : "Build my estimate"} emphasis="solid" size="lg" className="w-fit rounded-full" onPress={() => openQuote()} />
+            <Button label={lines.length || inquiryLines.length ? "My estimate" : "Build my estimate"} emphasis="solid" size="lg" className="w-fit rounded-full" onPress={() => openQuote()} />
           </div>
           <section className="visit-info tile" aria-labelledby="visit-title">
             <h2 id="visit-title"><CalendarIcon size={22} />{BUSINESS.visitPolicy}</h2>

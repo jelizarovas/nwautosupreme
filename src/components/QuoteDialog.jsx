@@ -2,8 +2,9 @@ import * as React from "react";
 import { Button, ButtonGroup, Checkbox, CopyableText, Field, FileList, FilePicker, Input, InputGroup, Select } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
 import { useQuote } from "../lib/quote.jsx";
+import { useDialogHistory } from "../lib/router.jsx";
 import { catalogue, catalogueStatus, categoryById, refreshCatalogue } from "../lib/catalogue.js";
-import { linePrice, prepareRequest, quoteDetails } from "../lib/quote-details.js";
+import { linePrice, notesLimit, prepareRequest, quoteDetails, serviceOffer } from "../lib/quote-details.js";
 import { BUSINESS } from "../lib/contact.js";
 import { serviceVersion, submitWebsiteRequest, websiteEnabled } from "../lib/venpro.js";
 import { MAX_INPUT_PHOTO_BYTES, MAX_PHOTOS, preparePhotoFile } from "../lib/quote-photos.js";
@@ -11,6 +12,7 @@ import {
   onlineReviewRows,
   prepareFallbackLinks,
   resolveRequestId,
+  retryKey,
   safeErrorMessage,
   validateOnlineRequest,
 } from "../lib/quote-request.js";
@@ -25,6 +27,9 @@ import {
   MessageIcon,
 } from "../icons/automotive-icons.jsx";
 import "./QuoteDialog.css";
+
+// Sending waits for an answer to the offer, so the reason is said and shown.
+const OFFER_PROMPT = "Choose Yes or No to continue.";
 
 // The shared Select handles arrow keys. Give the scrollable list itself a keyboard
 // target as well, without putting every service into the tab order.
@@ -128,14 +133,16 @@ function SuccessView({ submitted, headingRef, onDone, onNewRequest }) {
 }
 
 export function QuoteDialog() {
-  const { request, closeQuote, draft, setDraft, lines, options, add, remove, clear } = useQuote();
+  // Services, details and photos belong to the provider. This form only keeps what is about the
+  // visit itself, so closing it never loses a draft and clearing it cannot leave anything behind.
+  const {
+    request, closeQuote, draft, setDraft, lines, inquiryLines, options, add, remove, ask, clear,
+    photos, setPhotos, clearCount, clearMark,
+  } = useQuote();
   const connected = websiteEnabled();
   const status = catalogueStatus();
 
   const [sendMode, setSendMode] = React.useState(() => connected ? "online" : draft.channel);
-  const [emailAddress, setEmailAddress] = React.useState("");
-  const [preferredReply, setPreferredReply] = React.useState("phone");
-  const [photos, setPhotos] = React.useState([]);
   const [processingPhotos, setProcessingPhotos] = React.useState(false);
   const [photoError, setPhotoError] = React.useState("");
 
@@ -145,15 +152,32 @@ export function QuoteDialog() {
   const [submitting, setSubmitting] = React.useState(false);
   const [submitError, setSubmitError] = React.useState(null);
   const [submitted, setSubmitted] = React.useState(null);
+  const [declined, setDeclined] = React.useState(null);
+  const [offerPrompt, setOfferPrompt] = React.useState(false);
+  const [notice, setNotice] = React.useState("");
+  const [focusAfter, setFocusAfter] = React.useState(null);
 
+  const form = React.useRef(null);
   const preview = React.useRef(null);
   const errorRef = React.useRef(null);
   const successRef = React.useRef(null);
   const submittingRef = React.useRef(false);
-  const processingPhotosRef = React.useRef(false);
+  useDialogHistory(Boolean(request), () => {
+    if (submittingRef.current) return false;
+    closeQuote();
+  });
+  // Photo work and the retry key both remember which request they belong to. Once that request
+  // is cleared, from here or from the page, they no longer count.
+  const photoWorkRef = React.useRef(null);
   const requestKeyRef = React.useRef(null);
-  const photoGenRef = React.useRef(0);
   const mountedRef = React.useRef(true);
+  const preparingPhotos = () => photoWorkRef.current !== null && photoWorkRef.current === clearMark();
+
+  React.useEffect(() => {
+    // The retry fingerprint includes the contact details and encoded photos.
+    // Release it on reset or successful delivery, even if the form stays closed.
+    requestKeyRef.current = retryKey(requestKeyRef.current, clearCount);
+  }, [clearCount]);
 
   React.useEffect(() => {
     mountedRef.current = true;
@@ -174,7 +198,22 @@ export function QuoteDialog() {
     setSubmitError(null);
     setPhotoError("");
     setSubmitted(null);
+    setDeclined(null);
+    setOfferPrompt(false);
+    setNotice("");
     if (connected) setSendMode("online");
+  }
+
+  const [clearSeen, setClearSeen] = React.useState(clearCount);
+  if (clearCount !== clearSeen) {
+    setClearSeen(clearCount);
+    setAttempted(false);
+    setCopied("");
+    setPreviewMode(null);
+    setSubmitError(null);
+    setPhotoError("");
+    setProcessingPhotos(false);
+    setDeclined(null);
   }
 
   React.useEffect(() => {
@@ -194,11 +233,27 @@ export function QuoteDialog() {
     successRef.current.focus();
   }, [submitted]);
 
+  // A control that answers a question or clears the form disappears with it. Send focus on.
+  React.useEffect(() => {
+    if (focusAfter) form.current?.querySelector(focusAfter.target)?.focus();
+  }, [focusAfter]);
+
+  React.useEffect(() => {
+    if (!notice) return undefined;
+    const timer = setTimeout(() => setNotice(""), 6000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   const activeMode = connected ? sendMode : draft.channel;
   const isOnline = activeMode === "online";
   const email = activeMode === "email";
 
   const category = categoryById(source?.category);
+  const requested = [...lines, ...inquiryLines];
+  const offer = submitted ? null : serviceOffer({ category, lines: requested, options, declined });
+  if (!offer && offerPrompt) setOfferPrompt(false);
+  // An empty request is about the page it was opened from, unless the customer just declined that.
+  const topic = category && declined === category.id ? undefined : category;
   const groups = category ? [category, ...catalogue.categories.filter(group => group !== category)] : catalogue.categories;
   const choices = groups.flatMap(group => {
     const available = options.filter(option => option.category === group.id && !lines.some(line => line.id === option.id));
@@ -211,17 +266,13 @@ export function QuoteDialog() {
     ] : [];
   });
 
-  const legacy = prepareRequest(draft, lines, category, catalogue);
-  const online = validateOnlineRequest({
-    draft,
-    lines,
-    contact: { name: draft.name, phone: draft.phone, email: emailAddress, preferred: preferredReply },
-  });
+  const legacy = prepareRequest(draft, requested, topic, catalogue);
+  const online = validateOnlineRequest({ draft, lines: requested });
   const fallback = isOnline
-    ? prepareFallbackLinks({ lines, draft, category, catalogue, contact: online.contact, photoCount: photos.length })
+    ? prepareFallbackLinks({ lines: requested, draft, category: topic, catalogue, contact: online.contact, photoCount: photos.length })
     : null;
   const review = isOnline
-    ? onlineReviewRows({ lines, draft, category, contact: online.contact, photoCount: photos.length })
+    ? onlineReviewRows({ lines: requested, draft, category: topic, contact: online.contact, photoCount: photos.length })
     : null;
 
   const building = isOnline ? online.building : legacy.building;
@@ -242,6 +293,12 @@ export function QuoteDialog() {
   };
 
   const validate = () => {
+    if (offer) {
+      setOfferPrompt(true);
+      setNotice(OFFER_PROMPT);
+      form.current?.querySelector(".quote-offer")?.focus();
+      return false;
+    }
     setAttempted(true);
     const field = Object.keys(errors)[0];
     if (field) document.getElementById(`quote-${field}`)?.focus();
@@ -249,7 +306,7 @@ export function QuoteDialog() {
   };
 
   const handlePhotoFiles = async incoming => {
-    if (submittingRef.current || processingPhotosRef.current || !incoming?.length) return;
+    if (submittingRef.current || preparingPhotos() || !incoming?.length) return;
     const remaining = MAX_PHOTOS - photos.length;
     if (remaining <= 0) {
       setPhotoError(`Up to ${MAX_PHOTOS} photos can be attached. Remove one to add another.`);
@@ -257,8 +314,8 @@ export function QuoteDialog() {
     }
 
     const batch = Array.from(incoming).slice(0, remaining);
-    const gen = photoGenRef.current;
-    processingPhotosRef.current = true;
+    const mark = clearMark();
+    photoWorkRef.current = mark;
     setPhotoError("");
     setProcessingPhotos(true);
 
@@ -268,22 +325,20 @@ export function QuoteDialog() {
       for (const file of batch) {
         try {
           const prepared = await preparePhotoFile(file);
-          if (!mountedRef.current || photoGenRef.current !== gen) return;
+          if (!mountedRef.current || clearMark() !== mark) return;
           added.push(prepared);
         } catch (error) {
           if (!firstError) firstError = safeErrorMessage(error);
         }
       }
-      if (!mountedRef.current || photoGenRef.current !== gen) return;
+      if (!mountedRef.current || clearMark() !== mark) return;
       if (added.length) {
         setPhotos(current => [...current, ...added].slice(0, MAX_PHOTOS));
       }
       if (firstError) setPhotoError(firstError);
     } finally {
-      if (photoGenRef.current === gen) {
-        processingPhotosRef.current = false;
-        if (mountedRef.current) setProcessingPhotos(false);
-      }
+      if (photoWorkRef.current === mark) photoWorkRef.current = null;
+      if (mountedRef.current && clearMark() === mark) setProcessingPhotos(false);
     }
   };
 
@@ -294,7 +349,7 @@ export function QuoteDialog() {
   };
 
   const submitOnline = async () => {
-    if (submittingRef.current || processingPhotosRef.current || catalogueStatus() !== "ready") return;
+    if (submittingRef.current || preparingPhotos() || catalogueStatus() !== "ready") return;
     if (!validate()) return;
 
     submittingRef.current = true;
@@ -303,22 +358,23 @@ export function QuoteDialog() {
 
     const photoPayloads = photos.map(photo => photo.base64);
     const payload = {
-      lines: lines.map(line => ({ ...line, version: serviceVersion(line.id) })),
+      lines: requested.map(line => ({ ...line, version: serviceVersion(line.id) })),
       draft,
-      category,
+      category: topic,
       contact: online.contact,
       photos: photoPayloads,
     };
 
     try {
-      const { fingerprint, requestId } = resolveRequestId(requestKeyRef.current, payload);
-      requestKeyRef.current = { fingerprint, requestId };
+      const mark = clearMark();
+      const { fingerprint, requestId } = resolveRequestId(retryKey(requestKeyRef.current, mark), payload);
+      requestKeyRef.current = { mark, fingerprint, requestId };
 
       const result = await submitWebsiteRequest({
         requestId,
-        lines,
+        lines: requested,
         draft,
-        category,
+        category: topic,
         contact: online.contact,
         photos: photoPayloads,
       });
@@ -333,7 +389,7 @@ export function QuoteDialog() {
       const snapshot = {
         reference,
         contact: online.contact,
-        lines: [...lines],
+        lines: [...requested],
         building: online.building,
         hasWindows: online.hasWindows,
         vehicle: online.vehicle,
@@ -341,22 +397,10 @@ export function QuoteDialog() {
         windowNotes: online.hasWindows ? draft.windowNotes.trim() : "",
         requestAppointment: Boolean(draft.requestAppointment),
         photoCount: photoPayloads.length,
-        category,
+        category: topic,
       };
 
-      requestKeyRef.current = null;
-      photoGenRef.current += 1;
-      processingPhotosRef.current = false;
       clear();
-      setEmailAddress("");
-      setPreferredReply("phone");
-      setPhotos([]);
-      setPhotoError("");
-      setProcessingPhotos(false);
-      setAttempted(false);
-      setCopied("");
-      setPreviewMode(null);
-      setSubmitError(null);
       setSubmitted(snapshot);
     } catch (error) {
       if (!mountedRef.current) return;
@@ -392,31 +436,40 @@ export function QuoteDialog() {
 
   const reset = () => {
     if (submittingRef.current) return;
-    requestKeyRef.current = null;
-    photoGenRef.current += 1;
-    processingPhotosRef.current = false;
     clear();
-    setEmailAddress("");
-    setPreferredReply("phone");
-    setPhotos([]);
-    setPhotoError("");
-    setProcessingPhotos(false);
-    setAttempted(false);
-    setCopied("");
-    setPreviewMode(null);
-    setSubmitError(null);
     setSubmitted(null);
+    setNotice("Estimate cleared.");
+    setFocusAfter({ target: ".request-channel" });
+  };
+
+  const acceptOffer = () => {
+    if (!offer || submittingRef.current) return;
+    if (offer.option) add([{ id: offer.option.id }]);
+    else ask(offer.category.id);
+    setNotice(offer.option
+      ? `${offer.option.label} added to your estimate.`
+      : `${offer.category.label} added. Carlos will quote it separately.`);
+    setFocusAfter({ target: ".quote-selection" });
+  };
+
+  const declineOffer = () => {
+    if (!offer) return;
+    setDeclined(offer.category.id);
+    setNotice("Your estimate stays as it is.");
+    setFocusAfter({ target: ".request-channel" });
   };
 
   const hasClearableInput = Boolean(
-    lines.length > 0
+    requested.length > 0
     || draft.vehicle
     || draft.name
     || draft.phone
+    || draft.email
+    || draft.preferredReply !== "phone"
     || draft.notes
     || draft.windowNotes
     || draft.requestAppointment
-    || (connected && (emailAddress || photos.length > 0)),
+    || photos.length > 0,
   );
 
   const dialogTitle = submitted ? "Request sent" : "My estimate";
@@ -470,8 +523,8 @@ export function QuoteDialog() {
         required={required}
         disabled={submitting}
         placeholder="you@example.com"
-        value={emailAddress}
-        onValueChange={setEmailAddress}
+        value={draft.email}
+        onValueChange={set("email")}
       />
     </Field>
   );
@@ -487,7 +540,7 @@ export function QuoteDialog() {
       toolbar
       className="quote-dialog"
       bodyClassName="quote-body"
-      contentProps={{ initialFocus: surface => (surface.querySelector(".request-channel") || surface).focus() }}
+      contentProps={{ initialFocus: surface => (surface.querySelector(".quote-offer") || surface.querySelector(".request-channel") || surface).focus() }}
     >
       {submitted ? (
         <SuccessView
@@ -497,7 +550,7 @@ export function QuoteDialog() {
           onNewRequest={() => setSubmitted(null)}
         />
       ) : (
-        <form aria-label="Quote request" aria-busy={submitting || undefined} noValidate onSubmit={handleSubmit}>
+        <form ref={form} aria-label="Quote request" aria-busy={submitting || undefined} noValidate onSubmit={handleSubmit}>
           <div className="quote-fields grid gap-3 sm:gap-4">
             <div className={connected ? "request-channel quote-channel-bar" : "request-channel"} tabIndex={-1}>
               <strong>Contact Carlos by</strong>
@@ -531,16 +584,54 @@ export function QuoteDialog() {
               </div>
             )}
 
-            {lines.length > 0 && (
-              <section className="quote-selection" aria-label="Selected services">
-                <QuoteBreakdown details={quoteDetails({ lines })} onRemove={submitting ? undefined : remove} />
+            {offer && (
+              <div className="quote-offer" role="group" aria-labelledby="quote-offer-title" aria-describedby="quote-offer-text"
+                data-unanswered={offerPrompt || undefined} tabIndex={-1}>
+                <strong id="quote-offer-title">Add {offer.category.label.toLowerCase()} to this request?</strong>
+                <p id="quote-offer-text">
+                  {offer.option
+                    ? `${offer.option.label} (${linePrice(offer.option)}) is not in your estimate yet.`
+                    : "It is not in your estimate yet. Choose a service below for a price, or ask Carlos to quote it."}
+                </p>
+                <div className="quote-offer-actions">
+                  <Button
+                    type="button"
+                    label={offer.option ? "Yes, add it" : "Yes, ask Carlos"}
+                    emphasis="soft"
+                    tone="primary"
+                    showLabel
+                    size="md"
+                    disabled={submitting}
+                    className="rounded-full"
+                    aria-describedby="quote-offer-title"
+                    onPress={acceptOffer}
+                  />
+                  <Button
+                    type="button"
+                    label="No, keep my estimate"
+                    emphasis="quiet"
+                    showLabel
+                    size="md"
+                    disabled={submitting}
+                    className="rounded-full"
+                    aria-describedby="quote-offer-title"
+                    onPress={declineOffer}
+                  />
+                </div>
+                {offerPrompt && <p className="quote-offer-prompt">{OFFER_PROMPT}</p>}
+              </div>
+            )}
+
+            {requested.length > 0 && (
+              <section className="quote-selection" aria-label="Selected services" tabIndex={-1}>
+                <QuoteBreakdown details={quoteDetails({ lines: requested })} onRemove={submitting ? undefined : remove} />
                 <p>{building ? "Pricing depends on the film and window sizes." : "Carlos will confirm the final price with you."}</p>
               </section>
             )}
 
             <div className="quote-tools">
               <Select
-                label={lines.length ? "Add or change a service" : "Choose a service"}
+                label="Services"
                 options={choices}
                 value={null}
                 disabled={submitting}
@@ -548,7 +639,7 @@ export function QuoteDialog() {
                 searchable
                 size="md"
                 menuProps={{ className: "quote-options", onSurface: enableMenuFocus }}
-                placeholder={lines.length ? "Add or change a service" : category ? `Choose a service in ${category.label}` : "Choose a service (optional)"}
+                placeholder={requested.length ? "Add or change a service" : category ? `Choose a service in ${category.label}` : "Choose a service (optional)"}
                 className="w-full justify-between"
               />
               {hasClearableInput && (
@@ -581,8 +672,8 @@ export function QuoteDialog() {
                   <ButtonGroup
                     label="Preferred reply method"
                     options={[{ value: "phone", label: "Phone" }, { value: "email", label: "Email" }]}
-                    value={preferredReply}
-                    onChange={setPreferredReply}
+                    value={draft.preferredReply}
+                    onChange={set("preferredReply")}
                     disabled={submitting}
                     shape="round"
                     size="md"
@@ -602,7 +693,7 @@ export function QuoteDialog() {
                   />
                 </Field>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {preferredReply === "phone" ? (
+                  {draft.preferredReply === "phone" ? (
                     <>
                       {phoneField(true)}
                       {emailField(false)}
@@ -633,7 +724,7 @@ export function QuoteDialog() {
                 label={hasWindows ? "Vehicle details (optional)" : "Project details (optional)"}
                 name="notes"
                 error={isOnline && attempted ? errors.notes : undefined}
-                maxLength={isOnline ? (lines.length ? 1500 : 1400) : undefined}
+                maxLength={isOnline ? notesLimit(requested) : undefined}
                 value={draft.notes}
                 disabled={submitting}
                 onChange={set("notes")}
@@ -783,6 +874,11 @@ export function QuoteDialog() {
           <div className="quote-footer">
             {isOnline ? (
               <>
+                <p className="quote-attached">
+                  {draft.requestAppointment ? "Appointment requested" : "Quote only"}
+                  {" · "}{draft.preferredReply === "email" ? "Email reply" : "Phone reply"}
+                  {photos.length > 0 && ` · ${photos.length} ${photos.length === 1 ? "photo" : "photos"} attached`}
+                </p>
                 <div className="quote-actions">
                   <Button
                     type="submit"
@@ -835,7 +931,7 @@ export function QuoteDialog() {
               </>
             )}
             <span role="status" className="sr-only">
-              {submitting ? "Sending quote request" : copied === copyText ? "Message copied" : ""}
+              {submitting ? "Sending quote request" : copied === copyText ? "Message copied" : notice}
             </span>
           </div>
         </form>

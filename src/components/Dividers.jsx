@@ -19,15 +19,14 @@ function useSvgId(name) {
 
 // The divider's rendered width in CSS pixels, kept current as the layout changes.
 function useWidth(ref) {
-  const [width, setWidth] = React.useState(1440);
-  React.useLayoutEffect(() => {
+  const [width, setWidth] = React.useState(() => window.innerWidth);
+  React.useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    const measure = () => {
-      const next = Math.round(el.getBoundingClientRect().width);
+    const measure = ([entry]) => {
+      const next = Math.round(entry.contentRect.width);
       if (next > 0) setWidth(next);
     };
-    measure();
     if (typeof ResizeObserver === "undefined") return undefined;
     const observer = new ResizeObserver(measure);
     observer.observe(el);

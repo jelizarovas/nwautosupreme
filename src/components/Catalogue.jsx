@@ -4,6 +4,8 @@ import "./PriceBook.css";
 import { Badge, Button, cn } from "@jel/ui";
 import { OverlayDialog } from "@jel/ui/overlays/overlays.jsx";
 import { useQuote } from "../lib/quote.jsx";
+import { useDialogHistory } from "../lib/router.jsx";
+import { useNearViewport } from "../lib/use-near-viewport.js";
 import { itemById } from "../lib/catalogue.js";
 import { SectionHead, ServiceArt } from "./ui.jsx";
 import {
@@ -105,12 +107,52 @@ function EmblemBox({ emblem, category }) {
   );
 }
 
+function ItemPrices({ item }) {
+  if (item.options.length) {
+    return (
+      <dl className="pb-tier-prices">
+        {item.options.map(option => (
+          <div key={option.name}><dt>{option.name}</dt><dd>{option.price}</dd></div>
+        ))}
+      </dl>
+    );
+  }
+  return (
+    <div className="pb-price-stack">
+      <span className="pb-price">{item.price.label}</span>
+      {item.unit && <span className="pb-unit">{item.unit}</span>}
+    </div>
+  );
+}
+
+function CardImage({ card, detail }) {
+  const frame = React.useRef(null);
+  const load = useNearViewport(frame);
+  const small = card.kind === "shop" && galleryImages[`../assets/studio/work/cards/${card.file.split("/").pop()}`];
+  return (
+    <div className="pb-card-media" ref={frame} data-detail={detail || undefined}>
+      {load && <>
+        <img src={small || card.src} alt={card.alt} width={card.width} height={card.height}
+          loading="lazy" decoding="async" style={{ objectPosition: card.focus }} />
+        {card.tintMask && <div className="pb-tint-overlay" aria-hidden="true" style={{ "--pb-tint-mask": `url("${card.tintMask}")` }} />}
+      </>}
+      <span className="pb-media-tag">{card.kind === "shop" ? "Shop photo" : "Finish preview"}</span>
+      <span className="pb-card-expand" aria-hidden="true"><ExpandIcon size={15} /></span>
+    </div>
+  );
+}
+
 // The whole card or row opens details via the stretched title button. Quote sits above that layer.
 export function ItemCard({ item, onOpen, compact = false, showCategory = true }) {
   const { openQuote } = useQuote();
   const media = resolveItemMedia(item);
   // When one listing contains multiple packages, choose coverage before adding a price.
   const requestQuote = () => item.options.length ? onOpen(item) : openQuote({ picks: [item] });
+  const action = item.options.length ? "Choose coverage" : "Quote";
+  const quoteButton = (
+    <Button label={action} aria-label={`${action} for ${item.title}`} aria-haspopup="dialog"
+      emphasis="soft" tone="primary" size="md" className="pb-quote-btn" onPress={requestQuote} />
+  );
   const badges = (showCategory || item.warranty) && (
     <div className="pb-badges">
       {showCategory && <Badge size="sm">{item.categoryLabel}</Badge>}
@@ -138,55 +180,21 @@ export function ItemCard({ item, onOpen, compact = false, showCategory = true })
           <p className="pb-item-summary">{item.summary}</p>
         </div>
         <div className="pb-row-foot">
-          <div className="pb-price-stack">
-            <span className="pb-price">{item.price.label}</span>
-            {item.unit && <span className="pb-unit">{item.unit}</span>}
-          </div>
+          <ItemPrices item={item} />
           <div className="pb-card-actions">
             <span className="pb-details-cue" aria-hidden="true">
               Details <ChevronRightIcon size={15} />
             </span>
-            <Button
-              label="Quote"
-              emphasis="soft"
-              tone="primary"
-              size="md"
-              className="pb-quote-btn"
-              onPress={requestQuote}
-            />
+            {quoteButton}
           </div>
         </div>
       </article>
     );
   }
 
-  const { card } = media;
   return (
     <article className="pb-card">
-      <div className="pb-card-media" data-detail={media.detail || undefined}>
-        <img
-          src={card.src}
-          alt={card.alt}
-          width={card.width}
-          height={card.height}
-          loading="lazy"
-          decoding="async"
-          style={{ objectPosition: card.focus }}
-        />
-        {card.tintMask && (
-          <div
-            className="pb-tint-overlay"
-            aria-hidden="true"
-            style={{ "--pb-tint-mask": `url("${card.tintMask}")` }}
-          />
-        )}
-        <span className="pb-media-tag">
-          {card.kind === "shop" ? "Shop photo" : "Finish preview"}
-        </span>
-        <span className="pb-card-expand" aria-hidden="true">
-          <ExpandIcon size={15} />
-        </span>
-      </div>
+      <CardImage card={media.card} detail={media.detail} />
       <div className="pb-card-body">
         {badges}
         <h3 className="pb-item-title">
@@ -201,18 +209,8 @@ export function ItemCard({ item, onOpen, compact = false, showCategory = true })
         </h3>
         <p className="pb-item-summary">{item.summary}</p>
         <div className="pb-item-foot">
-          <div className="pb-price-stack">
-            <span className="pb-price">{item.price.label}</span>
-            {item.unit && <span className="pb-unit">{item.unit}</span>}
-          </div>
-          <Button
-            label={item.options.length ? "Choose coverage" : "Quote"}
-            emphasis="soft"
-            tone="primary"
-            size="md"
-            className="pb-quote-btn"
-            onPress={requestQuote}
-          />
+          <ItemPrices item={item} />
+          {quoteButton}
         </div>
       </div>
     </article>
@@ -220,6 +218,7 @@ export function ItemCard({ item, onOpen, compact = false, showCategory = true })
 }
 
 export function ItemLightbox({ item: currentItem, onClose }) {
+  useDialogHistory(Boolean(currentItem), onClose);
   const { openQuote } = useQuote();
   function requestQuote(id) {
     onClose();
@@ -440,11 +439,12 @@ const photos = [
 
 export { photos as workPhotos };
 
-export function WorkImage({ photo, thumbnail = false }) {
+export function WorkImage({ photo, thumbnail = false, card = false }) {
   const { image, focus } = photo;
   const useSquare = thumbnail && image.width <= 2 * image.height;
   const filename = image.file.split("/").pop();
-  const preview = galleryImages[`../assets/studio/work/${useSquare ? "thumbs/" : ""}${filename}`];
+  const folder = useSquare ? "thumbs/" : card ? "cards/" : "";
+  const preview = galleryImages[`../assets/studio/work/${folder}${filename}`];
   return (
     <img
       src={preview ?? image.src} alt={thumbnail ? "" : image.alt}
@@ -469,8 +469,11 @@ function GalleryCaption({ index, id, showTitle = false }) {
 
 export function WorkBento({ ref }) {
   const [selected, setSelected] = React.useState(0);
+  const [viewing, setViewing] = React.useState(false);
   const captionId = React.useId();
   const viewer = React.useRef(null);
+  const opener = React.useRef(null);
+  useDialogHistory(viewing, () => viewer.current.close());
   const strip = React.useRef(null);
   const swipe = React.useRef(null);
   const swiped = React.useRef(false);
@@ -479,12 +482,23 @@ export function WorkBento({ ref }) {
   const active = photos[index];
 
   // The homepage highlights open the same full-size viewer and photo sequence.
-  React.useImperativeHandle(ref, () => ({
-    openPhoto(number) {
-      setSelected(number);
-      viewer.current.showModal();
-    },
-  }), []);
+  const openPhoto = React.useCallback((number, source) => {
+    opener.current = source;
+    setSelected(number);
+    viewer.current.showModal();
+    setViewing(true);
+  }, []);
+  React.useImperativeHandle(ref, () => ({ openPhoto }), [openPhoto]);
+  function onViewerClose() {
+    setViewing(false);
+    // Chromium can focus the URL fragment after Back, overriding native dialog restoration.
+    const source = opener.current;
+    requestAnimationFrame(() => {
+      if (source?.isConnected && !viewer.current?.open && (document.activeElement === document.body || document.activeElement?.matches(":target"))) {
+        source.focus({ preventScroll: true });
+      }
+    });
+  }
 
   React.useEffect(() => {
     const row = strip.current;
@@ -552,7 +566,7 @@ export function WorkBento({ ref }) {
           type="button" className="gallery-print" aria-haspopup="dialog"
           aria-label={`View full photo: ${active.title}`}
           aria-describedby={captionId}
-          onClick={() => viewer.current.showModal()}
+          onClick={event => openPhoto(index, event.currentTarget)}
         >
           <span className="gallery-exposure">
             <WorkImage photo={active} />
@@ -580,7 +594,7 @@ export function WorkBento({ ref }) {
           </div>
         )}
       </div>
-      <dialog className="gallery-viewer" aria-label="Selected work photos" ref={viewer}>
+      <dialog className="gallery-viewer" aria-label="Selected work photos" ref={viewer} onClose={onViewerClose}>
         <form method="dialog"><button type="submit" aria-label="Close photo viewer"><CloseIcon /></button></form>
         <div className="gallery-full" {...gestures}>
           <WorkImage photo={active} />

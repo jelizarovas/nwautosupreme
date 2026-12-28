@@ -17,6 +17,7 @@ const BASE = process.env.BASE_PATH || "/";
 // so every URL loads directly on static hosting and crawlers see each page's own head.
 function sitePages() {
   let outDir = "dist";
+  const images = new Map();
   const graphTag = (catalogue, route) => {
     const graph = JSON.stringify(structuredData(catalogue, SITE_URL, route)).replace(/</g, "\\u003c");
     return `<script type="application/ld+json">${graph}</script>`;
@@ -24,6 +25,13 @@ function sitePages() {
   return {
     name: "nwas-site-pages",
     configResolved(config) { outDir = path.resolve(config.root, config.build.outDir); },
+    writeBundle(_, bundle) {
+      // Reuse the exact fingerprinted files requested by React and the responsive preload.
+      for (const asset of Object.values(bundle)) {
+        if (asset.type !== "asset") continue;
+        for (const name of asset.names) images.set(name, BASE + asset.fileName);
+      }
+    },
     transformIndexHtml(html) {
       const raw = JSON.parse(fs.readFileSync(path.join(root, "src/assets/catalogue.json"), "utf8"));
       return html
@@ -37,10 +45,14 @@ function sitePages() {
       const raw = JSON.parse(fs.readFileSync(path.join(root, "src/assets/catalogue.json"), "utf8"));
       const catalogue = buildCatalogue(raw);
       const html = fs.readFileSync(indexFile, "utf8");
+      const image = name => {
+        if (!images.has(name)) throw new Error(`Missing first-paint asset: ${name}`);
+        return images.get(name);
+      };
       const injectBody = (doc, route) =>
-        doc.replace('<div id="root"></div>', () => `<div id="root">${prerenderRouteHtml(route, catalogue, BASE)}</div>`);
+        doc.replace('<div id="root"></div>', () => `<div id="root">${prerenderRouteHtml(route, catalogue, BASE, image)}</div>`);
       const homeRoute = ROUTES.find(route => route.path === "/");
-      const homeHtml = homeRoute ? injectBody(html, homeRoute) : html;
+      const homeHtml = homeRoute ? injectBody(routeHead(html, homeRoute, SITE_URL), homeRoute) : html;
       fs.writeFileSync(indexFile, homeHtml);
       const secondary = html.replace(/\s*<link rel="preload" as="image"[^>]*hero-after[^>]*>/g, "");
       for (const route of [...ROUTES, NOT_FOUND]) {

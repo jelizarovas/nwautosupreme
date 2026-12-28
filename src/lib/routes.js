@@ -17,8 +17,8 @@ export const ROUTES = [
     path: "/price-book",
     id: "price-book",
     label: "Price book",
-    title: "Price book: 22 services, published prices | NW Auto Supreme",
-    get description() { return `Every NW Auto Supreme service with its price: leather from ${priceFor(3)}, heated seats ${priceFor(5)}, tint from ${priceFor(13)}, XPEL from ${priceFor(16)}, radios from ${priceFor(19)}, convertible tops from ${priceFor(9)}.`; },
+    title: "Prices for auto upgrades in Renton, WA | NW Auto Supreme",
+    get description() { return `Compare 20 priced services and 2 custom quotes. OEM front covers from ${priceFor(3)}, factory leather ${priceFor(2)}, full sedan tint ${priceFor(10)}, visor strip ${priceFor(13)}, XPEL from ${priceFor(16)}.`; },
   },
   {
     path: "/services/leather-seats",
@@ -26,7 +26,7 @@ export const ROUTES = [
     label: "Leather seats",
     category: "seats-upholstery",
     title: "Alea leather seats and heated seats in Renton, WA | NW Auto Supreme",
-    get description() { return `Alea Italian leather: factory match ${priceFor(2)}, custom diamond stitch from ${priceFor(1)}. Front heated seats ${priceFor(5)} with a 3-year / 36,000-mile warranty. Seat repair from ${priceFor(4)}.`; },
+    get description() { return `Alea factory-match leather ${priceFor(2)}, custom diamond stitch from ${priceFor(1)}, OEM front covers from ${priceFor(3)}. Front heated seats ${priceFor(5)} (3-yr/36,000-mi warranty).`; },
   },
   {
     path: "/services/window-tint",
@@ -34,7 +34,7 @@ export const ROUTES = [
     label: "Window tint",
     category: "window-tint",
     get title() { return `Window tint in Renton, WA: ${priceFor(10)} sedan, lifetime warranty | NW Auto Supreme`; },
-    get description() { return `Compare Global Express film shades from 5% to 50%. Full tint: ${priceFor(10)} sedan or ${priceFor(11)} SUV. Front side windows from ${priceFor(12)}. Lifetime warranty.`; },
+    get description() { return `Compare Global Express film shades from 5% to 50%. Full tint: ${priceFor(10)} sedan or ${priceFor(11)} SUV. Front sides from ${priceFor(12)}, visor strip ${priceFor(13)}. Lifetime warranty.`; },
   },
   {
     path: "/services/paint-protection",
@@ -79,15 +79,36 @@ export const NOT_FOUND = {
 
 export const NAV_ROUTES = ["/price-book", "/services/leather-seats", "/services/window-tint", "/services/paint-protection", "/services/electronics", "/contact"];
 
+function splitTarget(value) {
+  const raw = String(value ?? "");
+  const hashIndex = raw.indexOf("#");
+  const beforeHash = hashIndex === -1 ? raw : raw.slice(0, hashIndex);
+  const hash = hashIndex === -1 ? "" : raw.slice(hashIndex);
+  const queryIndex = beforeHash.indexOf("?");
+  const pathname = queryIndex === -1 ? beforeHash : beforeHash.slice(0, queryIndex);
+  const search = queryIndex === -1 ? "" : beforeHash.slice(queryIndex);
+  return { pathname, search, hash };
+}
+
 // "/nwautosupreme/price-book/" with base "/nwautosupreme/" -> "/price-book"
 export function normalizePath(pathname, base = "/") {
   let path = String(pathname || "/");
   const b = base.endsWith("/") ? base.slice(0, -1) : base;
-  if (b && path.startsWith(b)) path = path.slice(b.length);
-  path = path.replace(/\/index\.html$/, "/").replace(/\/{2,}/g, "/");
+  if (b && (path === b || path.startsWith(b + "/"))) path = path.slice(b.length);
+  path = path.replace(/\/index\.html$/i, "/").replace(/\/{2,}/g, "/");
   if (!path.startsWith("/")) path = "/" + path;
   if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
   return path.toLowerCase();
+}
+
+// Directory route paths always end with "/" so static hosts serve them without 301 redirects.
+// Dotted asset paths like "/llms.txt" or "/sitemap.xml" keep no trailing slash.
+export function directoryPath(pathname, base = "/") {
+  const normalized = normalizePath(pathname, base);
+  if (normalized === "/") return "/";
+  const lastSegment = normalized.slice(normalized.lastIndexOf("/") + 1);
+  if (lastSegment.includes(".")) return normalized;
+  return normalized + "/";
 }
 
 export function findRoute(path) {
@@ -96,9 +117,39 @@ export function findRoute(path) {
 
 export function withBase(path, base = "/") {
   const b = base.endsWith("/") ? base.slice(0, -1) : base;
-  return (b + path) || "/";
+  const { pathname, search, hash } = splitTarget(path);
+  const dir = pathname ? directoryPath(pathname, base) : "";
+  const combined = dir ? ((b + dir) || "/") : "";
+  return combined + search + hash;
 }
 
 export function canonicalUrl(path, siteUrl = DEFAULT_SITE_URL) {
-  return siteUrl.replace(/\/$/, "") + (path === "/" ? "/" : path);
+  if (path == null || path === "") return null;
+  const site = siteUrl.replace(/\/$/, "");
+  const { pathname, search, hash } = splitTarget(path);
+  const dir = directoryPath(pathname || "/");
+  return site + dir + search + hash;
+}
+
+// Accessories has no dedicated service page; link directly to its Price Book section anchor.
+export function servicePath(item) {
+  if (item?.category === "accessories" || item?.route === "/contact") {
+    return "/price-book/#pb-group-accessories";
+  }
+  return directoryPath(item?.route || "/price-book");
+}
+
+// Resolves a client-side navigation target into normalized path, directory URL, search and hash.
+export function resolveRouteTarget(to, { base = "/", currentPath = "/", currentSearch = "" } = {}) {
+  const { pathname, search, hash } = splitTarget(to);
+  const nextPath = pathname ? normalizePath(pathname, base) : normalizePath(currentPath, base);
+  const nextSearch = pathname ? search : (search || currentSearch);
+  const url = withBase(nextPath, base) + nextSearch + hash;
+  return {
+    path: nextPath,
+    search: nextSearch,
+    hash: hash.slice(1),
+    url,
+    samePage: nextPath === normalizePath(currentPath, base),
+  };
 }

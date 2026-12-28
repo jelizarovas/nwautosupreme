@@ -1,0 +1,5 @@
+# Keep generated search files byte-identical to the output of npm run seo.
+/public/llms.txt text eol=lf
+/public/llms-full.txt text eol=lf
+/public/robots.txt text eol=lf
+/public/sitemap.xml text eol=lf

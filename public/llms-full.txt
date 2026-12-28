@@ -1,6 +1,6 @@
 # NW Auto Supreme: full price book
 
-> Every service NW Auto Supreme offers in Renton, WA, with its published price. Final price depends on the vehicle and is confirmed before work starts.
+> All 22 services NW Auto Supreme offers in Renton, WA: 20 with published fixed or starting prices and 2 quoted by project. Final pricing depends on the vehicle or project and is confirmed before work starts.
 
 ## Contact
 
@@ -9,9 +9,15 @@
 - Phone and text: (425) 919-9472 (+1-425-919-9472)
 - Email: nwautosupreme@gmail.com
 - Location: Renton, WA, USA
-- Visits: By appointment only. Contact Carlos to schedule.
-- Service area: Renton, WA and Greater Seattle
+- Visits: By appointment only. Contact Carlos to schedule and wait for confirmation before visiting.
 - Website: https://nwautosupreme.com/
+
+## Pricing notes
+
+- 22 services total: 20 have published fixed or starting prices and 2 are custom quotes (commercial and residential window film, and truck and car accessories).
+- Full side and rear window tint costs $399 for a sedan or $499 for an SUV. Front side windows start at $179. $129 is a windshield sun visor strip only.
+- OEM replacement covers for both front seats start at $1,195. Alea factory-match leather is $1,499. Custom diamond-stitch Alea leather starts at $2,199.
+- XPEL partial front protection starts at $799. Full hood and full fenders start at $1,295.
 
 ## Warranties
 
@@ -31,9 +37,9 @@ Alea Italian leather, heated seats, repairs and custom interiors.
 
 - Price: From $2,199
 - Unit: Full kit
-- Fit: Diamond stitch and custom designs
+- Variant: Diamond stitch and custom designs
 - Brands: Alea Leather
-- Page: https://nwautosupreme.com/services/leather-seats
+- Page: https://nwautosupreme.com/services/leather-seats/
 
 Alea leather replacement seat covers in custom designs such as diamond stitching. Alea uses top-grain Italian leather. You can upgrade from cloth seats, too.
 
@@ -41,9 +47,9 @@ Alea leather replacement seat covers in custom designs such as diamond stitching
 
 - Price: $1,499
 - Unit: Full kit
-- Fit: Matches your factory pattern
+- Variant: Matches your factory pattern
 - Brands: Alea Leather
-- Page: https://nwautosupreme.com/services/leather-seats
+- Page: https://nwautosupreme.com/services/leather-seats/
 
 Alea leather replacement seat covers that match your vehicle's factory design. Alea uses top-grain Italian leather. You can upgrade from cloth seats, too.
 
@@ -51,8 +57,8 @@ Alea leather replacement seat covers that match your vehicle's factory design. A
 
 - Price: From $1,195
 - Unit: Pair of seats
-- Fit: Both front seats
-- Page: https://nwautosupreme.com/services/leather-seats
+- Variant: Both front seats
+- Page: https://nwautosupreme.com/services/leather-seats/
 
 OEM replacement seat covers for the two front seats.
 
@@ -60,8 +66,8 @@ OEM replacement seat covers for the two front seats.
 
 - Price: From $399
 - Unit: Per repair
-- Fit: Vinyl and leather
-- Page: https://nwautosupreme.com/services/leather-seats
+- Variant: Vinyl and leather
+- Page: https://nwautosupreme.com/services/leather-seats/
 
 Got a rip or damaged foam? Send a photo for a free estimate on vinyl and leather seat repair.
 
@@ -69,12 +75,12 @@ Got a rip or damaged foam? Send a photo for a free estimate on vinyl and leather
 
 - Price: $699
 - Unit: Pair of seats
-- Fit: Both front seats
+- Variant: Both front seats
 - Warranty: 3-yr / 36,000-mi warranty
 - Brands: Alea Leather
 - Fit: Front seats only
 - Element: Carbon fiber, dense weave
-- Page: https://nwautosupreme.com/services/leather-seats
+- Page: https://nwautosupreme.com/services/leather-seats/
 
 Alea heated seat elements for the two front seats. Dense-weave carbon fiber heats up faster. 3-year or 36,000-mile warranty.
 
@@ -82,9 +88,9 @@ Alea heated seat elements for the two front seats. Dense-weave carbon fiber heat
 
 - Price: From $999
 - Unit: Pair of seats
-- Fit: Rear seats
+- Variant: Rear seats
 - Brands: Alea Leather
-- Page: https://nwautosupreme.com/services/leather-seats
+- Page: https://nwautosupreme.com/services/leather-seats/
 
 Rear heated seats for your vehicle. Price depends on the seat layout.
 
@@ -92,10 +98,10 @@ Rear heated seats for your vehicle. Price depends on the seat layout.
 
 - Price: From $6,999
 - Unit: Full kit
-- Fit: GM, Ford and Mopar classics
+- Variant: GM, Ford and Mopar classics
 - Makes: GM · Ford · Mopar
 - Also available: Door Panels · Headliner · Carpet
-- Page: https://nwautosupreme.com/services/leather-seats
+- Page: https://nwautosupreme.com/services/leather-seats/
 
 Custom interiors for GM, Ford and Mopar classics. Door panels, headliners, carpet and more.
 
@@ -103,9 +109,9 @@ Custom interiors for GM, Ford and Mopar classics. Door panels, headliners, carpe
 
 - Price: From $899
 - Unit: Full kit
-- Fit: Specialty upholstery
+- Variant: Specialty upholstery
 - Made for: Golf carts · Motorcycle seat · Jet ski seat
-- Page: https://nwautosupreme.com/services/leather-seats
+- Page: https://nwautosupreme.com/services/leather-seats/
 
 Custom seats made at NW Auto Supreme for golf carts, motorcycles and jet skis.
 
@@ -117,12 +123,12 @@ Auto tint with a lifetime warranty. Film for homes and businesses.
 
 - Price: $399
 - Unit: Full vehicle
-- Fit: Global Express film
+- Variant: Global Express film
 - Warranty: Lifetime warranty
 - Brands: Global Window Films
 - Film: Metalized (Global Express)
 - Shades: 5% · 15% · 20% · 35% · 50%
-- Page: https://nwautosupreme.com/services/window-tint
+- Page: https://nwautosupreme.com/services/window-tint/
 
 Global Express metalized film helps reduce heat and comes with a lifetime warranty. Shades: 5%, 15%, 20%, 35% and 50%.
 
@@ -130,12 +136,12 @@ Global Express metalized film helps reduce heat and comes with a lifetime warran
 
 - Price: $499
 - Unit: Full vehicle
-- Fit: Global Express film
+- Variant: Global Express film
 - Warranty: Lifetime warranty
 - Brands: Global Window Films
 - Film: Metalized (Global Express)
 - Shades: 5% · 15% · 20% · 35% · 50%
-- Page: https://nwautosupreme.com/services/window-tint
+- Page: https://nwautosupreme.com/services/window-tint/
 
 Global Express metalized film helps reduce heat and comes with a lifetime warranty. Shades: 5%, 15%, 20%, 35% and 50%.
 
@@ -143,13 +149,13 @@ Global Express metalized film helps reduce heat and comes with a lifetime warran
 
 - Price: From $179
 - Unit: 2 windows
-- Fit: Driver and passenger windows
+- Variant: Driver and passenger windows
 - Warranty: Lifetime warranty
 - Brands: Global Window Films
 - Film: Metalized (Global Express)
 - Shades: 5% · 15% · 20% · 35% · 50%
 - Windows: Driver & passenger
-- Page: https://nwautosupreme.com/services/window-tint
+- Page: https://nwautosupreme.com/services/window-tint/
 
 Tint for the driver and passenger windows. Global Express metalized film helps reduce heat and comes with a lifetime warranty. Shades: 5%, 15%, 20%, 35% and 50%.
 
@@ -157,9 +163,9 @@ Tint for the driver and passenger windows. Global Express metalized film helps r
 
 - Price: $129
 - Unit: Windshield strip
-- Fit: Global Window Films
+- Variant: Global Window Films
 - Brands: Global Window Films
-- Page: https://nwautosupreme.com/services/window-tint
+- Page: https://nwautosupreme.com/services/window-tint/
 
 A Global Window Films strip across the top of the windshield to cut sun glare.
 
@@ -167,8 +173,8 @@ A Global Window Films strip across the top of the windshield to cut sun glare.
 
 - Price: From $279
 - Unit: Full vehicle
-- Fit: Old or damaged film
-- Page: https://nwautosupreme.com/services/window-tint
+- Variant: Old or damaged film
+- Page: https://nwautosupreme.com/services/window-tint/
 
 Old tint bubbling, purple or hard to see through? We strip it clean. Price depends on the windows.
 
@@ -176,11 +182,11 @@ Old tint bubbling, purple or hard to see through? We strip it clean. Price depen
 
 - Price: Custom quote
 - Unit: Per sq ft
-- Fit: Homes and businesses
+- Variant: Homes and businesses
 - Brands: Global Window Films
 - Films: Mirror Window film · Frosted Window film · Safety and Security Window film
 - Priced: Per square foot
-- Page: https://nwautosupreme.com/services/window-tint
+- Page: https://nwautosupreme.com/services/window-tint/
 
 Window film for homes and businesses: mirror, frosted, and safety and security films. Priced by the square foot.
 
@@ -192,11 +198,11 @@ XPEL film, smoked tail lights and gloss black wheels.
 
 - Price: From $799
 - Unit: Partial front
-- Fit: Front-end protection
+- Variant: Front-end protection
 - Brands: XPEL
 - Option, Partial front: From $799 (covers Half hood, Fenders, Mirrors, Door edges, Door cups)
 - Option, Full hood & full fenders: From $1,295
-- Page: https://nwautosupreme.com/services/paint-protection
+- Page: https://nwautosupreme.com/services/paint-protection/
 
 Partial coverage includes the front half of the hood and fenders, mirrors, door edges and door cups. Full hood and full fenders start at $1,295.
 
@@ -204,9 +210,9 @@ Partial coverage includes the front half of the hood and fenders, mirrors, door 
 
 - Price: From $399
 - Unit: Full kit
-- Fit: Gloss smoke film
+- Variant: Gloss smoke film
 - Brands: XPEL
-- Page: https://nwautosupreme.com/services/paint-protection
+- Page: https://nwautosupreme.com/services/paint-protection/
 
 XPEL gloss smoke film gives tail lights a deep, painted look.
 
@@ -214,8 +220,8 @@ XPEL gloss smoke film gives tail lights a deep, painted look.
 
 - Price: $899
 - Unit: Full set
-- Fit: Gloss black or custom color
-- Page: https://nwautosupreme.com/services/paint-protection
+- Variant: Gloss black or custom color
+- Page: https://nwautosupreme.com/services/paint-protection/
 
 Wheel painting in gloss black or the color you pick.
 
@@ -227,9 +233,9 @@ Radios, headrest screens, alarms and remote start.
 
 - Price: From $699
 - Unit: Single unit
-- Fit: Kenwood, JVC, Boss, AudioControl
+- Variant: Kenwood, JVC, Boss, AudioControl
 - Brands: Kenwood, JVC, Boss, AudioControl
-- Page: https://nwautosupreme.com/services/electronics
+- Page: https://nwautosupreme.com/services/electronics/
 
 Radio replacement with Kenwood, JVC, Boss, AudioControl and more.
 
@@ -237,11 +243,11 @@ Radio replacement with Kenwood, JVC, Boss, AudioControl and more.
 
 - Price: From $899
 - Unit: Full set
-- Fit: Soundstream 9" screens
+- Variant: Soundstream 9" screens
 - Brands: Soundstream
 - Screen: 9"
 - Fit: Universal headrest
-- Page: https://nwautosupreme.com/services/electronics
+- Page: https://nwautosupreme.com/services/electronics/
 
 Universal Soundstream 9" headrest entertainment systems.
 
@@ -249,8 +255,8 @@ Universal Soundstream 9" headrest entertainment systems.
 
 - Price: $699
 - Unit: Full kit
-- Fit: Alarm and remote-start systems
-- Page: https://nwautosupreme.com/services/electronics
+- Variant: Alarm and remote-start systems
+- Page: https://nwautosupreme.com/services/electronics/
 
 Security alarm systems and remote starters, installed and tested.
 
@@ -262,8 +268,8 @@ Replacement tops cut from factory-original patterns.
 
 - Price: From $3,499
 - Unit: Full kit
-- Fit: All makes, models and years
-- Page: https://nwautosupreme.com/services/convertible-tops
+- Variant: All makes, models and years
+- Page: https://nwautosupreme.com/services/convertible-tops/
 
 Replacement convertible tops and accessories for all makes, models and years, made from factory-original patterns.
 
@@ -274,9 +280,9 @@ Truck and car accessories, ordered to fit.
 ### Truck and car accessories
 
 - Price: Custom quote
-- Fit: Ordered to fit
+- Variant: Ordered to fit
 - Popular: Nerf Bars · Custom grills · Bed covers · Mud flaps · Rain guards · Floor mats · Toolboxes · Winches · LED lights
-- Page: https://nwautosupreme.com/contact
+- Page: https://nwautosupreme.com/price-book/#pb-group-accessories
 
 Accessories ordered to fit your vehicle: nerf bars, custom grilles, bed covers, mud flaps, rain guards, floor mats, toolboxes, winches, LED lights and more.
 
@@ -288,15 +294,15 @@ Send the year, make, model and trim, along with the upgrade you want. For a radi
 
 ### What does a full tint include?
 
-We tint the side and rear windows with Global Express film. The price is $399 for a sedan or $499 for an SUV, with a lifetime warranty. A windshield visor strip is separate.
+We tint the side and rear windows with Global Express film. The price is $399 for a sedan or $499 for an SUV, with a lifetime warranty. A windshield visor strip is separate ($129).
 
 ### How do I choose a tint shade?
 
-A lower percentage means a darker film. Your existing glass affects the result, too. Ask us to check your vehicle and the Washington requirements for each window before you choose.
+Global Express film comes in 5%, 15%, 20%, 35% and 50%. A lower percentage means a darker film. Your existing glass affects the result, too. Ask us to check your vehicle and the Washington requirements for each window before you choose.
 
 ### Do you install window film in homes and businesses?
 
-Yes. We offer mirror, frosted and security film by the square foot. For a quote, send a photo along with the number of windows and their approximate sizes.
+Yes. We offer mirror, frosted and security film by the square foot as a custom quote. For an estimate, send a photo along with the number of windows and their approximate sizes.
 
 ### Can you add heat to my seats?
 
@@ -321,6 +327,10 @@ Kenwood, JVC, Boss, AudioControl and more. Radio replacement starts at $699.
 ### Do you replace convertible tops?
 
 Yes. Replacement tops start at $3,499 and follow the original factory pattern. Send your year, make and model so we can check fit.
+
+### Which services require a custom quote?
+
+Of our 22 services, 20 have published fixed or starting prices. Two services are quoted by project: commercial and residential window film (priced per square foot) and truck and car accessories ordered to fit your vehicle.
 
 ### How long will installation take?
 

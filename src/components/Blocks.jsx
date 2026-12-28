@@ -41,12 +41,13 @@ const PHOTO_TIPS = {
 
 export function CallBand({ category }) {
   const { draft, setDraft } = useQuote();
-  const { startRequest, photoLink, building } = useServiceRequest(category);
+  const { offerRequest, photoLink, building } = useServiceRequest(category);
   const { vehicle } = draft;
   const vehicleId = React.useId();
   const startQuote = event => {
     event.preventDefault();
-    startRequest();
+    // An estimate that is under way stays as it is. The form offers this page's service instead.
+    offerRequest();
   };
 
   return (

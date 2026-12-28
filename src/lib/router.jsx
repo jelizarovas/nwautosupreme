@@ -2,7 +2,7 @@
 // popstate for back / forward. No router package.
 import * as React from "react";
 import { UiRouterProvider } from "@jel/ui";
-import { normalizePath, withBase } from "./routes.js";
+import { findRoute, normalizePath, resolveRouteTarget, withBase } from "./routes.js";
 
 const BASE = import.meta.env.BASE_URL || "/";
 const RouterContext = React.createContext({ path: "/", search: "", navigate: () => {} });
@@ -11,10 +11,7 @@ const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(pre
 const readPath = () => normalizePath(window.location.pathname, BASE);
 const readLocation = () => ({ path: readPath(), search: window.location.search });
 
-export const hrefFor = to => {
-  const [path, hash] = String(to).split("#");
-  return withBase(normalizePath(path || "/"), BASE) + (hash ? "#" + hash : "");
-};
+export const hrefFor = to => withBase(to || "/", BASE);
 
 function scrollToTarget(hash) {
   const target = hash ? document.getElementById(hash) : null;
@@ -29,8 +26,29 @@ function scrollToTarget(hash) {
 
 export function RouterProvider({ children }) {
   const [{ path, search }, setLocation] = React.useState(readLocation);
+  const dialog = React.useRef(null);
+  // Keep a single, URL-neutral step while a picker, viewer or quote is open.
+  // A picker handing off to a quote reuses the step in the same React commit.
+  const registerDialog = React.useCallback(dismiss => {
+    dialog.current = dismiss;
+    if (!history.state?.nwasDialog) history.pushState({ nwasDialog: true }, "");
+    return () => {
+      if (dialog.current !== dismiss) return;
+      dialog.current = null;
+      queueMicrotask(() => {
+        if (!dialog.current && history.state?.nwasDialog) history.back();
+      });
+    };
+  }, []);
   React.useEffect(() => {
-    const onPop = () => setLocation(readLocation());
+    const onPop = () => {
+      if (dialog.current) {
+        // A request in flight cannot be dismissed until delivery resolves.
+        if (dialog.current() === false) history.pushState({ nwasDialog: true }, "");
+        else dialog.current = null;
+      }
+      setLocation(readLocation());
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -40,23 +58,27 @@ export function RouterProvider({ children }) {
     if (hash) requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView());
   }, []);
   const navigate = React.useCallback((to, { replace = false } = {}) => {
-    const [rawPath, hash] = String(to).split("#");
-    const next = rawPath ? normalizePath(rawPath) : readPath();
-    const url = withBase(next, BASE) + (hash ? "#" + hash : "");
-    const samePage = next === readPath();
-    window.history[replace ? "replaceState" : "pushState"](null, "", url);
+    const { url, hash, samePage } = resolveRouteTarget(to, {
+      base: BASE,
+      currentPath: readPath(),
+      currentSearch: window.location.search,
+    });
+    // A link from a dialog replaces its temporary step so Back returns to the opener.
+    window.history[replace || history.state?.nwasDialog ? "replaceState" : "pushState"](null, "", url);
     setLocation(readLocation());
     requestAnimationFrame(() => (samePage && !hash ? window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }) : scrollToTarget(hash)));
   }, []);
   // Filters should be shareable and participate in history without moving focus or scrolling.
   const setSearch = React.useCallback(search => {
     const url = new URL(window.location.href);
-    url.search = search;
+    const current = readPath();
+    if (findRoute(current)) url.pathname = withBase(current, BASE);
+    url.search = String(search ?? "");
     if (url.href === window.location.href) return;
     window.history.pushState(null, "", url);
     setLocation(readLocation());
   }, []);
-  const value = React.useMemo(() => ({ path, search, setSearch, navigate }), [path, search, setSearch, navigate]);
+  const value = React.useMemo(() => ({ path, search, setSearch, navigate, registerDialog }), [path, search, setSearch, navigate, registerDialog]);
   return (
     <RouterContext.Provider value={value}>
       <UiRouterProvider link={Link} usePathname={usePathname}>{children}</UiRouterProvider>
@@ -65,6 +87,13 @@ export function RouterProvider({ children }) {
 }
 
 export const useRouter = () => React.useContext(RouterContext);
+export function useDialogHistory(open, dismiss) {
+  const { registerDialog } = useRouter();
+  const onBack = React.useEffectEvent(dismiss);
+  React.useLayoutEffect(() => {
+    if (open) return registerDialog(() => onBack());
+  }, [open, registerDialog]);
+}
 function usePathname() { return React.useContext(RouterContext).path; }
 
 // An anchor that routes in place. Modified clicks, new tabs and external links behave as links.

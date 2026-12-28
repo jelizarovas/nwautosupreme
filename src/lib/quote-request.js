@@ -1,4 +1,4 @@
-import { isBuildingFilmOnly, linePrice, quoteDetails, quoteSummary } from "./quote-details.js";
+import { isBuildingFilmOnly, linePrice, notesLimit, quoteDetails, quoteSummary } from "./quote-details.js";
 import { mailWith, smsWith } from "./contact.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@.]+\.[^\s@]{2,}$/;
@@ -35,22 +35,27 @@ export function normalizeContact({ name = "", phone = "", email = "", preferred 
   };
 }
 
+// The draft holds every contact detail. A caller may still pass its own, already checked copy.
+function requestContact(draft = {}, contact = {}) {
+  return normalizeContact({
+    name: contact.name ?? draft.name,
+    phone: contact.phone ?? draft.phone,
+    email: contact.email ?? draft.email,
+    preferred: contact.preferred ?? draft.preferredReply,
+  });
+}
+
 export function validateOnlineRequest({ draft = {}, lines = [], contact: rawContact = {} } = {}) {
   const building = isBuildingFilmOnly(lines);
   const hasWindows = lines.some(line => line.item === "item-15");
   const vehicle = building ? "" : String(draft.vehicle ?? "").trim();
-  const contact = normalizeContact({
-    name: rawContact.name ?? draft.name,
-    phone: rawContact.phone ?? draft.phone,
-    email: rawContact.email,
-    preferred: rawContact.preferred,
-  });
+  const contact = requestContact(draft, rawContact);
 
   const errors = {};
   if (!building && !vehicle) errors.vehicle = "Add the year, make and model";
   for (const [field, value, limit] of [
     ["vehicle", vehicle, 150], ["name", contact.name, 100],
-    ["notes", building ? "" : draft.notes, lines.length ? 1500 : 1400],
+    ["notes", building ? "" : draft.notes, notesLimit(lines)],
     ["windowNotes", hasWindows ? draft.windowNotes : "", 1000],
   ]) {
     if (value?.length > limit) errors[field] = `Use up to ${limit} characters.`;
@@ -79,12 +84,7 @@ export function validateOnlineRequest({ draft = {}, lines = [], contact: rawCont
 export function requestFingerprint({ lines = [], draft = {}, category, contact = {}, photos = [] } = {}) {
   const building = isBuildingFilmOnly(lines);
   const hasWindows = lines.some(line => line.item === "item-15");
-  const normalizedContact = normalizeContact({
-    name: contact.name ?? draft.name,
-    phone: contact.phone ?? draft.phone,
-    email: contact.email,
-    preferred: contact.preferred,
-  });
+  const normalizedContact = requestContact(draft, contact);
 
   return JSON.stringify({
     category: lines.length ? "" : category?.id ?? "",
@@ -124,6 +124,9 @@ export function createRequestId(cryptoObj = globalThis.crypto) {
   throw new Error("Secure random ID generation is unavailable in this browser.");
 }
 
+// An ID may be reused to retry the request it was made for, never once that request was cleared.
+export const retryKey = (previous, mark) => previous?.mark === mark ? previous : null;
+
 export function resolveRequestId(previous, payload, makeId = createRequestId) {
   const fingerprint = requestFingerprint(payload);
   if (previous && previous.fingerprint === fingerprint && previous.requestId) {
@@ -134,12 +137,7 @@ export function resolveRequestId(previous, payload, makeId = createRequestId) {
 
 export function formatOnlineMessage({ lines = [], draft = {}, category, catalogue, contact: rawContact = {}, photoCount = 0 } = {}) {
   const building = isBuildingFilmOnly(lines);
-  const contact = normalizeContact({
-    name: rawContact.name ?? draft.name,
-    phone: rawContact.phone ?? draft.phone,
-    email: rawContact.email,
-    preferred: rawContact.preferred,
-  });
+  const contact = requestContact(draft, rawContact);
   const vehicle = building ? "" : String(draft.vehicle ?? "").trim();
   const service = lines.length ? "" : category?.label;
 
@@ -180,12 +178,7 @@ export function onlineReviewRows({
 } = {}) {
   const building = isBuildingFilmOnly(lines);
   const hasWindows = lines.some(line => line.item === "item-15");
-  const contact = normalizeContact({
-    name: rawContact.name ?? draft.name,
-    phone: rawContact.phone ?? draft.phone,
-    email: rawContact.email,
-    preferred: rawContact.preferred,
-  });
+  const contact = requestContact(draft, rawContact);
   const vehicle = building ? "" : String(draft.vehicle ?? "").trim();
   const notes = building ? "" : String(draft.notes ?? "").trim();
   const windowNotes = hasWindows ? String(draft.windowNotes ?? "").trim() : "";

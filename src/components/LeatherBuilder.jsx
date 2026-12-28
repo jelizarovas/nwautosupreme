@@ -108,7 +108,12 @@ export function LeatherBuilder() {
               const price = money(itemById(entry.item).price.amount);
               return (
                 <label key={entry.id} className="dash-key" data-active={active ? "" : undefined}>
-                  <input className="sr-only" type="radio" name={finishName} value={entry.id} checked={active} onChange={() => setTier(entry.id)} />
+                  <input className="sr-only" type="radio" name={finishName} value={entry.id} checked={active} onChange={() => setTier(entry.id)}
+                    onFocus={event => {
+                      if (event.currentTarget.matches(":focus-visible")) {
+                        event.currentTarget.closest("label").scrollIntoView({ block: "nearest", behavior: "instant" });
+                      }
+                    }} />
                   <span className="dash-swatch">
                     <img src={slide.swatch} alt="" width="176" height="96" decoding="async" loading="lazy" />
                     {active && <CheckIcon size={20} />}

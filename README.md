@@ -6,9 +6,9 @@ Marketing site and interactive service showcase for **NW Auto Supreme** in Rento
 
 ## What is inside
 
-- **Before/after hero**: one switch compares upholstery, tint and wheels on the same car. The workshop scene and technicians are AI-generated. Only the matching mobile or desktop after image is preloaded. A static brand list follows the shop gallery.
+- **Before/after hero** compares upholstery, tint and wheels in a simulated split view. Only the matching mobile or desktop after image is preloaded. The installation cards use smaller copies of the shop photos, with full detail in the gallery.
 - **Service cards** (`src/components/ServiceCards.jsx`): six illustrated categories with custom SVG miniatures in `src/components/service-art/`. Combine options into one itemized estimate. Custom work is quoted separately.
-- **My estimate** (`src/lib/estimate.js`, `src/components/QuoteDialog.jsx`): service cards, previews and the Price Book open one editable estimate. Only option IDs and tint choices persist across a refresh in the same tab. Vehicle, contact and project details stay in memory. Home and business film requests use window details. Quotes that include automotive work require a vehicle. Visits are by appointment only. Visitors can request an appointment, preview or copy their message, and open a draft in their text or email app. Carlos confirms the appointment. Service-page photo links use only that category while preserving the full estimate.
+- **My estimate** (`src/lib/estimate.js`, `src/components/QuoteDialog.jsx`) combines choices from service cards, previews and the Price Book. Visitors can ask about another category without changing their subtotal. Closing the dialog preserves the draft and photos in memory. Only option IDs, tint choices and category IDs for questions survive a refresh in the same tab. Either Clear all button resets the whole request. Home and business film requests use window details. Quotes that include automotive work require a vehicle. Visits are by appointment only. Visitors can request an appointment, preview or copy their message, and open a draft in their text or email app. Carlos confirms the appointment. Service-page photo links use only that category while preserving the full estimate.
 - **Tint simulator** (`src/components/TintSimulator.jsx`): choose sedan or SUV and one shade for all side and rear windows. The initial 35% preview leaves the quote undecided until a shade is chosen. Expand the label to choose separate shades. Collapsing preserves mixed selections.
 - **Finish comparisons** (`src/components/BeforeAfter.jsx`, `src/components/LeatherBuilder.jsx`): drag the divider or use the arrow keys, zoom in on wheels, tail lights or upholstery, and choose front and rear heat separately. The selected finish and price carry into the quote. Studio images and swatches illustrate finishes, not customer work.
 - **XPEL coverage** (`src/components/PpfEstimator.jsx`): switch packages to see the covered panels highlighted on a generated overhead studio render. The service page also offers styling add-ons. The partial package uses the catalogue price column ($799); confirm the conflicting $749 description with the shop before release.
@@ -28,6 +28,9 @@ Marketing site and interactive service showcase for **NW Auto Supreme** in Rento
 npm install
 npm run dev       # Start Vite dev server on port 5173
 npm test          # Run unit, copy, pricing, SEO, and build tests
+node scripts/customer-journey.mjs  # Offline Chromium, WebKit and Firefox checks with simulated VenPro requests
 npm run build     # Build static site + per-route HTML into dist/
 npm run seo       # Regenerate public/llms.txt, llms-full.txt, robots.txt, sitemap.xml
 ```
+
+The offline customer journey requires `playwright-core` and its Chromium, WebKit and Firefox binaries. If Playwright is installed outside this checkout, set `PLAYWRIGHT_CORE` to the absolute path of its `playwright-core` package. The script builds in a temporary directory and intercepts all requests, including quote submissions.

@@ -4,7 +4,9 @@ import "../components/ShopProof.css";
 import { Link } from "../lib/router.jsx";
 import { useTheme } from "../lib/theme.jsx";
 import { useQuote, useServiceRequest } from "../lib/quote.jsx";
-import { categoryById } from "../lib/catalogue.js";
+import { catalogue, categoryById } from "../lib/catalogue.js";
+import { HERO } from "../lib/page-copy.js";
+import { useNearViewport } from "../lib/use-near-viewport.js";
 import { serviceOptions } from "../lib/quote-details.js";
 import { PAIRS } from "../lib/before-after-pairs.js";
 import { Price, SectionHead } from "../components/ui.jsx";
@@ -35,7 +37,7 @@ function DashboardTexture({ dark = false }) {
 
 function PriceBookLink() {
   return (
-    <Button as={Link} to="/price-book" label="Price book" emphasis="quiet" showLabel size="md" className="rounded-full">
+    <Button as={Link} to="/price-book" label={`All ${catalogue.items.length} services`} emphasis="quiet" showLabel size="md" className="rounded-full text-accent-ink">
       <ChevronRightIcon size={18} aria-hidden="true" />
     </Button>
   );
@@ -46,12 +48,12 @@ function HeroComparison() {
     <div className="hero-comparison">
       <picture>
         <source media="(max-width: 600px)" srcSet={heroAfterMobile} />
-        <img src={heroAfter} width={1248} height={832} fetchPriority="high"
-          alt="Two technicians detail a silver sedan in a simulated comparison of seat upholstery, window tint and wheel finishes." />
+        <img src={heroAfter} width={1440} height={870} fetchPriority="high"
+          alt={HERO.alt} />
       </picture>
       <picture className="hero-before">
         <source media="(max-width: 600px)" srcSet={heroBeforeMobile} />
-        <img src={heroBefore} width={1248} height={832} fetchPriority="low" decoding="async" alt="" />
+        <img src={heroBefore} width={1440} height={870} fetchPriority="low" decoding="async" alt="" />
       </picture>
       <span className="preview-note">Simulated preview</span>
       <fieldset className="hero-switch">
@@ -73,7 +75,28 @@ const finishes = [
   pair: PAIRS.find(pair => pair.id === option.id),
 }));
 
-function StylingStudio() {
+function showPhoto(event, gallery, index) {
+  // Safari doesn't focus a tapped button before the native dialog opens.
+  event.currentTarget.focus({ preventScroll: true });
+  gallery.current.openPhoto(index, event.currentTarget);
+}
+
+function InstallLink({ gallery, item }) {
+  const index = workPhotos.findIndex(photo => photo.id === item);
+  if (index < 0) return null;
+  const photo = workPhotos[index];
+  return (
+    <button type="button" className="install-link" aria-haspopup="dialog" onClick={event => showPhoto(event, gallery, index)}>
+      <WorkImage photo={photo} thumbnail />
+      <span>Shop photo · {photo.title}</span>
+      <ExpandIcon size={15} aria-hidden="true" />
+    </button>
+  );
+}
+
+function StylingStudio({ gallery }) {
+  const section = React.useRef(null);
+  const loadPhotos = useNearViewport(section);
   const { openQuote, lines } = useQuote();
   const picked = lines.findLast(line => finishes.some(finish => finish.item === line.item));
   const saved = finishes.find(finish => finish.item === picked?.item);
@@ -84,7 +107,7 @@ function StylingStudio() {
   const { pair, scope } = active;
   const line = serviceOptions(categoryById("paint-protection-styling")).find(option => option.item === active.item);
   return (
-    <section id="wheels-preview" tabIndex={-1} aria-labelledby="wheels-title" className="surface-bodywork">
+    <section ref={section} id="wheels-preview" tabIndex={-1} aria-labelledby="wheels-title" className={loadPhotos ? "surface-bodywork" : undefined}>
       <div className="wrap relative z-[1] grid items-center gap-5 pb-12 pt-16 lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.35fr)] lg:gap-x-14 lg:gap-y-7 lg:py-20">
         <div className="flex flex-col gap-5 lg:self-end lg:gap-7">
           <SectionHead id="wheels-title" title="Wheels & tail lights" />
@@ -93,7 +116,7 @@ function StylingStudio() {
             {finishes.map(option => (
               <label key={option.id}>
                 <input type="radio" className="sr-only" name="styling" value={option.id} checked={active === option} onChange={() => setActive(option)} />
-                <img src={option.pair.after.src} alt="" width="88" height="88" loading="lazy" decoding="async" />
+                <img src={loadPhotos ? option.pair.after.src : undefined} alt="" width="88" height="88" loading="lazy" decoding="async" />
                 <span>{option.pair.label}<small>{option.finish}</small></span>
               </label>
             ))}
@@ -108,31 +131,36 @@ function StylingStudio() {
           </div>
           <Button label={lines.some(entry => entry.id === line.id) ? "View estimate" : "Add to estimate"}
               emphasis="solid" size="lg" className="rounded-full" onPress={() => openQuote({ picks: [line] })} />
+          <div className="w-full"><InstallLink gallery={gallery} item={active.item} /></div>
         </div>
       </div>
     </section>
   );
 }
 
-function UpgradePreviews() {
+function UpgradePreviews({ gallery }) {
   return (
     <div id="preview-title">
       <section id="tint-preview" tabIndex={-1} aria-labelledby="tint-sim-title" className="studio-dark surface-glass">
         <FritDivider flip className="divider-frit-inset" />
         <div className="wrap relative z-[1] pb-16 pt-24 md:pb-24 md:pt-36 lg:pt-44">
-          <TintSimulator headingId="tint-sim-title" heading="Window tint" />
+          <TintSimulator headingId="tint-sim-title" heading="Window tint"
+            renderInstall={item => <InstallLink gallery={gallery} item={item} />} />
         </div>
       </section>
       <WeatherStrip from={null} to="base" />
 
-      <StylingStudio />
+      <StylingStudio gallery={gallery} />
 
       <section id="ppf-preview" tabIndex={-1} aria-labelledby="ppf-title" className="wrap pb-20 lg:pb-28">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-12 lg:pt-16">
           <SectionHead id="ppf-title" title="XPEL paint protection" />
-          <Link to="/services/paint-protection" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent-ink hover:underline">
-            Service details <ChevronRightIcon size={16} aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            <InstallLink gallery={gallery} item="item-16" />
+            <Link to="/services/paint-protection" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent-ink hover:underline">
+              Service details <ChevronRightIcon size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
         <PpfEstimator home />
       </section>
@@ -143,7 +171,10 @@ function UpgradePreviews() {
         <DashboardTexture dark />
         <DashVents />
         <div className="wrap">
-          <SectionHead id="leather-title" title="Leather & heated seats" className="mb-6" />
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <SectionHead id="leather-title" title="Leather & heated seats" />
+            <InstallLink gallery={gallery} item="item-01" />
+          </div>
           <LeatherBuilder />
         </div>
       </section>
@@ -167,12 +198,8 @@ function ShopProof({ gallery }) {
           {workPhotos.slice(0, 4).map((photo, index) => (
             <li key={photo.id}>
               <button type="button" className="shop-proof-card" aria-haspopup="dialog"
-                aria-label={`View shop photo: ${photo.title}`} onClick={event => {
-                  // Safari doesn't focus a tapped button before the native dialog opens.
-                  event.currentTarget.focus({ preventScroll: true });
-                  gallery.current.openPhoto(index);
-                }}>
-                <WorkImage photo={photo} />
+                aria-label={`View shop photo: ${photo.title}`} onClick={event => showPhoto(event, gallery, index)}>
+                <WorkImage photo={photo} card />
                 <span className="shop-proof-caption">{photo.title}</span>
                 <span className="shop-proof-expand"><ExpandIcon size={15} aria-hidden="true" /></span>
               </button>
@@ -187,7 +214,7 @@ function ShopProof({ gallery }) {
 
 export function Home() {
   const gallery = React.useRef(null);
-  const { lines } = useQuote();
+  const { lines, inquiryLines } = useQuote();
   const { photoLink, startRequest } = useServiceRequest();
   return (
     <>
@@ -196,16 +223,16 @@ export function Home() {
           <div className="hero-copy relative flex flex-col items-start">
             <Link to="/contact" className="hero-location"><MapPinIcon size={17} /> {BUSINESS.city}, {BUSINESS.region} · {BUSINESS.visitPolicy}</Link>
             <h1 id="hero-title" className="m-0 text-white">
-              The options <br />you wish came <br /><span>standard.</span>
+              {HERO.lines[0]} <br />{HERO.lines[1]} <br /><span>{HERO.lines[2]}</span>
             </h1>
             <p className="hero-intro m-0">
-              Keep your car. Trade the cloth for heated leather, tint the glass or add remote start.
+              {HERO.intro}
             </p>
             <div className="hero-actions mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 sm:gap-x-7">
-              {lines.length ? (
+              {lines.length || inquiryLines.length ? (
                 <Button label="Get a quote" onPress={startRequest} emphasis="solid" size="lg" className="rounded-full" />
               ) : (
-                <Button as="a" href="#services-title" label="See prices" emphasis="solid" size="lg" className="rounded-full" />
+                <Button as="a" href="#services-title" label="Browse services" emphasis="solid" size="lg" className="rounded-full" />
               )}
               <a href={photoLink} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white hover:underline sm:text-base">
                 <MessageIcon size={18} aria-hidden="true" /> Text Carlos
@@ -225,9 +252,16 @@ export function Home() {
           </div>
           <p className="mb-6 text-ink-soft">Choose services to build one itemized estimate.</p>
           <ServiceCards />
+          <nav id="preview-links" tabIndex={-1} className="preview-links" aria-label="Jump to a preview">
+            <span>Preview on a car</span>
+            <a href="#tint-preview">Tint</a>
+            <a href="#wheels-preview">Wheels &amp; lights</a>
+            <a href="#ppf-preview">Paint protection</a>
+            <a href="#leather-preview">Leather &amp; heat</a>
+          </nav>
         </div>
       </section>
-      <UpgradePreviews />
+      <UpgradePreviews gallery={gallery} />
       <SeamSection flip aria-labelledby="featured-title" className="surface-dash-light pb-12 pt-28 lg:pb-20 lg:pt-32">
         <DashboardTexture />
         <div className="wrap">

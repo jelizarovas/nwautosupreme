@@ -1,3 +1,4 @@
+import { isInquiry, requestLead } from "./quote-details.js";
 import { storefrontClient } from "./venpro-client.js";
 
 const siteKey = import.meta.env?.VITE_VENPRO_SITE_KEY;
@@ -50,9 +51,10 @@ export function websitePayload({ requestId, lines, draft, category, contact, pho
   return {
     requestId, contact, photos, requestAppointment: draft.requestAppointment,
     vehicle: building ? "" : draft.vehicle.trim(),
-    notes: lines.length ? notes : [category?.label || "General quote request", notes].filter(Boolean).join("\n"),
+    // Services travel by ID. A category the customer only asked about leads the notes instead.
+    notes: [requestLead(lines, category), notes].filter(Boolean).join("\n"),
     windowNotes: windowFilm ? draft.windowNotes.trim() : "",
-    services: lines.map(line => {
+    services: lines.filter(line => !isInquiry(line)).map(line => {
       const record = records.get(line.id);
       if (!record || record.price !== line.price) throw new Error("Review the current prices before sending.");
       const shade = id => id === "ask" ? "Not sure" : id + "%";

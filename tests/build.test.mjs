@@ -18,16 +18,22 @@ test("Vite build: route pages, 404, JSON-LD, SEO files and @jel/ui in the bundle
     const missing = await read(path.join(out, "404.html"));
     assert.match(missing, /<h1>Page not found<\/h1>/);
     assert.match(missing, /name="robots" content="noindex"/);
-    assert.doesNotMatch(missing, /hero-after|FAQPage/);
+    assert.doesNotMatch(missing, /hero-after|FAQPage|AutoRepair|rel="canonical"|og:url/);
 
     const ld = JSON.parse(index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const [business, faq] = ld["@graph"];
     assert.equal(business["@type"], "AutoRepair");
-    assert.equal(business.hasOfferCatalog.itemListElement.flatMap(c => c.itemListElement).length, 22);
+    assert.equal(business.hasOfferCatalog.itemListElement.flatMap(c => c.itemListElement).length, 23);
+    assert.match(business.priceRange, /^From \$/);
     assert.equal(faq["@type"], "FAQPage");
-    assert.match(index, /<h1>The options you wish came standard\.<\/h1>/);
+    assert.match(index, /<h1 id="hero-title"[^>]*>The options <br>you wish came <br><span>standard\.<\/span><\/h1>/);
+    assert.match(index, /<img src="[^"]*logo-reverse-white-[^"]+\.svg"/);
     const heroPreloads = index.match(/<link rel="preload" as="image"[^>]*>/g);
     assert.equal(heroPreloads?.length, 2);
+    for (const preload of heroPreloads) {
+      const url = preload.match(/href="([^"]+)"/)[1];
+      assert.ok(index.includes(`src="${url}"`) || index.includes(`srcset="${url}"`), url);
+    }
     assert.match(heroPreloads[0], /hero-after-mobile[^>]*\.webp" media="\(max-width: 600px\)" fetchpriority="high"/);
     assert.match(heroPreloads[1], /hero-after-[^>]*\.webp" media="\(min-width: 601px\)" fetchpriority="high"/);
 
@@ -63,7 +69,7 @@ test("components use @jel/ui controls and the automotive icon set", async () => 
   const dir = path.join(root, "src/components");
   const components = (await fs.readdir(dir, { recursive: true })).filter(name => name.endsWith(".jsx"));
   const text = (await Promise.all(components.map(name => read(path.join(dir, name))))).join("\n");
-  for (const name of ["Button", "ButtonGroup", "Badge", "RollingCount", "OverlayDialog", "OverlaySheet", "Input", "Select"]) assert.match(text, new RegExp(`\\b${name}\\b`), name);
+  for (const name of ["Button", "ButtonGroup", "Badge", "OdometerDigits", "OverlayDialog", "OverlaySheet", "Input", "Select"]) assert.match(text, new RegExp(`\\b${name}\\b`), name);
   assert.match(text, /from "@jel\/ui"/);
   const pages = (await Promise.all((await fs.readdir(path.join(root, "src/pages"))).map(f => read(path.join(root, "src/pages", f))))).join("\n");
   assert.match(pages, /<Tabs\b/);
