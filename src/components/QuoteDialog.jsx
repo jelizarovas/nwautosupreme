@@ -17,14 +17,15 @@ import {
   validateOnlineRequest,
 } from "../lib/quote-request.js";
 import { QuoteBreakdown } from "./QuoteBreakdown.jsx";
+import { CATEGORY_ICONS, WorkImage, workPhotos } from "./Catalogue.jsx";
 import {
-  ArrowRightIcon,
   CalendarIcon,
   CheckIcon,
   ChevronRightIcon,
   CopyIcon,
   MailIcon,
   MessageIcon,
+  SunUvIcon,
 } from "../icons/automotive-icons.jsx";
 import "./QuoteDialog.css";
 
@@ -68,6 +69,25 @@ function ReviewList({ rows }) {
   );
 }
 
+// A single service needs only one price. Keep itemized totals for combined requests.
+function EstimateSummary({ lines }) {
+  if (lines.length !== 1) return <QuoteBreakdown details={quoteDetails({ lines })} />;
+  const [line] = lines;
+  const photo = workPhotos.find(entry => entry.id === line.item);
+  const Icon = line.item === "item-15" ? SunUvIcon : CATEGORY_ICONS[line.category];
+  return (
+    <div className="quote-single">
+      <span className="quote-thumb" aria-hidden="true">
+        {photo ? <WorkImage photo={photo} thumbnail /> : Icon && <Icon size={30} />}
+      </span>
+      <div>
+        <strong>{line.label}</strong>
+        <span className="quote-amount">{linePrice(line)}</span>
+      </div>
+    </div>
+  );
+}
+
 function SuccessView({ submitted, headingRef, onDone, onNewRequest }) {
   const preferredLabel = submitted.contact.preferred === "email" ? "email" : "phone";
   const { rows } = onlineReviewRows({
@@ -93,7 +113,7 @@ function SuccessView({ submitted, headingRef, onDone, onNewRequest }) {
           </span>
           <div>
             <h3>Request sent to Carlos</h3>
-            <p>We received your estimate details. Carlos will follow up by {preferredLabel}.</p>
+            <p>Carlos will confirm pricing by {preferredLabel}.</p>
           </div>
         </div>
 
@@ -109,16 +129,16 @@ function SuccessView({ submitted, headingRef, onDone, onNewRequest }) {
           <p>
             <strong>{submitted.requestAppointment ? "Appointment pending confirmation" : "By appointment only"}</strong>
             {submitted.requestAppointment
-              ? `No time is booked yet. Carlos will review your request and reach out by ${preferredLabel} to confirm pricing and an available date.`
-              : `No appointment is scheduled yet. Carlos will confirm pricing and share available dates by ${preferredLabel} when you are ready.`}
+              ? "Carlos will suggest a time. Wait for confirmation before visiting."
+              : "Ask Carlos for an available time before visiting."}
           </p>
         </div>
 
-        <section className="quote-success-summary" aria-label="Submitted details">
-          <h4>Submitted details</h4>
-          {submitted.lines.length > 0 && <QuoteBreakdown details={quoteDetails({ lines: submitted.lines })} />}
+        {submitted.lines.length > 0 && <EstimateSummary lines={submitted.lines} />}
+        <details className="quote-more">
+          <summary>Submitted details <ChevronRightIcon size={18} aria-hidden="true" /></summary>
           <ReviewList rows={rows} />
-        </section>
+        </details>
       </div>
 
       <div className="quote-footer">
@@ -126,7 +146,6 @@ function SuccessView({ submitted, headingRef, onDone, onNewRequest }) {
           <Button type="button" label="Done" emphasis="solid" showLabel size="lg" className="flex-1 rounded-full" onPress={onDone} />
           <Button type="button" label="New request" emphasis="quiet" showLabel size="lg" className="rounded-full" onPress={onNewRequest} />
         </div>
-        <p>Keep your reference number in case you follow up with Carlos.</p>
       </div>
     </div>
   );
@@ -143,10 +162,12 @@ export function QuoteDialog() {
   const status = catalogueStatus();
 
   const [sendMode, setSendMode] = React.useState(() => connected ? "online" : draft.channel);
+  const [showChannels, setShowChannels] = React.useState(!connected || status === "unavailable");
   const [processingPhotos, setProcessingPhotos] = React.useState(false);
   const [photoError, setPhotoError] = React.useState("");
 
   const [attempted, setAttempted] = React.useState(false);
+  const [editing, setEditing] = React.useState(false);
   const [copied, setCopied] = React.useState("");
   const [previewMode, setPreviewMode] = React.useState(null);
   const [submitting, setSubmitting] = React.useState(false);
@@ -158,6 +179,7 @@ export function QuoteDialog() {
   const [focusAfter, setFocusAfter] = React.useState(null);
 
   const form = React.useRef(null);
+  const extras = React.useRef(null);
   const preview = React.useRef(null);
   const errorRef = React.useRef(null);
   const successRef = React.useRef(null);
@@ -192,6 +214,8 @@ export function QuoteDialog() {
   const [source, setSource] = React.useState(request);
   if (request && request !== source) {
     setSource(request);
+    setShowChannels(!connected || status === "unavailable");
+    setEditing(false);
     setAttempted(false);
     setCopied("");
     setPreviewMode(null);
@@ -207,6 +231,9 @@ export function QuoteDialog() {
   const [clearSeen, setClearSeen] = React.useState(clearCount);
   if (clearCount !== clearSeen) {
     setClearSeen(clearCount);
+    if (connected) setSendMode("online");
+    setShowChannels(!connected || status === "unavailable");
+    setEditing(false);
     setAttempted(false);
     setCopied("");
     setPreviewMode(null);
@@ -217,9 +244,18 @@ export function QuoteDialog() {
   }
 
   React.useEffect(() => {
+    if (extras.current) extras.current.open = false;
+  }, [request, clearCount]);
+
+  React.useEffect(() => {
+    if (status === "unavailable") setShowChannels(true);
+  }, [status]);
+
+  React.useEffect(() => {
     if (!previewMode || !preview.current) return;
-    if (previewMode === "copy") preview.current.querySelector("pre")?.focus();
-    preview.current.scrollIntoView({ block: "nearest" });
+    const target = previewMode === "copy" ? preview.current.querySelector("pre") : preview.current;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
   }, [previewMode]);
 
   React.useEffect(() => {
@@ -235,7 +271,13 @@ export function QuoteDialog() {
 
   // A control that answers a question or clears the form disappears with it. Send focus on.
   React.useEffect(() => {
-    if (focusAfter) form.current?.querySelector(focusAfter.target)?.focus();
+    if (!focusAfter) return;
+    const target = form.current?.querySelector(focusAfter.target);
+    const details = target?.closest("details");
+    if (details) details.open = true;
+    target?.focus({ preventScroll: true });
+    if (target === form.current?.querySelector(".quote-start")) target.scrollTop = 0;
+    (target?.closest("[data-ui-generic-field]") ?? target)?.scrollIntoView({ block: "nearest" });
   }, [focusAfter]);
 
   React.useEffect(() => {
@@ -254,7 +296,8 @@ export function QuoteDialog() {
   if (!offer && offerPrompt) setOfferPrompt(false);
   // An empty request is about the page it was opened from, unless the customer just declined that.
   const topic = category && declined === category.id ? undefined : category;
-  const groups = category ? [category, ...catalogue.categories.filter(group => group !== category)] : catalogue.categories;
+  const firstGroup = category ?? categoryById(requested[0]?.category);
+  const groups = firstGroup ? [firstGroup, ...catalogue.categories.filter(group => group !== firstGroup)] : catalogue.categories;
   const choices = groups.flatMap(group => {
     const available = options.filter(option => option.category === group.id && !lines.some(line => line.id === option.id));
     return available.length ? [
@@ -271,14 +314,23 @@ export function QuoteDialog() {
   const fallback = isOnline
     ? prepareFallbackLinks({ lines: requested, draft, category: topic, catalogue, contact: online.contact, photoCount: photos.length })
     : null;
-  const review = isOnline
-    ? onlineReviewRows({ lines: requested, draft, category: topic, contact: online.contact, photoCount: photos.length })
+  const review = isOnline && previewMode
+    ? onlineReviewRows({ lines: requested, draft, category: topic, contact: online.contact, photoCount: photos.length, includeServices: !requested.length })
     : null;
 
   const building = isOnline ? online.building : legacy.building;
   const hasWindows = isOnline ? online.hasWindows : legacy.hasWindows;
   const errors = isOnline ? online.errors : legacy.errors;
   const copyText = isOnline ? fallback.summary : legacy.summary;
+  const byPhone = draft.preferredReply === "phone";
+  const hasServices = requested.length > 0;
+  const extraContact = isOnline ? (byPhone ? draft.email : draft.phone) : email && draft.phone;
+  const added = [
+    isOnline && photos.length > 0 && `${photos.length} ${photos.length === 1 ? "photo" : "photos"}`,
+    draft.name.trim() && "name",
+    hasServices && !building && draft.notes.trim() && "notes",
+    extraContact && (isOnline && byPhone ? "email" : "phone"),
+  ].filter(Boolean);
 
   const set = key => value => setDraft(previous => ({ ...previous, [key]: value }));
 
@@ -300,9 +352,13 @@ export function QuoteDialog() {
       return false;
     }
     setAttempted(true);
-    const field = Object.keys(errors)[0];
-    if (field) document.getElementById(`quote-${field}`)?.focus();
-    return !field;
+    // Follow visual order and reveal any optional field that needs correcting.
+    const fields = Object.keys(errors);
+    if (!fields.length) return true;
+    const first = [...form.current.querySelectorAll("input, textarea")].find(node => fields.includes(node.name));
+    setPreviewMode(null);
+    setFocusAfter({ target: `#quote-${first?.name ?? fields[0]}` });
+    return false;
   };
 
   const handlePhotoFiles = async incoming => {
@@ -335,7 +391,10 @@ export function QuoteDialog() {
       if (added.length) {
         setPhotos(current => [...current, ...added].slice(0, MAX_PHOTOS));
       }
-      if (firstError) setPhotoError(firstError);
+      if (firstError) {
+        if (extras.current) extras.current.open = true;
+        setPhotoError(firstError);
+      }
     } finally {
       if (photoWorkRef.current === mark) photoWorkRef.current = null;
       if (mountedRef.current && clearMark() === mark) setProcessingPhotos(false);
@@ -439,7 +498,7 @@ export function QuoteDialog() {
     clear();
     setSubmitted(null);
     setNotice("Estimate cleared.");
-    setFocusAfter({ target: ".request-channel" });
+    setFocusAfter({ target: ".quote-start" });
   };
 
   const acceptOffer = () => {
@@ -456,7 +515,7 @@ export function QuoteDialog() {
     if (!offer) return;
     setDeclined(offer.category.id);
     setNotice("Your estimate stays as it is.");
-    setFocusAfter({ target: ".request-channel" });
+    setFocusAfter({ target: ".quote-selection" });
   };
 
   const hasClearableInput = Boolean(
@@ -472,7 +531,13 @@ export function QuoteDialog() {
     || photos.length > 0,
   );
 
-  const dialogTitle = submitted ? "Request sent" : "My estimate";
+  const dialogTitle = submitted ? "Confirmation" : previewMode ? (isOnline ? "Review request" : "Preview message") : "My estimate";
+  const submitLabel = !isOnline ? (email ? "Open email app" : "Open text app")
+    : submitting ? "Sending request..."
+    : processingPhotos ? "Preparing photos..."
+    : status === "checking" ? "Checking prices..."
+    : submitError && !submitError.reviewPrices ? "Try again"
+    : "Send to Carlos";
   const dialogDescription = submitted
     ? "Your quote request was sent to Carlos."
     : connected
@@ -493,6 +558,7 @@ export function QuoteDialog() {
         id="quote-phone"
         name="phone"
         autoComplete="tel"
+        inputMode="tel"
         format="phone"
         kind="phone"
         required={required}
@@ -518,6 +584,7 @@ export function QuoteDialog() {
         maxLength={254}
         name="email"
         type="email"
+        inputMode="email"
         kind="email"
         autoComplete="email"
         required={required}
@@ -540,34 +607,18 @@ export function QuoteDialog() {
       toolbar
       className="quote-dialog"
       bodyClassName="quote-body"
-      contentProps={{ initialFocus: surface => (surface.querySelector(".quote-offer") || surface.querySelector(".request-channel") || surface).focus() }}
+      contentProps={{ initialFocus: surface => (surface.querySelector(".quote-offer") || surface.querySelector(".quote-start") || surface).focus() }}
     >
       {submitted ? (
         <SuccessView
           submitted={submitted}
           headingRef={successRef}
           onDone={closeQuote}
-          onNewRequest={() => setSubmitted(null)}
+          onNewRequest={() => { setSubmitted(null); setFocusAfter({ target: ".quote-start" }); }}
         />
       ) : (
         <form ref={form} aria-label="Quote request" aria-busy={submitting || undefined} noValidate onSubmit={handleSubmit}>
-          <div className="quote-fields grid gap-3 sm:gap-4">
-            <div className={connected ? "request-channel quote-channel-bar" : "request-channel"} tabIndex={-1}>
-              <strong>Contact Carlos by</strong>
-              <ButtonGroup
-                label="Contact method"
-                options={connected
-                  ? [{ value: "online", label: "Online" }, { value: "text", label: "Text" }, { value: "email", label: "Email" }]
-                  : [{ value: "text", label: "Text" }, { value: "email", label: "Email" }]}
-                value={activeMode}
-                onChange={switchMode}
-                disabled={submitting}
-                shape="round"
-                size={connected ? "md" : "lg"}
-                collapse="segments"
-              />
-            </div>
-
+          <div className="quote-fields quote-start" tabIndex={-1}>
             {isOnline && status === "checking" && (
               <p role="status" className="quote-photos-status">Checking current prices. You can keep filling out your request.</p>
             )}
@@ -590,8 +641,8 @@ export function QuoteDialog() {
                 <strong id="quote-offer-title">Add {offer.category.label.toLowerCase()} to this request?</strong>
                 <p id="quote-offer-text">
                   {offer.option
-                    ? `${offer.option.label} (${linePrice(offer.option)}) is not in your estimate yet.`
-                    : "It is not in your estimate yet. Choose a service below for a price, or ask Carlos to quote it."}
+                    ? `${offer.option.label} (${linePrice(offer.option)})`
+                    : "Carlos can price this separately. Your current total stays the same."}
                 </p>
                 <div className="quote-offer-actions">
                   <Button
@@ -622,166 +673,182 @@ export function QuoteDialog() {
               </div>
             )}
 
-            {requested.length > 0 && (
-              <section className="quote-selection" aria-label="Selected services" tabIndex={-1}>
-                <QuoteBreakdown details={quoteDetails({ lines: requested })} onRemove={submitting ? undefined : remove} />
-                <p>{building ? "Pricing depends on the film and window sizes." : "Carlos will confirm the final price with you."}</p>
-              </section>
-            )}
-
-            <div className="quote-tools">
-              <Select
-                label="Services"
-                options={choices}
-                value={null}
-                disabled={submitting}
-                onChange={id => { if (id) add([{ id }]); }}
-                searchable
-                size="md"
-                menuProps={{ className: "quote-options", onSurface: enableMenuFocus }}
-                placeholder={requested.length ? "Add or change a service" : category ? `Choose a service in ${category.label}` : "Choose a service (optional)"}
-                className="w-full justify-between"
-              />
-              {hasClearableInput && (
-                <button type="button" className="text-sm font-semibold underline" disabled={submitting} onClick={reset}>
-                  Clear all
-                </button>
-              )}
-            </div>
-
-            {!building && (
-              <Field label="Year, make and model" required error={attempted ? errors.vehicle : undefined} helperWrap maxWidth="full">
-                <Input
-                  className="w-full"
-                  id="quote-vehicle"
-                  maxLength={isOnline ? 150 : undefined}
-                  name="vehicle"
-                  required
-                  disabled={submitting}
-                  placeholder="2021 Toyota Tacoma"
-                  value={draft.vehicle}
-                  onValueChange={set("vehicle")}
-                />
-              </Field>
-            )}
-
-            {isOnline ? (
-              <>
-                <div className="quote-reply-row">
-                  <strong>Preferred reply</strong>
-                  <ButtonGroup
-                    label="Preferred reply method"
-                    options={[{ value: "phone", label: "Phone" }, { value: "email", label: "Email" }]}
-                    value={draft.preferredReply}
-                    onChange={set("preferredReply")}
-                    disabled={submitting}
-                    shape="round"
-                    size="md"
-                    collapse="segments"
-                  />
+            <div className="quote-inputs" hidden={Boolean(previewMode)}>
+              <section className="quote-selection" aria-label="Services in this request" tabIndex={-1}>
+                {hasServices ? (
+                  <>
+                    {!editing && <EstimateSummary lines={requested} />}
+                    <button type="button" className="quote-edit" disabled={submitting}
+                      aria-label={editing ? "Done editing" : "Edit services"}
+                      aria-expanded={editing} aria-controls="quote-editor" onClick={() => setEditing(!editing)}>
+                      {editing ? "Done editing" : "Edit"}
+                      <ChevronRightIcon size={16} aria-hidden="true" />
+                    </button>
+                  </>
+                ) : (
+                  <strong>{topic?.label ?? "What can we help with?"}</strong>
+                )}
+                <div id="quote-editor" hidden={hasServices && !editing}>
+                  {editing && hasServices && (
+                    <QuoteBreakdown details={quoteDetails({ lines: requested })} onRemove={submitting ? undefined : id => {
+                      remove(id);
+                      if (requested.length === 1) setEditing(false);
+                      setFocusAfter({ target: ".quote-selection" });
+                    }} />
+                  )}
+                  <div className="quote-tools">
+                    <Select
+                      label="Services"
+                      options={choices}
+                      value={null}
+                      disabled={submitting}
+                      onChange={id => {
+                        if (!id) return;
+                        add([{ id }]);
+                        setEditing(false);
+                        setFocusAfter({ target: ".quote-selection" });
+                      }}
+                      searchable
+                      size="md"
+                      menuProps={{ className: "quote-options", role: "region", "aria-label": "Choose a service", onSurface: enableMenuFocus }}
+                      placeholder={hasServices ? "Add or change a service" : "Choose a service (optional)"}
+                      className="w-full justify-between"
+                    />
+                    {hasClearableInput && (
+                      <button type="button" className="quote-clear" disabled={submitting} onClick={reset}>
+                        Clear all
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <Field label="Your name (optional)" error={attempted ? errors.name : undefined} helperWrap maxWidth="full">
+              </section>
+
+              {!building && (
+                <Field label="Year, make and model" required error={attempted ? errors.vehicle : undefined} helperWrap maxWidth="full">
                   <Input
                     className="w-full"
-                    id="quote-name"
-                    maxLength={100}
-                    name="name"
-                    autoComplete="name"
+                    id="quote-vehicle"
+                    maxLength={isOnline ? 150 : undefined}
+                    name="vehicle"
+                    required
                     disabled={submitting}
-                    value={draft.name}
-                    onValueChange={set("name")}
+                    placeholder="e.g. 2022 Honda Accord"
+                    value={draft.vehicle}
+                    onValueChange={set("vehicle")}
                   />
                 </Field>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {draft.preferredReply === "phone" ? (
-                    <>
-                      {phoneField(true)}
-                      {emailField(false)}
-                    </>
-                  ) : (
-                    <>
-                      {emailField(true)}
-                      {phoneField(false)}
-                    </>
-                  )}
-                </div>
-              </>
-            ) : (
-              <div className={email ? "grid gap-3 sm:grid-cols-2" : ""}>
-                <Field label="Your name (optional)" maxWidth="full">
-                  <Input className="w-full" id="quote-name" name="name" autoComplete="name" value={draft.name} onValueChange={set("name")} />
-                </Field>
-                {email && (
-                  <Field label="Callback number (optional)" error={attempted ? errors.phone : undefined} helperWrap maxWidth="full">
-                    <Input className="w-full" id="quote-phone" name="phone" autoComplete="tel" format="phone" kind="phone" value={draft.phone} onValueChange={set("phone")} />
-                  </Field>
-                )}
-              </div>
-            )}
+              )}
 
-            {!building && (
-              <NotesField
-                label={hasWindows ? "Vehicle details (optional)" : "Project details (optional)"}
-                name="notes"
-                error={isOnline && attempted ? errors.notes : undefined}
-                maxLength={isOnline ? notesLimit(requested) : undefined}
-                value={draft.notes}
-                disabled={submitting}
-                onChange={set("notes")}
-                placeholder="A color, a repair or a date you have in mind"
-              />
-            )}
-            {hasWindows && (
-              <NotesField
-                label="Window details (optional)"
-                name="windowNotes"
-                error={isOnline && attempted ? errors.windowNotes : undefined}
-                maxLength={isOnline ? 1000 : undefined}
-                value={draft.windowNotes}
-                disabled={submitting}
-                onChange={set("windowNotes")}
-                placeholder="Home or business, window count and rough sizes"
-              />
-            )}
-
-            {isOnline && (
-              <div className="quote-photos">
-                <FilePicker
-                  variant="drop"
-                  label="Photos (optional)"
-                  accept="image/*"
-                  multiple
-                  camera
-                  maxFiles={MAX_PHOTOS}
-                  maxSize={MAX_INPUT_PHOTO_BYTES}
-                  files={photos}
-                  onFiles={handlePhotoFiles}
-                  onReject={() => setPhotoError("")}
-                  disabled={submitting || processingPhotos || photos.length >= MAX_PHOTOS}
-                  placeholder={photos.length >= MAX_PHOTOS ? "3 attached" : "Add photos"}
-                  helper={photos.length >= MAX_PHOTOS
-                    ? "Remove a photo below to add another."
-                    : "Up to 3 photos, 20 MB each. Resized on your device."}
-                  helperWrap
-                  error={photoError || undefined}
-                  maxWidth="full"
-                />
-                {processingPhotos && (
-                  <p className="quote-photos-status" role="status" aria-live="polite">
-                    Preparing photos...
-                  </p>
-                )}
-                <FileList
-                  files={photos}
-                  onRemove={removePhoto}
-                  label="Attached photos"
+              {hasWindows && (
+                <NotesField
+                  label="Window details (optional)"
+                  name="windowNotes"
+                  error={isOnline && attempted ? errors.windowNotes : undefined}
+                  maxLength={isOnline ? 1000 : undefined}
+                  value={draft.windowNotes}
                   disabled={submitting}
+                  onChange={set("windowNotes")}
+                  placeholder="Home or business, window count and rough sizes"
                 />
-              </div>
-            )}
+              )}
+              {!hasServices && (
+                <NotesField
+                  label="What would you like done? (optional)"
+                  name="notes"
+                  error={isOnline && attempted ? errors.notes : undefined}
+                  maxLength={isOnline ? notesLimit(requested) : undefined}
+                  value={draft.notes}
+                  disabled={submitting}
+                  onChange={set("notes")}
+                  placeholder="Describe the project or ask a question"
+                />
+              )}
 
-            <div className="quote-message" ref={preview}>
-              <div className="flex flex-wrap items-center justify-between gap-x-2">
+              {isOnline && (
+                <div className="quote-contact">
+                  <div className="quote-reply-row">
+                    <strong>Reply by</strong>
+                    <ButtonGroup
+                      label="Preferred reply method"
+                      options={[{ value: "phone", label: "Phone" }, { value: "email", label: "Email" }]}
+                      value={draft.preferredReply}
+                      onChange={value => { setAttempted(false); set("preferredReply")(value); }}
+                      disabled={submitting}
+                      shape="round"
+                      size="md"
+                      collapse="segments"
+                    />
+                  </div>
+                  {byPhone ? phoneField(true) : emailField(true)}
+                </div>
+              )}
+
+              <details ref={extras} className="quote-more">
+                <summary>
+                  <span>
+                    {isOnline ? (hasServices && !building ? "Photos, notes & name" : "Photos & contact details") : "More details"}
+                    {" "}<span className="quote-optional">(optional)</span>
+                    {added.length > 0 && <small>Includes {added.join(", ")}</small>}
+                  </span>
+                  <ChevronRightIcon size={18} aria-hidden="true" />
+                </summary>
+                <div className="quote-extras">
+                  {isOnline && (
+                    <div className="quote-photos">
+                      <FilePicker
+                        variant="drop"
+                        label="Photos (optional)"
+                        accept="image/*"
+                        multiple
+                        camera
+                        maxFiles={MAX_PHOTOS}
+                        maxSize={MAX_INPUT_PHOTO_BYTES}
+                        files={photos}
+                        onFiles={handlePhotoFiles}
+                        onReject={() => setPhotoError("")}
+                        disabled={submitting || processingPhotos || photos.length >= MAX_PHOTOS}
+                        placeholder={photos.length >= MAX_PHOTOS ? "3 attached" : "Add photos"}
+                        helper={photos.length >= MAX_PHOTOS
+                          ? "Remove a photo below to add another."
+                          : "Up to 3 photos, 20 MB each. Resized on your device."}
+                        helperWrap
+                        error={photoError || undefined}
+                        maxWidth="full"
+                      />
+                      {processingPhotos && (
+                        <p className="quote-photos-status" role="status" aria-live="polite">
+                          Preparing photos...
+                        </p>
+                      )}
+                      <FileList
+                        files={photos}
+                        onRemove={removePhoto}
+                        label="Attached photos"
+                        disabled={submitting}
+                      />
+                    </div>
+                  )}
+                  {hasServices && !building && (
+                    <NotesField
+                      label={hasWindows ? "Vehicle details (optional)" : "Project details (optional)"}
+                      name="notes"
+                      error={isOnline && attempted ? errors.notes : undefined}
+                      maxLength={isOnline ? notesLimit(requested) : undefined}
+                      value={draft.notes}
+                      disabled={submitting}
+                      onChange={set("notes")}
+                      placeholder="A color, a repair or a date you have in mind"
+                    />
+                  )}
+                  <Field label="Your name (optional)" error={attempted ? errors.name : undefined} helperWrap maxWidth="full">
+                    <Input className="w-full" id="quote-name" name="name" autoComplete="name" maxLength={100}
+                      disabled={submitting} value={draft.name} onValueChange={set("name")} />
+                  </Field>
+                  {isOnline ? (byPhone ? emailField(false) : phoneField(false)) : email && phoneField(false)}
+                </div>
+              </details>
+
+              <div className="quote-appointment">
                 <Checkbox
                   className="-ms-2 w-fit"
                   label="Request an appointment"
@@ -789,50 +856,70 @@ export function QuoteDialog() {
                   checked={draft.requestAppointment}
                   onCheckedChange={set("requestAppointment")}
                 />
-                <button
-                  type="button"
-                  className="quote-preview-toggle"
-                  aria-label={isOnline ? "Review request details" : "Preview message"}
-                  aria-controls="quote-message"
-                  aria-expanded={Boolean(previewMode)}
-                  onClick={() => setPreviewMode(previewMode ? null : "preview")}
-                >
-                  {isOnline ? "Review" : "Preview"} <ChevronRightIcon size={16} aria-hidden="true" />
-                </button>
+                {draft.requestAppointment && <p>Carlos will confirm a date with you before you visit.</p>}
               </div>
-              {isOnline && (
-                <p className="quote-policy-note">By appointment only. Carlos confirms final pricing and dates.</p>
-              )}
-              <div hidden={!previewMode} id="quote-message">
-                {isOnline && previewMode !== "copy" ? (
-                  <div className="quote-review">
-                    <ReviewList rows={review.rows} />
-                  </div>
-                ) : (
-                  <>
-                    <pre className="quote-preview rounded-chip bg-surface-2 p-4 font-sans text-sm leading-relaxed" tabIndex={-1}>
-                      {copyText}
-                    </pre>
-                    {previewMode === "copy" && <p role="status" className="mt-2 text-sm">Select the message above to copy it manually.</p>}
-                  </>
-                )}
-              </div>
+
+              <details className="quote-channel" open={showChannels} onToggle={event => setShowChannels(event.currentTarget.open)}>
+                <summary>
+                  {isOnline ? "Text or email Carlos instead" : email ? "Sending with my email app" : "Sending with my text app"}
+                  <ChevronRightIcon size={16} aria-hidden="true" />
+                </summary>
+                <div className="quote-channel-bar">
+                  <ButtonGroup
+                    label="Contact method"
+                    options={connected
+                      ? [{ value: "online", label: "Online" }, { value: "text", label: "Text" }, { value: "email", label: "Email" }]
+                      : [{ value: "text", label: "Text" }, { value: "email", label: "Email" }]}
+                    value={activeMode}
+                    onChange={switchMode}
+                    disabled={submitting}
+                    shape="round"
+                    size="md"
+                    collapse="segments"
+                  />
+                </div>
+              </details>
             </div>
+
+            <div hidden={!previewMode} ref={preview} id="quote-message" className="quote-review" tabIndex={-1}
+              role="region" aria-label={isOnline ? "Review request details" : "Preview message"}>
+              <div className="quote-review-head">
+                <strong>{isOnline ? "To Carlos" : email ? "Email to Carlos" : "Text to Carlos"}</strong>
+                <Button
+                  type="button"
+                  label={copied === copyText ? "Copied" : "Copy"}
+                  emphasis="quiet"
+                  showLabel
+                  size="sm"
+                  icon={copied === copyText ? CheckIcon : CopyIcon}
+                  disabled={submitting}
+                  className="rounded-full"
+                  onPress={() => void copySummary()}
+                />
+              </div>
+              {previewMode && (isOnline && previewMode !== "copy" ? (
+                <>
+                  {hasServices && <EstimateSummary lines={requested} />}
+                  <ReviewList rows={review.rows} />
+                </>
+              ) : (
+                <>
+                  <pre className="quote-preview" tabIndex={-1}>{copyText}</pre>
+                  {previewMode === "copy" && <p role="status">Select the message above to copy it manually.</p>}
+                </>
+              ))}
+            </div>
+
+            {isOnline ? (
+              <p className="quote-policy-note">Carlos can view your contact details, notes and photos in VenPro for 30 days.</p>
+            ) : (
+              <p className="quote-policy-note">To Carlos at {email ? BUSINESS.email : BUSINESS.phone}. Attach photos and send in your app.</p>
+            )}
 
             {isOnline && submitError && !submitError.reviewPrices && status === "ready" && (
               <div className="quote-alert" role="alert" ref={errorRef} tabIndex={-1}>
                 <p className="quote-alert-message">{submitError.message}</p>
                 <div className="quote-alert-actions">
-                  <Button
-                    type="button"
-                    label="Try again"
-                    emphasis="outline"
-                    showLabel
-                    size="sm"
-                    disabled={submitting || processingPhotos}
-                    className="rounded-full"
-                    onPress={() => void submitOnline()}
-                  />
                   <Button
                     type="button"
                     label="Open text app"
@@ -872,64 +959,38 @@ export function QuoteDialog() {
           </div>
 
           <div className="quote-footer">
-            {isOnline ? (
-              <>
-                <p className="quote-attached">
-                  {draft.requestAppointment ? "Appointment requested" : "Quote only"}
-                  {" · "}{draft.preferredReply === "email" ? "Email reply" : "Phone reply"}
-                  {photos.length > 0 && ` · ${photos.length} ${photos.length === 1 ? "photo" : "photos"} attached`}
-                </p>
-                <div className="quote-actions">
-                  <Button
-                    type="submit"
-                    label={submitting ? "Sending request..." : processingPhotos ? "Preparing photos..." : status === "checking" ? "Checking prices..." : "Send request"}
-                    emphasis="solid"
-                    showLabel
-                    size="lg"
-                    icon={ArrowRightIcon}
-                    disabled={submitting || processingPhotos || status !== "ready"}
-                    className="rounded-full"
-                  />
-                  <Button
-                    type="button"
-                    label={copied === copyText ? "Copied" : "Copy"}
-                    emphasis="quiet"
-                    showLabel
-                    size="lg"
-                    icon={copied === copyText ? CheckIcon : CopyIcon}
-                    disabled={submitting}
-                    className="rounded-full"
-                    onPress={() => void copySummary()}
-                  />
-                </div>
-                <p>Carlos uses VenPro to review requests. Contact details, notes and photos are available for 30 days.</p>
-              </>
-            ) : (
-              <>
-                <div className="quote-actions">
-                  <Button
-                    type="submit"
-                    label={email ? "Open email app" : "Open text app"}
-                    emphasis="solid"
-                    showLabel
-                    size="lg"
-                    icon={email ? MailIcon : MessageIcon}
-                    className="rounded-full"
-                  />
-                  <Button
-                    type="button"
-                    label={copied === copyText ? "Copied" : "Copy"}
-                    emphasis="quiet"
-                    showLabel
-                    size="lg"
-                    icon={copied === copyText ? CheckIcon : CopyIcon}
-                    className="rounded-full"
-                    onPress={() => void copySummary()}
-                  />
-                </div>
-                <p>To Carlos at <span>{email ? BUSINESS.email : BUSINESS.phone}</span>. Attach photos and send in your app.</p>
-              </>
+            {isOnline && (
+              <p className="quote-attached">
+                {draft.requestAppointment ? "Appointment requested" : "Quote only"}
+                {" · "}{byPhone ? "Phone reply" : "Email reply"}
+                {photos.length > 0 && ` · ${photos.length} ${photos.length === 1 ? "photo" : "photos"} attached`}
+              </p>
             )}
+            <div className="quote-actions">
+              <Button
+                type="submit"
+                label={submitLabel}
+                emphasis="solid"
+                showLabel
+                size="lg"
+                icon={isOnline ? undefined : email ? MailIcon : MessageIcon}
+                disabled={submitting || (isOnline && (processingPhotos || status !== "ready"))}
+                className="rounded-full"
+              />
+              <button
+                type="button"
+                className="quote-preview-toggle"
+                aria-controls="quote-message"
+                aria-expanded={Boolean(previewMode)}
+                disabled={submitting || (isOnline && processingPhotos)}
+                onClick={() => {
+                  if (previewMode) setFocusAfter({ target: ".quote-start" });
+                  setPreviewMode(previewMode ? null : "preview");
+                }}
+              >
+                {previewMode ? "Edit" : isOnline ? "Review" : "Preview"} <ChevronRightIcon size={16} aria-hidden="true" />
+              </button>
+            </div>
             <span role="status" className="sr-only">
               {submitting ? "Sending quote request" : copied === copyText ? "Message copied" : notice}
             </span>

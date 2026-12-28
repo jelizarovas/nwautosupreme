@@ -188,8 +188,8 @@ test("the bottom Get a quote opens the offer instead of adding the page's servic
   // Sending, copying and the text or email apps all wait for an answer, and the form says why.
   assert.match(dialog, /const validate = \(\) => \{\s*if \(offer\) \{\s*setOfferPrompt\(true\);\s*setNotice\(OFFER_PROMPT\);\s*form\.current\?\.querySelector\("\.quote-offer"\)\?\.focus\(\);\s*return false;/);
   assert.match(dialog, /\{offerPrompt && <p className="quote-offer-prompt">\{OFFER_PROMPT\}<\/p>\}/);
-  // The offer comes after the contact bar in the form, so it has to be looked for first.
-  assert.match(dialog, /initialFocus: surface => \(surface\.querySelector\("\.quote-offer"\) \|\| surface\.querySelector\("\.request-channel"\) \|\| surface\)\.focus\(\)/);
+  // Start on the offer when present, otherwise at the top without opening the keyboard.
+  assert.match(dialog, /initialFocus: surface => \(surface\.querySelector\("\.quote-offer"\) \|\| surface\.querySelector\("\.quote-start"\) \|\| surface\)\.focus\(\)/);
 });
 
 test("asking about a category keeps the estimate and gives way to a chosen service", () => {

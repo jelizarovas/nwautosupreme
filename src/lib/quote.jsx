@@ -86,7 +86,9 @@ export function useServiceRequest(category) {
   const { lines, inquiryLines, draft, openQuote, estimate } = useQuote();
   const picks = category?.items.length === 1 ? category.items : [];
   const proposed = picks.length ? estimate.merge(lines, picks) : lines;
-  const message = photoMessage({ lines: [...proposed, ...inquiryLines], vehicle: draft.vehicle, category }, catalogue);
+  const message = photoMessage({
+    lines: [...proposed, ...inquiryLines], vehicle: draft.vehicle, windowNotes: draft.windowNotes, category,
+  }, catalogue);
   const started = lines.length > 0 || inquiryLines.length > 0;
   const open = preselect => openQuote({ category: category?.id, picks: preselect && picks.length ? picks : undefined });
   return {

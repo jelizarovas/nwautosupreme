@@ -1,6 +1,62 @@
 import { money, resolveService } from "./catalogue-format.js";
 import { mailWith, smsWith } from "./contact.js";
 
+const INVISIBLE_FORMAT_RE = /[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+const UNICODE_DASH_RE = /[\u2010-\u2013\u2212]/g;
+const PHONE_EXT_RE = / *(?:ext\.?|x) *\d{1,6}$/i;
+const PHONE_MAIN_RE = /^\+?[\d(). -]+$/;
+
+export function cleanPhone(value) {
+  return String(value ?? "")
+    .replace(INVISIBLE_FORMAT_RE, "")
+    .replace(UNICODE_DASH_RE, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function phoneDigits(value) {
+  return String(value ?? "").replace(/\D/g, "");
+}
+
+export function isValidPhone(value) {
+  const phone = cleanPhone(value);
+  const main = phone.replace(PHONE_EXT_RE, "");
+  const digits = phoneDigits(main);
+  return phone.length <= 40 && PHONE_MAIN_RE.test(main) && digits.length >= 10 && digits.length <= 15;
+}
+
+export function phoneError(value, { required = false } = {}) {
+  const phone = cleanPhone(value);
+  if (!phone) {
+    return required ? "Add a 10-digit phone number so Carlos can call or text you." : undefined;
+  }
+  if (isValidPhone(phone)) return undefined;
+  const main = phone.replace(PHONE_EXT_RE, "");
+  const digits = phoneDigits(main);
+  if (phone.length > 40 || digits.length > 15) {
+    return required
+      ? "That number is too long. Enter a 10-digit phone number."
+      : "That number is too long. Enter a 10-digit number or leave it blank.";
+  }
+  if (!PHONE_MAIN_RE.test(main)) {
+    return required
+      ? "Use digits only for your 10-digit phone number."
+      : "Use digits only for a 10-digit number, or leave it blank.";
+  }
+  return required
+    ? "Add a 10-digit phone number, including the area code."
+    : "Add a 10-digit number with area code, or leave it blank.";
+}
+
+export function requestTopic({ building, vehicle, category, lines = [] }) {
+  if (building) return "Window film for a home or business";
+  if (vehicle) return vehicle;
+  if (category?.label) return category.label;
+  if (lines.length === 1 && lines[0]?.label) return lines[0].label;
+  if (lines.length > 1) return `${lines.length} services`;
+  return "Custom request";
+}
+
 const choices = {
   "item-01": "Seat covers",
   "item-02": "Seat covers",
@@ -202,26 +258,32 @@ function requestMessage(form, catalogue) {
 
 export function prepareRequest(draft, lines, category, catalogue) {
   const building = isBuildingFilmOnly(lines);
-  const vehicle = building ? "" : draft.vehicle.trim();
-  const email = draft.channel === "email";
-  const phone = email ? draft.phone.trim() : "";
+  const hasWindows = lines.some(isBuildingFilm);
+  const vehicle = building ? "" : String(draft?.vehicle ?? "").trim();
+  const email = draft?.channel === "email";
+  const phone = email ? cleanPhone(draft?.phone) : "";
   const errors = {};
-  if (!building && !vehicle) errors.vehicle = "Add the year, make and model";
-  if (phone && phone.replace(/\D/g, "").length < 10) errors.phone = "Add a 10-digit number or leave it blank";
+  if (!building && !vehicle) {
+    errors.vehicle = hasWindows
+      ? "Add your vehicle's year, make and model for the car work."
+      : "Add your vehicle's year, make and model.";
+  }
+  const phoneIssue = phoneError(phone, { required: false });
+  if (phoneIssue) errors.phone = phoneIssue;
 
   const service = lines.length ? "" : category?.label;
   const summary = requestMessage({ ...draft, lines, service, vehicle, phone }, catalogue);
-  const subject = building ? "Window film for a home or business" : vehicle;
+  const subject = requestTopic({ building, vehicle, category, lines });
   return {
-    building, hasWindows: lines.some(isBuildingFilm), errors, summary,
-    href: email ? mailWith(`${draft.requestAppointment ? "Appointment" : "Quote"} request: ${subject}`, summary) : smsWith(summary),
+    building, hasWindows, errors, summary,
+    href: email ? mailWith(`${draft?.requestAppointment ? "Appointment" : "Quote"} request: ${subject}`, summary) : smsWith(summary),
   };
 }
 
 // A photo from a service page is about that service. Keep the full estimate intact.
-export function photoMessage({ lines, vehicle, category }, catalogue) {
+export function photoMessage({ lines, vehicle, windowNotes, category }, catalogue) {
   const relevant = category ? lines.filter(line => line.category === category.id) : lines;
-  if (relevant.length) return requestMessage({ lines: relevant, vehicle }, catalogue);
+  if (relevant.length) return requestMessage({ lines: relevant, vehicle, windowNotes }, catalogue);
   const topic = category ? ` for ${category.label.toLowerCase()}` : "";
   return `Hi Carlos, I'd like a quote${topic}.${vehicle?.trim() ? ` I drive a ${vehicle.trim()}.` : ""}`;
 }

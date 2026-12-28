@@ -82,8 +82,12 @@ test("a service photo includes only that page's work and never changes the full 
   assert.doesNotMatch(message(tint), /heated seats/);
   assert.match(message(), /Estimated total: \$1,327/);
   assert.equal(total(combined), 1327);
-  const property = photoMessage({ lines: estimate.merge([], picks("item-15")), vehicle, category: tint }, catalogue);
+  const windowNotes = "Three office windows";
+  const property = photoMessage({ lines: estimate.merge([], picks("item-15")), vehicle, category: tint, windowNotes }, catalogue);
+  assert.match(property, /Three office windows/);
   assert.doesNotMatch(property, /Vehicle:|4Runner/);
+  const mixed = estimate.merge(combined, picks("item-15"));
+  assert.doesNotMatch(photoMessage({ lines: mixed, vehicle, category: seats, windowNotes }, catalogue), /Three office windows/);
 });
 
 test("standalone appointment links ask Carlos to schedule a date", () => {

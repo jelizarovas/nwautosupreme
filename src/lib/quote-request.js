@@ -1,36 +1,70 @@
-import { isBuildingFilmOnly, linePrice, notesLimit, quoteDetails, quoteSummary } from "./quote-details.js";
+import {
+  cleanPhone,
+  isBuildingFilmOnly,
+  isValidPhone,
+  linePrice,
+  notesLimit,
+  phoneDigits,
+  phoneError,
+  quoteDetails,
+  quoteSummary,
+  requestTopic,
+} from "./quote-details.js";
 import { mailWith, smsWith } from "./contact.js";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@.]+\.[^\s@]{2,}$/;
+const INVISIBLE_FORMAT_RE = /[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+const CONTROL_CHAR_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+const ANY_CONTROL_RE = /[\u0000-\u001f\u007f]/;
+const DOMAIN_LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+const TLD_RE = /^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
+const INTERNAL_ERROR_RE = /\b(?:TypeError|ReferenceError|SyntaxError|RangeError|DOMException|Failed to fetch|NetworkError|Unexpected token|AbortError)\b/i;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_ERROR_LENGTH = 240;
 
 export const DEFAULT_SUBMIT_ERROR =
   "Could not send your request right now. Please try again, or use text or email below.";
 
-export function phoneDigits(value) {
-  return String(value ?? "").replace(/\D/g, "");
-}
+export { isValidPhone, phoneDigits };
 
-export function isValidPhone(value) {
-  const phone = String(value ?? "").trim().replace(/\s/g, " ");
-  const main = phone.replace(/ *(?:ext\.?|x) *\d{1,6}$/i, "");
-  const digits = phoneDigits(main);
-  return phone.length <= 40 && /^[+\d(). -]+$/.test(main) && digits.length >= 10 && digits.length <= 15;
+function cleanEmail(value) {
+  return String(value ?? "").replace(INVISIBLE_FORMAT_RE, "").trim();
 }
 
 export function isValidEmail(value) {
-  const text = String(value ?? "").trim();
-  if (!text || text.length > MAX_EMAIL_LENGTH) return false;
-  if (text.includes("..")) return false;
-  return EMAIL_RE.test(text);
+  const text = cleanEmail(value);
+  if (!text || text.length > MAX_EMAIL_LENGTH || ANY_CONTROL_RE.test(text) || /\s/.test(text)) return false;
+  const at = text.indexOf("@");
+  if (at <= 0 || at !== text.lastIndexOf("@")) return false;
+  const local = text.slice(0, at);
+  const domain = text.slice(at + 1);
+  if (local.length > 64 || local.startsWith(".") || local.endsWith(".") || local.includes("..")) return false;
+  const labels = domain.split(".");
+  if (labels.length < 2) return false;
+  if (!labels.every(label => DOMAIN_LABEL_RE.test(label))) return false;
+  return TLD_RE.test(labels[labels.length - 1]);
+}
+
+function emailError(value, { required = false } = {}) {
+  const email = cleanEmail(value);
+  if (!email) {
+    return required ? "Add an email address so Carlos can reply." : undefined;
+  }
+  if (isValidEmail(email)) return undefined;
+  if (/\s/.test(email)) {
+    return required
+      ? "Remove spaces to enter a valid email address (like name@example.com)."
+      : "Remove spaces for a valid email address, or leave it blank.";
+  }
+  return required
+    ? "Add a valid email address, like name@example.com."
+    : "Add a valid email address (like name@example.com), or leave it blank.";
 }
 
 export function normalizeContact({ name = "", phone = "", email = "", preferred = "phone" } = {}) {
   return {
     name: String(name ?? "").trim(),
-    phone: String(phone ?? "").trim().replace(/\s/g, " "),
-    email: String(email ?? "").trim(),
+    phone: cleanPhone(phone),
+    email: cleanEmail(email),
     preferred: preferred === "email" ? "email" : "phone",
   };
 }
@@ -49,33 +83,36 @@ export function validateOnlineRequest({ draft = {}, lines = [], contact: rawCont
   const building = isBuildingFilmOnly(lines);
   const hasWindows = lines.some(line => line.item === "item-15");
   const vehicle = building ? "" : String(draft.vehicle ?? "").trim();
+  const notes = building ? "" : String(draft.notes ?? "").trim();
+  const windowNotes = hasWindows ? String(draft.windowNotes ?? "").trim() : "";
   const contact = requestContact(draft, rawContact);
 
   const errors = {};
-  if (!building && !vehicle) errors.vehicle = "Add the year, make and model";
+  if (!building && !vehicle) {
+    errors.vehicle = hasWindows
+      ? "Add your vehicle's year, make and model for the car work."
+      : "Add your vehicle's year, make and model.";
+  }
   for (const [field, value, limit] of [
-    ["vehicle", vehicle, 150], ["name", contact.name, 100],
-    ["notes", building ? "" : draft.notes, notesLimit(lines)],
-    ["windowNotes", hasWindows ? draft.windowNotes : "", 1000],
+    ["vehicle", vehicle, 150],
+    ["name", contact.name, 100],
+    ["notes", notes, notesLimit(lines)],
+    ["windowNotes", windowNotes, 1000],
   ]) {
-    if (value?.length > limit) errors[field] = `Use up to ${limit} characters.`;
-    if (value && /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)) {
+    if (value.length > limit) errors[field] = `Use up to ${limit} characters.`;
+    if (value && CONTROL_CHAR_RE.test(value)) {
       errors[field] = "Remove unsupported characters.";
     }
   }
 
+  const phoneIssue = phoneError(contact.phone, { required: contact.preferred === "phone" });
+  const emailIssue = emailError(contact.email, { required: contact.preferred === "email" });
   if (contact.preferred === "phone") {
-    if (!contact.phone) errors.phone = "Add a 10-digit phone number";
-    else if (!isValidPhone(contact.phone)) errors.phone = "Add a valid 10-digit phone number";
-    if (contact.email && !isValidEmail(contact.email)) {
-      errors.email = "Add a valid email address or leave it blank";
-    }
+    if (phoneIssue) errors.phone = phoneIssue;
+    if (emailIssue) errors.email = emailIssue;
   } else {
-    if (!contact.email) errors.email = "Add an email address";
-    else if (!isValidEmail(contact.email)) errors.email = "Add a valid email address";
-    if (contact.phone && !isValidPhone(contact.phone)) {
-      errors.phone = "Add a 10-digit number or leave it blank";
-    }
+    if (emailIssue) errors.email = emailIssue;
+    if (phoneIssue) errors.phone = phoneIssue;
   }
 
   return { building, hasWindows, vehicle, contact, errors };
@@ -159,7 +196,7 @@ export function prepareFallbackLinks({ lines = [], draft = {}, category, catalog
   const building = isBuildingFilmOnly(lines);
   const vehicle = building ? "" : String(draft.vehicle ?? "").trim();
   const summary = formatOnlineMessage({ lines, draft, category, catalogue, contact, photoCount });
-  const topic = building ? "Window film for a home or business" : vehicle || category?.label || "Custom request";
+  const topic = requestTopic({ building, vehicle, category, lines });
   const subject = `${draft.requestAppointment ? "Appointment" : "Quote"} request: ${topic}`;
   return {
     summary,
@@ -185,6 +222,23 @@ export function onlineReviewRows({
   const details = quoteDetails({ lines });
 
   const rows = [
+    includeServices && !lines.length && { label: "Service", value: category?.label || "Not sure yet" },
+    includeServices && lines.length > 0 && {
+      label: lines.length === 1 ? "Service" : "Services",
+      value: lines.map(line => `${line.label}: ${linePrice(line)}`).join("\n"),
+    },
+    includeServices && lines.length > 0 && details.total != null && {
+      label: details.totalLabel,
+      value: linePrice({ price: details.total, from: details.from }),
+    },
+    !building && { label: "Vehicle", value: vehicle || "Not entered yet" },
+    notes && { label: hasWindows ? "Vehicle details" : "Project details", value: notes },
+    windowNotes && { label: "Window details", value: windowNotes },
+    photoCount > 0 && { label: "Photos", value: `${photoCount} ${photoCount === 1 ? "photo" : "photos"} attached` },
+    {
+      label: "Appointment",
+      value: draft.requestAppointment ? "Requested (pending Carlos's confirmation)" : "Quote only (by appointment)",
+    },
     { label: "Preferred reply", value: contact.preferred === "email" ? "Email" : "Phone" },
     contact.name && { label: "Name", value: contact.name },
     (contact.phone || contact.preferred === "phone") && {
@@ -195,30 +249,15 @@ export function onlineReviewRows({
       label: "Email",
       value: contact.email || "Not entered yet",
     },
-    !building && { label: "Vehicle", value: vehicle || "Not entered yet" },
-    includeServices && !lines.length && { label: "Service", value: category?.label || "Not sure yet" },
-    includeServices && lines.length > 0 && {
-      label: lines.length === 1 ? "Service" : "Services",
-      value: lines.map(line => `${line.label}: ${linePrice(line)}`).join("\n"),
-    },
-    includeServices && lines.length > 0 && details.total != null && {
-      label: details.totalLabel,
-      value: linePrice({ price: details.total, from: details.from }),
-    },
-    notes && { label: hasWindows ? "Vehicle details" : "Project details", value: notes },
-    windowNotes && { label: "Window details", value: windowNotes },
-    {
-      label: "Appointment",
-      value: draft.requestAppointment ? "Requested (pending Carlos's confirmation)" : "Quote only (by appointment)",
-    },
-    photoCount > 0 && { label: "Photos", value: `${photoCount} ${photoCount === 1 ? "photo" : "photos"} attached` },
   ].filter(Boolean);
 
   return { rows, building, hasWindows, contact };
 }
 
 export function safeErrorMessage(error) {
-  const raw = typeof error?.message === "string" ? error.message.replace(/\s+/g, " ").trim() : "";
-  if (!raw) return DEFAULT_SUBMIT_ERROR;
+  const raw = typeof error?.message === "string"
+    ? error.message.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim()
+    : "";
+  if (!raw || INTERNAL_ERROR_RE.test(raw)) return DEFAULT_SUBMIT_ERROR;
   return raw.length > MAX_ERROR_LENGTH ? `${raw.slice(0, MAX_ERROR_LENGTH - 3).trimEnd()}...` : raw;
 }

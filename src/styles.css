@@ -1848,16 +1848,6 @@ label[for] {
 }
 .remove-line:hover { text-decoration: underline; }
 .remove-line svg { display: none; }
-.request-channel { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
-.request-channel strong { font-size: .9375rem; }
-.quote-dialog :is([data-input-group], [data-sel-size], input[data-ui-input]:not([data-input-group] input)) {
-  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .32);
-}
-.quote-dialog :is([data-input-group], [data-sel-size], input[data-ui-input]):focus-within {
-  outline: 2px solid var(--ui-accent-ink);
-}
-.light .quote-dialog { --destructive: 0 72% 42%; }
-.dark .quote-dialog { --destructive: 4 100% 76%; }
 @media (width < 34rem) {
   .quote-breakdown dd:has(.remove-line) { display: flex; align-items: center; margin-inline-end: -.75rem; }
   .remove-line { width: 44px; justify-content: center; margin-inline-start: 0; }
@@ -1878,58 +1868,6 @@ label[for] {
 .quote-breakdown dl + strong { margin-top: 1rem; }
 .quote-total { flex-wrap: wrap; padding-top: 0.6rem; border-top: 1px solid; font-weight: 700; }
 .quote-total dd { margin-left: auto; font-size: 1.125rem; }
-.quote-dialog {
-  --ov-width: 40rem;
-  --ov-radius: 1.25rem;
-  --ov-pad: clamp(0.875rem, 4vw, 1.5rem);
-  --tf-msg-min: 0px;
-}
-.quote-dialog .quote-body, .quote-dialog form {
-  display: flex; flex-direction: column; min-height: 0;
-}
-.quote-dialog .quote-body { padding: 0; overflow: hidden; }
-.quote-fields {
-  padding: var(--ov-pad) var(--ov-pad) .5rem;
-  min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  scroll-padding-block: 1rem;
-}
-.quote-fields > * { min-width: 0; }
-.quote-tools { display: flex; align-items: center; gap: 1rem; }
-.quote-tools > :first-child { min-width: 0; flex: 1; }
-.quote-tools > :last-child:not(:first-child) { flex: none; }
-.quote-dialog input[data-ui-input] { max-inline-size: none; }
-.quote-dialog :is(input, textarea), .quote-options input { font-size: max(1rem, 1em); }
-.quote-dialog :is(input, button, a), .quote-options :is([data-dd-item], [data-input-group]) {
-  min-height: 44px;
-  min-width: 44px;
-}
-.quote-dialog [data-sel-size] { white-space: normal; height: auto; text-align: left; }
-.quote-options [data-dd-item] { height: auto; padding-block: 0.625rem; }
-.quote-options [data-dd-label] > span { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
-.quote-selection { padding: 0.875rem; background: var(--ui-surface-2); border-radius: var(--radius-chip); }
-.quote-selection p { margin-top: 0.625rem; color: var(--ui-ink-soft); font-size: 0.8125rem; }
-.quote-preview-toggle {
-  display: flex; align-items: center; gap: .5rem; width: fit-content; min-height: 44px;
-  color: var(--ui-accent-ink); font-weight: 600; font-size: .875rem; cursor: pointer;
-}
-.quote-preview-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
-.quote-preview { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: .5rem; }
-.quote-footer {
-  flex: none; padding: 1rem var(--ov-pad); border-top: 1px solid hsl(var(--border));
-}
-.quote-footer p { margin-top: .55rem; font-size: .8125rem; color: var(--ui-ink-soft); text-wrap: balance; }
-.quote-footer p span { white-space: nowrap; user-select: text; -webkit-user-select: text; }
-.quote-actions { display: flex; align-items: center; gap: .5rem; }
-.quote-actions [type="submit"] { flex: 1; }
-@media (max-width: 36rem) {
-  .quote-actions button { padding-inline: .65rem; justify-content: center; }
-}
-@media (max-height: 30rem) {
-  .quote-dialog .quote-body { overflow-y: auto; }
-  .quote-dialog form { flex: none; }
-  .quote-fields { overflow: visible; }
-}
-
 
 /* =====================================================================================================
    Selected work: editorial spotlight gallery (real shop photography, zero prices)

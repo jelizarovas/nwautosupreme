@@ -65,11 +65,14 @@ async function exercise([name, engine, width]) {
     await page.goto(new URL("services/window-tint/", base).href, { waitUntil: "domcontentloaded" });
     const button = label => page.getByRole("button", { name: label, exact: true }).first();
     await button("Quote for Full window tint, sedan").click();
+    const channel = page.locator(".quote-channel");
+    if (!await channel.evaluate(node => node.open)) await channel.locator("summary").click();
     const group = page.getByRole("radiogroup", { name: "Contact method" });
     const mode = label => group.getByRole("radio", { name: label });
     assert.ok(await mode("Online").isChecked());
     await page.locator("#quote-vehicle").fill("2023 Example Sedan");
     await page.locator("#quote-phone").fill("4255550147");
+    await page.locator(".quote-more summary").click();
     await page.locator("textarea[name=notes]").fill("Fictitious browser check " + name);
     if (failStartup) {
       await button("Refresh prices").click();
@@ -85,14 +88,14 @@ async function exercise([name, engine, width]) {
       await button("Open email app").waitFor();
       await mode("Online").click();
     }
-    await button("Send request").waitFor();
+    await button("Send to Carlos").waitFor();
     assert.equal(await page.locator("#quote-vehicle").inputValue(), "2023 Example Sedan");
     assert.equal(await page.locator("iframe").count(), 0);
     await page.locator("input[type=file]").first().setInputFiles(photo);
     await page.getByText("apple-touch-icon.jpg", { exact: true }).first().waitFor();
     await page.getByText("Request an appointment", { exact: true }).first().click();
     await shot("ready");
-    await button("Send request").click();
+    await button("Send to Carlos").click();
     if (dropConfirmation) {
       await button("Try again").waitFor();
       assert.equal(await page.getByText("Request sent to Carlos").count(), 0);

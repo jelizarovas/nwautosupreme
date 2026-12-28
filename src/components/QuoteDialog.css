@@ -1,36 +1,229 @@
-/* Scoped styles for connected website quote submission, photos, review, retry and confirmation. */
+/* Loaded with the quote dialog. The shared item list also appears on the homepage. */
+.quote-dialog :is([data-input-group], [data-sel-size], input[data-ui-input]:not([data-input-group] input)) {
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .32);
+}
+.quote-dialog :is([data-input-group], [data-sel-size], input[data-ui-input]):focus-within {
+  outline: 2px solid var(--ui-accent-ink);
+}
+.light .quote-dialog { --destructive: 0 72% 42%; }
+.dark .quote-dialog { --destructive: 4 100% 76%; }
+.quote-dialog {
+  --ov-width: 34rem;
+  container: quote / inline-size;
+  width: min(var(--ov-width), 100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-wrap: anywhere;
+  --ov-radius: 1.25rem;
+  --ov-pad: clamp(14px, 4vw, 24px);
+  --tf-msg-min: 0px;
+}
+.quote-dialog .quote-body, .quote-dialog form {
+  display: flex; flex-direction: column; min-height: 0;
+}
+.quote-dialog .quote-body { padding: 0; overflow: hidden; }
+.quote-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: .875rem;
+  padding: 1rem var(--ov-pad);
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  scroll-padding-block: 1rem;
+}
+.quote-fields > * { min-width: 0; }
+.quote-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.quote-tools > :first-child { min-width: 0; flex: 1 1 11rem; }
+.quote-tools > :last-child:not(:first-child) { flex: none; }
+.quote-dialog input[data-ui-input] { max-inline-size: none; }
+.quote-dialog :is(input, textarea), .quote-options input { font-size: max(1rem, 1em); }
+.quote-dialog :is(input, button, a), .quote-options :is([data-dd-item], [data-input-group]) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.quote-dialog [data-sel-size] { white-space: normal; height: auto; text-align: left; }
+.quote-options [data-dd-item] { height: auto; padding-block: 0.625rem; }
+.quote-options [data-dd-label] > span { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.quote-preview-toggle {
+  padding-inline: .25rem;
+  display: flex; align-items: center; gap: .5rem; width: fit-content; min-height: 44px;
+  color: var(--ui-accent-ink); font-weight: 600; font-size: .875rem; cursor: pointer;
+}
+.quote-preview-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.quote-preview { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.quote-footer {
+  flex: none; padding: .75rem var(--ov-pad); border-top: 1px solid hsl(var(--border));
+}
+.quote-footer p { margin-top: .55rem; font-size: .8125rem; color: var(--ui-ink-soft); text-wrap: balance; }
+.quote-actions { display: flex; align-items: center; gap: 1rem; }
+.quote-actions [type="submit"] { flex: 1; min-height: 48px; }
+@media (max-width: 36rem) {
+  .quote-actions button { padding-inline: .65rem; justify-content: center; }
+}
+@media (max-height: 30rem) {
+  .quote-dialog .quote-body { overflow-y: auto; }
+  .quote-dialog form { flex: none; }
+  .quote-fields { overflow: visible; }
+}
 
-.quote-dialog input[hidden] {
-  display: none;
-  min-height: 0;
+.quote-dialog [data-ui-overlay-toolbar] h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.quote-start:focus { outline: none; }
+
+.quote-dialog [hidden] { display: none; min-height: 0; min-width: 0; }
+
+.quote-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .875rem;
+}
+
+.quote-inputs > * { min-width: 0; }
+
+.quote-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem .75rem;
+  padding: .875rem;
+  border-radius: var(--radius-chip);
+  background: var(--ui-surface-2);
+}
+
+.quote-single {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex: 1 1 9rem;
   min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: .9375rem;
+  line-height: 1.35;
 }
 
-.quote-channel-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
+.quote-thumb {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: .625rem;
+  background: hsl(var(--primary) / .1);
+  color: var(--ui-accent-ink);
+  overflow: hidden;
 }
 
-.quote-channel-bar strong {
-  font-size: 0.9375rem;
+.quote-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--gallery-focus, center);
 }
 
-.quote-reply-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
+.quote-amount {
+  display: block;
+  margin-top: .125rem;
+  font-size: 1.125rem;
+  color: var(--ui-accent-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
-.quote-reply-row strong {
-  font-size: 0.875rem;
+.quote-edit, .quote-clear, .quote-channel summary {
+  color: var(--ui-accent-ink);
   font-weight: 600;
-  color: var(--ui-ink-soft);
+  font-size: .875rem;
+  cursor: pointer;
 }
+
+.quote-edit, .quote-channel summary {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+}
+
+.quote-selection > .quote-breakdown, #quote-editor { width: 100%; }
+.quote-selection .quote-breakdown + .quote-tools { margin-top: .75rem; }
+.quote-dialog .quote-breakdown dd { white-space: normal; text-align: end; margin-left: auto; }
+.quote-dialog .quote-breakdown dl > div { flex-wrap: wrap; }
+.quote-selection .quote-breakdown dt { flex: 1 1 7rem; }
+.quote-selection .quote-breakdown dl { gap: .25rem; }
+.quote-edit[aria-expanded="true"] svg, .quote-dialog details[open] > summary > svg {
+  transform: rotate(90deg);
+}
+
+.quote-dialog summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.quote-dialog summary::-webkit-details-marker { display: none; }
+.quote-dialog summary svg { flex: none; }
+.quote-dialog summary:focus-visible {
+  outline: 3px solid var(--ui-accent-ink);
+  outline-offset: 2px;
+  border-radius: .25rem;
+}
+
+.quote-contact, .quote-extras {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .625rem;
+}
+
+.quote-reply-row, .quote-review-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .375rem .625rem;
+}
+
+.quote-reply-row strong, .quote-more summary {
+  font-size: .9375rem;
+  font-weight: 600;
+}
+
+.quote-reply-row [data-bg-shell] > [data-btn] { min-width: 4.75rem; }
+.quote-reply-row [data-btn][aria-checked="true"] {
+  color: var(--ui-accent-ink);
+  font-weight: 700;
+}
+
+.quote-more {
+  border-block: 1px solid hsl(var(--border));
+}
+
+.quote-more summary {
+  justify-content: space-between;
+  padding-block: .625rem;
+  min-height: 3.25rem;
+}
+
+.quote-more small, .quote-optional, .quote-appointment p {
+  color: var(--ui-ink-soft);
+  font-weight: 400;
+  font-size: .8125rem;
+}
+.quote-more small { display: block; margin-top: .125rem; }
+.quote-more[open] small { display: none; }
+.quote-extras, .quote-more > .quote-review-list { padding-block: .25rem 1rem; }
+.quote-more > .quote-review-list { font-size: .875rem; }
+.quote-appointment, .quote-channel { margin-top: -.5rem; }
+.quote-channel { width: fit-content; max-width: 100%; }
+.quote-channel summary { width: fit-content; }
+.quote-channel-bar { padding-bottom: .5rem; }
+.quote-appointment p { margin-left: 1.875rem; }
 
 .quote-photos {
   display: grid;
@@ -65,13 +258,15 @@
 }
 
 .quote-policy-note {
-  margin: 0.125rem 0 0;
+  overflow-wrap: anywhere;
+  margin: -.5rem 0 0;
   font-size: 0.8125rem;
   color: var(--ui-ink-soft);
 }
 
 .quote-review {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   padding: 0.875rem 1rem;
   margin-top: 0.5rem;
@@ -82,6 +277,11 @@
   line-height: 1.45;
   -webkit-user-select: text;
   user-select: text;
+}
+
+.quote-review > .quote-single, .quote-review > .quote-breakdown {
+  padding-bottom: .75rem;
+  border-bottom: 1px solid hsl(var(--border));
 }
 
 .quote-review-list {
@@ -156,6 +356,7 @@
 
 .quote-success-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   padding: var(--ov-pad);
   min-height: 0;
@@ -253,42 +454,49 @@
   margin-bottom: 0.15rem;
 }
 
-.quote-success-summary {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0.875rem 1rem;
-  border-radius: var(--radius-chip);
-  background: var(--ui-surface-2);
-}
-
-.quote-success-summary h4 {
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-@media (max-width: 30rem) {
+@container quote (max-width: 27rem) {
   .quote-review-list > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.1rem;
   }
 
-  .quote-channel-bar [data-ui-button-group],
-  .quote-reply-row [data-ui-button-group] {
+  .quote-channel-bar [data-ui-button-group] {
     width: 100%;
   }
 
-  .quote-channel-bar [data-bg-shell],
-  .quote-reply-row [data-bg-shell] {
+  .quote-channel-bar [data-bg-shell] {
     width: 100%;
   }
 
-  .quote-channel-bar [data-bg-shell] > [data-btn],
-  .quote-reply-row [data-bg-shell] > [data-btn] {
+  .quote-channel-bar [data-bg-shell] > [data-btn] {
     flex: 1 1 0;
     justify-content: center;
     padding-inline: 0.5rem;
   }
+}
+
+/* Keep the form scrollable as a single surface when enlarged text leaves
+   too little room for both the fields and a pinned footer. */
+@container quote (max-width: 18rem) {
+  .quote-dialog .quote-body { overflow-y: auto; }
+  .quote-dialog form, .quote-success { flex: none; }
+  .quote-fields, .quote-success-body { overflow: visible; }
+  .quote-actions, .quote-reply-row { flex-wrap: wrap; }
+  .quote-actions button { flex: 1 1 auto; justify-content: center; }
+  .quote-actions [type="submit"] { flex: 1 1 100%; }
+  .quote-selection, .quote-review, .quote-offer, .quote-alert, .quote-reference-box {
+    padding: .5rem;
+  }
+  .quote-thumb { display: none; }
+  .quote-dialog :is([data-ui-button-group], [data-bg-shell]) {
+    max-width: 100%;
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .quote-dialog [data-bg-shell] > [data-btn] { min-width: 44px; padding-inline: .25rem; }
+  .quote-dialog [data-btn] { height: auto; white-space: normal; }
+  .quote-dialog [data-btn] .press-feedback-content { white-space: normal; }
+  .quote-appointment button { margin-inline-start: -10px; }
 }
 
 @media (max-height: 30rem) {
@@ -341,7 +549,7 @@
   outline-offset: 2px;
 }
 
-/* The reply choice and photos sit far down the form, so the send button says what goes with it. */
+/* Keep the outgoing preferences beside Send even when editing a long request. */
 .quote-footer .quote-attached {
   margin: 0 0 0.5rem;
   color: hsl(var(--foreground));

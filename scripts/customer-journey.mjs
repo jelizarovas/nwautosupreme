@@ -70,7 +70,10 @@ async function exercise(engine, width, height) {
       await page.locator("#quote-vehicle").fill("2025 Example sedan");
       await page.locator(".quote-reply-row").getByRole("radio", { name: "Email" }).click();
       await page.locator("#quote-email").fill("demo@example.invalid");
-      await page.locator('input[type="file"]').first().setInputFiles(path.join(root, "public/apple-touch-icon.png"));
+      await page.locator(".quote-more summary").click();
+      await page.locator('input[type="file"]').first().setInputFiles({
+        name: "photo.png", mimeType: "image/png", buffer: await fs.readFile(path.join(root, "public/apple-touch-icon.png")),
+      });
       await page.locator(".quote-attached").filter({ hasText: "1 photo attached" }).waitFor();
     };
     const checkEmptyDraft = async () => {
@@ -104,7 +107,41 @@ async function exercise(engine, width, height) {
     await page.getByRole("dialog").first().waitFor();
     await back(filtered);
     await button("Quote for Full window tint, sedan").click();
+    await button("Send to Carlos").waitFor();
+    const fields = page.locator(".quote-fields");
+    assert.equal(await fields.locator('input:visible').count(), 2);
+    if (height >= 560) {
+      for (const id of ["vehicle", "phone"]) {
+        const input = await page.locator("#quote-" + id).boundingBox();
+        const fold = await fields.boundingBox();
+        assert.ok(input.y >= fold.y && input.y + input.height <= fold.y + fold.height, id + " must be visible before scrolling");
+      }
+    }
+    await button("Review").click();
+    await button("Send to Carlos").click();
+    await page.locator("#quote-vehicle:focus").waitFor();
+    assert.equal(requests.length, 0);
     await fillDraft();
+    await page.locator("#quote-phone").fill("425");
+    await page.locator(".quote-more summary").click();
+    await button("Send to Carlos").click();
+    await page.locator(".quote-more[open] #quote-phone:focus").waitFor();
+    assert.equal(requests.length, 0, "a hidden invalid contact should be shown for correction");
+    await page.locator("#quote-phone").fill("");
+    await page.locator(".quote-more summary").click();
+    await page.locator(".quote-channel summary").click();
+    const mode = name => page.locator(".quote-channel").getByRole("radio", { name, exact: true });
+    await mode("Text").click();
+    await button("Open text app").waitFor();
+    await mode("Email").click();
+    await button("Open email app").waitFor();
+    await mode("Online").click();
+    await button("Review").click();
+    assert.match(await page.locator("#quote-message").innerText(), /demo@example.invalid/);
+    await button("Edit").click();
+    await button("Edit services").click();
+    await page.getByRole("button", { name: /Remove Full window tint, sedan/ }).waitFor();
+    await button("Done editing").click();
     await back(filtered);
     await button(/^My estimate/).click();
     assert.equal(await page.locator("#quote-email").inputValue(), "demo@example.invalid");
@@ -130,13 +167,15 @@ async function exercise(engine, width, height) {
     await page.locator("footer").getByText("Leather seats", { exact: true }).click();
     await page.locator(".call-band-actions button").first().click();
     await page.locator(".quote-offer").waitFor();
-    await button("Send request").click();
+    await button("Send to Carlos").click();
     await page.locator(".quote-offer:focus").waitFor();
     assert.equal(requests.length, 0, "an unanswered question cannot silently drop an upgrade");
     await button("Yes, ask Carlos").click();
     assert.match(await page.locator(".quote-selection").innerText(), /upholstery/i);
     await page.getByText("Request an appointment", { exact: true }).first().click();
-    await button("Send request").click();
+    await button("Review").click();
+    assert.match(await page.locator("#quote-message").innerText(), /upholstery/i);
+    await button("Send to Carlos").click();
     await button("Try again").waitFor();
     assert.equal(requests.length, 1);
     assert.ok(requests[0].requestId);
@@ -153,8 +192,24 @@ async function exercise(engine, width, height) {
     await button("New request").click();
     await checkEmptyDraft();
     await fillDraft();
+    await page.locator(".quote-channel summary").click();
+    await mode("Email").click();
+    await button("Open email app").waitFor();
     await page.getByRole("dialog").getByRole("button", { name: "Clear all" }).click();
+    await button("Send to Carlos").waitFor();
     await checkEmptyDraft();
+    await back(site + "services/leather-seats/");
+    await visit("services/window-tint/");
+    await button("Get a quote for home or business film").click();
+    await page.locator("#quote-windowNotes").fill("Three office windows");
+    assert.equal(await page.locator("#quote-vehicle").count(), 0);
+    await page.locator("#quote-phone").fill("4255550147");
+    await button("Send to Carlos").click();
+    await button("Done").waitFor();
+    assert.equal(requests[2].vehicle, "");
+    assert.equal(requests[2].windowNotes, "Three office windows");
+    assert.notEqual(requests[2].requestId, requests[0].requestId);
+    assert.deepEqual(requests[2].photos, []);
     assert.deepEqual(errors, []);
     console.log(engine, width, "passed");
   } finally {
